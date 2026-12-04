@@ -27,7 +27,7 @@ g1-03: React projesi oluşturuldu
 1. `main` dalından güncel bir dal açın: `git switch main && git pull && git switch -c feature/<görev-id>-<kisa-ad>`
 2. Değişikliklerinizi bu dalda commit'leyin ve dalı GitHub'a gönderin.
 3. `main`'e bir Pull Request açın. PR şablonundaki bölümleri doldurun.
-4. PR'ı en az bir ekip arkadaşı inceler ve onaylar. Yeni commit gelirse onayın yenilenmesi gerekir.
+4. PR'ı takım lideri (@Fatma-Serra-Simsek) inceler ve onaylar; `.github/CODEOWNERS` sayesinde her PR'da otomatik olarak inceleyici atanır. Yeni commit gelirse onayın yenilenmesi gerekir.
 5. Tüm yorumlar çözüldükten sonra PR `main`'e birleştirilir.
 
 `main` dalına doğrudan push yapılamaz; force push ve dal silme kapalıdır.
