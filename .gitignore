@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Node
+node_modules/
+dist/
+
+# Python
+__pycache__/
+.venv/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Ortam dosyaları (.env.example hariç)
+.env
+.env.*
+!.env.example
