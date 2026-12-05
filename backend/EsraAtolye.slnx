@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EsraAtolye.Api/EsraAtolye.Api.csproj" />
+    <Project Path="src/EsraAtolye.Application/EsraAtolye.Application.csproj" />
+    <Project Path="src/EsraAtolye.Domain/EsraAtolye.Domain.csproj" />
+    <Project Path="src/EsraAtolye.Infrastructure/EsraAtolye.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EsraAtolye.ArchitectureTests/EsraAtolye.ArchitectureTests.csproj" />
+    <Project Path="tests/EsraAtolye.IntegrationTests/EsraAtolye.IntegrationTests.csproj" />
+    <Project Path="tests/EsraAtolye.UnitTests/EsraAtolye.UnitTests.csproj" />
+  </Folder>
+</Solution>
