@@ -1,0 +1,81 @@
+# Frontend
+
+Esra'nın Dikiş Atölyesi'nin web arayüzü: React + TypeScript + Vite, Tailwind CSS v4 ve shadcn/ui.
+
+## Gereksinimler
+
+- Node.js güncel LTS (Vite için en az 20.19 veya 22.12)
+- npm (Node.js ile gelir)
+
+## Kurulum
+
+Komutları `frontend/` klasöründe çalıştırın:
+
+```bash
+npm ci
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
+```
+
+`.env` dosyası git'e girmez; örnek değerler `.env.example` dosyasındadır.
+
+| Değişken            | Açıklama           | Örnek                   |
+| ------------------- | ------------------ | ----------------------- |
+| `VITE_API_BASE_URL` | Backend API adresi | `http://localhost:5080` |
+
+## Çalıştırma
+
+```bash
+npm run dev
+```
+
+Uygulama http://localhost:5173 adresinde açılır.
+
+## Betikler
+
+| Betik                  | Ne yapar                                                        |
+| ---------------------- | --------------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (anlık yenileme ile).            |
+| `npm run build`        | Tür kontrolü yapar ve üretim paketini `dist/` klasörüne derler. |
+| `npm run preview`      | `dist/` klasöründeki üretim paketini yerelde sunar.             |
+| `npm run lint`         | oxlint ile kod denetimi yapar.                                  |
+| `npm run typecheck`    | TypeScript tür kontrolü yapar.                                  |
+| `npm run format`       | Prettier ile tüm dosyaları biçimlendirir.                       |
+| `npm run format:check` | Biçimlendirmeye uymayan dosya olup olmadığını kontrol eder.     |
+
+## Klasör yapısı
+
+```
+src/
+├── app/                  # Uygulama kabuğu: App.tsx, router.tsx, providers.tsx
+├── pages/                # Ekran katmanı (role göre)
+│   ├── storefront/       # Müşteri ekranları
+│   ├── workshop/         # Esra'nın atölye paneli
+│   └── admin/            # Admin paneli
+├── features/             # Backend modülleriyle birebir eşleşen özellik modülleri
+│   ├── identity/
+│   ├── catalog/
+│   │   ├── products/
+│   │   └── fabrics/
+│   ├── cart/
+│   ├── ordering/         # Ödeme adımları, siparişler, adresler
+│   ├── payments/
+│   ├── tailoring/        # Şablonlar, 2D tasarım, özel sipariş, teklif
+│   ├── measurement/      # Ölçü profili, 3D ölçü rehberi
+│   ├── assistant/
+│   ├── notifications/
+│   ├── administration/
+│   └── learning/         # v1.0 (şimdilik boş)
+├── shared/               # Backend'deki Common modülünün karşılığı
+│   ├── ui/               # shadcn/ui bileşenleri
+│   ├── lib/              # Yardımcılar (cn, env)
+│   ├── api/              # API istemcisi
+│   └── hooks/            # Ortak hook'lar
+├── main.tsx
+└── index.css             # Tailwind ve tema değişkenleri
+```
+
+`features/` klasörleri backend modüllerinin karşılığıdır (ADR-013). "Workshop" ve "Admin" modül değil rol adlarıdır; yalnızca `pages/` altında ekran katmanı olarak yer alırlar.
+
+`@/` takma adı `src/` klasörünü gösterir (ör. `import { Button } from '@/shared/ui/button'`).
+
+shadcn/ui bileşeni eklemek için: `npx shadcn@latest add <bilesen>`. Bileşenler `src/shared/ui/` altına yazılır.
