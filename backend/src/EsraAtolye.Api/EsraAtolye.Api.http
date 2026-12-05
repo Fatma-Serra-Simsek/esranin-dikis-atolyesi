@@ -1,0 +1,5 @@
+@EsraAtolye.Api_HostAddress = http://localhost:5080
+
+GET {{EsraAtolye.Api_HostAddress}}/health
+
+###
