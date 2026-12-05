@@ -46,25 +46,35 @@ Uygulama http://localhost:5173 adresinde açılır.
 
 ```
 src/
-├── app/            # Uygulama kabuğu: App.tsx, router.tsx, providers.tsx, geçici sayfalar
-├── features/       # Özellik modülleri
-│   ├── auth/
+├── app/                  # Uygulama kabuğu: App.tsx, router.tsx, providers.tsx
+├── pages/                # Ekran katmanı (role göre)
+│   ├── storefront/       # Müşteri ekranları
+│   ├── workshop/         # Esra'nın atölye paneli
+│   └── admin/            # Admin paneli
+├── features/             # Backend modülleriyle birebir eşleşen özellik modülleri
+│   ├── identity/
 │   ├── catalog/
+│   │   ├── products/
+│   │   └── fabrics/
 │   ├── cart/
-│   ├── checkout/
-│   ├── orders/
-│   ├── design/
-│   ├── workshop-panel/
-│   ├── admin-panel/
-│   └── assistant/
-├── shared/         # Özellikler arası ortak kod
-│   ├── ui/         # shadcn/ui bileşenleri
-│   ├── lib/        # Yardımcılar (cn, env)
-│   ├── api/        # API istemcisi
-│   └── hooks/      # Ortak hook'lar
+│   ├── ordering/         # Ödeme adımları, siparişler, adresler
+│   ├── payments/
+│   ├── tailoring/        # Şablonlar, 2D tasarım, özel sipariş, teklif
+│   ├── measurement/      # Ölçü profili, 3D ölçü rehberi
+│   ├── assistant/
+│   ├── notifications/
+│   ├── administration/
+│   └── learning/         # v1.0 (şimdilik boş)
+├── shared/               # Backend'deki Common modülünün karşılığı
+│   ├── ui/               # shadcn/ui bileşenleri
+│   ├── lib/              # Yardımcılar (cn, env)
+│   ├── api/              # API istemcisi
+│   └── hooks/            # Ortak hook'lar
 ├── main.tsx
-└── index.css       # Tailwind ve tema değişkenleri
+└── index.css             # Tailwind ve tema değişkenleri
 ```
+
+`features/` klasörleri backend modüllerinin karşılığıdır (ADR-013). "Workshop" ve "Admin" modül değil rol adlarıdır; yalnızca `pages/` altında ekran katmanı olarak yer alırlar.
 
 `@/` takma adı `src/` klasörünü gösterir (ör. `import { Button } from '@/shared/ui/button'`).
 

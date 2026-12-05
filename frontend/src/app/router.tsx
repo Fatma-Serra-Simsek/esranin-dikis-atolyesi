@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router';
-import { HomePage } from '@/app/pages/HomePage';
-import { NotFoundPage } from '@/app/pages/NotFoundPage';
+import { HomePage } from '@/pages/storefront/HomePage';
+import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
