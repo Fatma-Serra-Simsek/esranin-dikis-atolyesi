@@ -27,7 +27,7 @@
 | Tarih-saat | `string`, `format: date-time` (UTC). |
 | Durumlar | `string` enum, İngilizce PascalCase (ör. `AwaitingQuote`). |
 | Misafir sepeti | `X-Guest-Token` başlığı. |
-| Snapshot | Sipariş kalemleri ve teslimat adresi, özel siparişte ölçüler sipariş anındaki haliyle döner. |
+| Snapshot | Sipariş kalemleri ve teslimat adresi, özel siparişte ölçüler ve teslimat adresi sipariş anındaki haliyle döner. |
 | İç alanlar | Şifre hash'i ve benzeri iç alanlar yanıtlara konmaz. |
 
 ## Uçlar (özet)

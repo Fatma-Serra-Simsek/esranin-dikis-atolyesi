@@ -6,9 +6,9 @@ Bu sözlük [`er.puml`](er.puml) diyagramıyla birlikte güncellenir. Diyagramı
 
 - Tablo ve sütun adları İngilizce, `snake_case`; tablo adları çoğul (`products`).
 - Birincil anahtar `id` (`uuid`). Para `numeric(10,2)`, zaman `timestamptz`, durumlar metin (ör. `AwaitingQuote`).
-- Her tablo bir modüle aittir; modül adları Modül haritasıyla aynıdır (ADR-013).
+- Her tablo bir modüle aittir; modül adları Modül haritasıyla aynıdır.
 - Aynı modül içindeki ilişkiler gerçek yabancı anahtardır. Modüller arası bağlarda yalnızca id saklanır, veritabanında FK kısıtı tanımlanmaz; diyagramda kesikli çizgiyle, bu sözlükte **FK (modül dışı)** olarak gösterilir.
-- Siparişte ürün adı, beden, fiyat ve adres; özel siparişte ölçüler sipariş anındaki haliyle kopyalanır (snapshot).
+- Siparişte ürün adı, beden, fiyat ve adres; özel siparişte ölçüler ve adres sipariş anındaki haliyle kopyalanır (snapshot).
 - Bileşik birincil anahtarlı ara tablolarda (`user_roles`, `template_measurements`, `custom_design_selections`, `measurement_values`) ayrı `id` sütunu yoktur. `site_settings` tablosunun birincil anahtarı `key` sütunudur.
 
 **Anahtar sütunu:** PK = birincil anahtar, FK = yabancı anahtar (modül içi), FK (modül dışı) = başka modüle id bağı, UQ = benzersiz.
@@ -203,7 +203,7 @@ Hazır ürün siparişleri. Adres, sipariş anındaki haliyle kopyalanır.
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `order_no` | `text` | Hayır | UQ | Müşteriye gösterilen sipariş numarası; benzersiz |
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
-| `status` | `text` | Hayır |  | Durum (BR-11): PendingPayment, Paid, Preparing, Shipped, Delivered; son durum Cancelled |
+| `status` | `text` | Hayır |  | Durum: PendingPayment, Paid, Preparing, Shipped, Delivered; son durum Cancelled |
 | `subtotal` | `numeric(10,2)` | Hayır |  | Ara toplam |
 | `shipping_fee` | `numeric(10,2)` | Hayır |  | Kargo ücreti |
 | `total` | `numeric(10,2)` | Hayır |  | Genel toplam |
@@ -282,14 +282,16 @@ Kıyafet şablonları, 2D tasarımlar, özel siparişler ve teklifler.
 
 ### `custom_designs`
 
-Müşterinin şablon + kumaş + seçeneklerle oluşturduğu tasarım.
+Müşterinin şablon + kumaş + seçeneklerle oluşturduğu tasarım. Kumaş atölyeden seçilir ya da müşterinin kendi kumaşıdır: `fabric_source` Workshop ise `fabric_id` dolu, Customer ise `fabric_id` boştur.
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `template_id` | `uuid` | Hayır | FK | garment_templates.id |
-| `fabric_id` | `uuid` | Hayır | FK (modül dışı) | Catalog.fabrics.id |
+| `fabric_source` | `text` | Hayır |  | Kumaşın kaynağı: Workshop (atölye kumaşı), Customer (müşterinin kendi kumaşı) |
+| `fabric_id` | `uuid` | Evet | FK (modül dışı) | Catalog.fabrics.id; yalnızca fabric_source Workshop ise dolu |
+| `customer_fabric_note` | `text` | Evet |  | Müşterinin kendi kumaşına dair açıklaması (tür, renk, metraj) |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
 ### `custom_design_selections`
@@ -303,7 +305,7 @@ Tasarımda seçilen şablon seçenekleri.
 
 ### `custom_orders`
 
-Özel dikim siparişleri. Ölçüler sipariş anındaki haliyle kopyalanır.
+Özel dikim siparişleri. Ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır.
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
@@ -312,7 +314,9 @@ Tasarımda seçilen şablon seçenekleri.
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `design_id` | `uuid` | Hayır | FK | custom_designs.id |
 | `measurements` | `jsonb` | Hayır |  | Ölçülerin sipariş anındaki kopyası (snapshot) |
-| `status` | `text` | Hayır |  | Durum (BR-05): AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
+| `shipping_address` | `jsonb` | Hayır |  | Teslimat adresinin sipariş anındaki kopyası (snapshot) |
+| `tracking_no` | `text` | Evet |  | Kargo takip numarası; Shipped durumuna geçerken zorunlu |
+| `status` | `text` | Hayır |  | Durum: AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
 ### `quotes`
@@ -416,7 +420,12 @@ Asistanın kullandığı sık sorulan sorular.
 
 ## Görevdeki listeye göre farklar
 
-Görev kartındaki asgari sütun listesine sütun eklenmedi. Yalnızca şu kısıtlar eklendi:
+Görev kartındaki asgari sütun listesine, takım lideri incelemesinde (PR #7) şu sütunlar eklendi:
+
+- `custom_orders.shipping_address` ve `custom_orders.tracking_no`: özel sipariş de kargolandığı için teslimat adresi (snapshot) ve kargo takip numarası gerekiyor; hazır ürün siparişiyle aynı yapı.
+- `custom_designs.fabric_source` ve `custom_designs.customer_fabric_note`; `custom_designs.fabric_id` boş olabilir hale getirildi: müşteri atölyenin kumaşı yerine kendi kumaşını da kullanabilir.
+
+Bunların dışında yalnızca şu kısıtlar eklendi:
 
 - `roles.name`, `garment_templates.code` ve `carts.guest_token` benzersiz (UQ) olarak işaretlendi: üçü de kodda anahtar olarak aranıyor (rol adı, şablon kodu, misafir sepeti başlığı).
 - `fabrics.stretch_level` ve `fabrics.thickness_level` metin olarak tanımlandı (durum kuralıyla aynı); değer listeleri açıklamada.

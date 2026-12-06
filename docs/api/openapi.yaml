@@ -688,7 +688,7 @@ paths:
       - Tailoring
       operationId: createCustomOrder
       summary: Özel dikim siparişi oluşturur
-      description: Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Sipariş AwaitingQuote durumunda başlar.
+      description: 'Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyeden seçilebilir (`fabricSource: Workshop`, `fabricId` zorunlu) ya da müşterinin kendi kumaşı olabilir (`fabricSource: Customer`, `fabricId` gönderilmez). Sipariş AwaitingQuote durumunda başlar.'
       requestBody:
         required: true
         content:
@@ -756,7 +756,7 @@ paths:
       - Tailoring
       operationId: approveCustomOrderQuote
       summary: Teklifi onaylar
-      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır (FR-5.8).
+      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
       parameters:
       - name: id
         in: path
@@ -1255,7 +1255,7 @@ paths:
       operationId: updateWorkshopCustomOrderStatus
       summary: Özel siparişin durumunu değiştirir
       description: |-
-        İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok, BR-06). Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
+        İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok). Shipped durumuna geçerken `trackingNo` zorunludur. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
 
         **Gerekli rol:** Workshop veya Admin.
       parameters:
@@ -1815,7 +1815,7 @@ paths:
       - Assistant
       operationId: chatWithAssistant
       summary: Asistana mesaj gönderir, cevabı akış olarak döner
-      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1''de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0''dadır (FR-9.5).'
+      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1''de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0''dadır.'
       security:
       - {}
       - bearerAuth: []
@@ -2056,7 +2056,7 @@ components:
     OrderStatus:
       type: string
       description: >-
-        Hazır ürün sipariş durumları (BR-11): PendingPayment (Ödeme Bekliyor), Paid (Ödendi),
+        Hazır ürün sipariş durumları: PendingPayment (Ödeme Bekliyor), Paid (Ödendi),
         Preparing (Hazırlanıyor), Shipped (Kargoda), Delivered (Teslim Edildi). Son durum: Cancelled
         (İptal).
       enum:
@@ -2067,10 +2067,17 @@ components:
       - Delivered
       - Cancelled
       example: Paid
+    FabricSource:
+      type: string
+      description: 'Özel siparişte kumaşın kaynağı: Workshop (atölyenin kumaşı), Customer (müşterinin kendi kumaşı).'
+      enum:
+      - Workshop
+      - Customer
+      example: Workshop
     CustomOrderStatus:
       type: string
       description: >-
-        Özel sipariş durumları (BR-05; State deseni sınıflarıyla birebir): AwaitingQuote (Teklif
+        Özel sipariş durumları (State deseni sınıflarıyla birebir): AwaitingQuote (Teklif
         Bekliyor), Quoted (Teklif Verildi), Approved (Onaylandı), Paid (Ödendi), Cutting (Kesimde),
         Sewing (Dikimde), Shipped (Kargoda), Completed (Tamamlandı). Son durumlar: Rejected
         (Reddedildi), Cancelled (İptal), Expired (Süresi Doldu).
@@ -2906,7 +2913,7 @@ components:
           example: true
     ShippingAddress:
       type: object
-      description: Siparişteki adresin sipariş anındaki kopyası (orders.shipping_address).
+      description: Siparişteki adresin sipariş anındaki kopyası (orders.shipping_address ve custom_orders.shipping_address).
       required:
       - fullName
       - phone
@@ -3269,7 +3276,7 @@ components:
       required:
       - id
       - template
-      - fabric
+      - fabricSource
       - selectedOptions
       properties:
         id:
@@ -3278,8 +3285,18 @@ components:
           example: d5a6e7f8-0015-4c9d-8e3f-ef1234567890
         template:
           $ref: '#/components/schemas/GarmentTemplate'
+        fabricSource:
+          $ref: '#/components/schemas/FabricSource'
+        customerFabricNote:
+          type:
+          - string
+          - 'null'
+          example: 3 metre lacivert krep kumaşım var.
         fabric:
-          type: object
+          type:
+          - object
+          - 'null'
+          description: Atölye kumaşı; fabricSource Customer ise null.
           required:
           - id
           - name
@@ -3394,6 +3411,7 @@ components:
       - status
       - design
       - measurements
+      - shippingAddress
       - quotes
       - statusHistory
       - createdAt
@@ -3414,6 +3432,13 @@ components:
           items:
             $ref: '#/components/schemas/MeasurementValue'
           description: Ölçülerin sipariş anındaki kopyası.
+        shippingAddress:
+          $ref: '#/components/schemas/ShippingAddress'
+        trackingNo:
+          type:
+          - string
+          - 'null'
+          example: YK123456789TR
         quotes:
           type: array
           items:
@@ -3430,18 +3455,36 @@ components:
       type: object
       required:
       - templateId
-      - fabricId
+      - fabricSource
       - optionIds
       - measurements
+      - addressId
       properties:
         templateId:
           type: string
           format: uuid
           example: e0b1f2a3-0010-4d4e-9f8a-0abcdef12345
+        fabricSource:
+          $ref: '#/components/schemas/FabricSource'
         fabricId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: fabricSource Workshop ise zorunlu, Customer ise gönderilmez.
+          example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+        customerFabricNote:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+          description: Müşterinin kendi kumaşına dair açıklaması (ör. tür, renk, metraj). Yalnızca fabricSource Customer ise kullanılır.
+          example: 3 metre lacivert krep kumaşım var.
+        addressId:
           type: string
           format: uuid
-          example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+          description: Teslimat adresi (kullanıcının kayıtlı adreslerinden biri). Sipariş anındaki haliyle kopyalanır.
+          example: c8f9d0e1-0008-4b2c-9d6e-890abcdef123
         optionIds:
           type: array
           items:
@@ -3548,6 +3591,12 @@ components:
       properties:
         status:
           $ref: '#/components/schemas/CustomOrderStatus'
+        trackingNo:
+          type:
+          - string
+          - 'null'
+          description: Shipped durumuna geçerken zorunlu.
+          example: YK123456789TR
         note:
           type:
           - string

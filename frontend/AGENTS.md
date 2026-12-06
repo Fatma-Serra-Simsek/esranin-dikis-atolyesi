@@ -8,7 +8,7 @@ Kök [AGENTS.md](../AGENTS.md) dosyasındaki kurallar burada da geçerlidir. Bu 
 src/
 ├── app/        # Uygulama kabuğu: App.tsx, router.tsx, providers.tsx
 ├── pages/      # Ekran katmanı: storefront (müşteri), workshop (Esra paneli), admin (admin paneli)
-├── features/   # Backend modülleriyle aynı adlı özellik klasörleri (ADR-013)
+├── features/   # Backend modülleriyle aynı adlı özellik klasörleri
 └── shared/     # ui (shadcn bileşenleri), lib, api, hooks
 ```
 
