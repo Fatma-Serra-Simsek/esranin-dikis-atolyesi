@@ -16,13 +16,15 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 │   ├── uml/            # UML diyagramları
 │   ├── api/            # API dokümantasyonu
 │   ├── wireframes/     # Ekran taslakları
-│   └── scrum/          # Sprint planları, toplantı notları
+│   ├── scrum/          # Grup kontrolleri, toplantı notları
+│   └── ai/             # Yapay zekâ asistanı için hazır istemler
 ├── load-tests/         # Yük testleri
 ├── .github/            # PR şablonu ve CI iş akışı (workflows/ci.yml)
 ├── docker-compose.yml  # Yerel PostgreSQL ve Mailpit
 ├── .env.example        # docker-compose için örnek ortam değişkenleri
 ├── .editorconfig
 ├── .gitignore
+├── AGENTS.md         # Yapay zekâ asistanlarının uyacağı kurallar
 ├── CONTRIBUTING.md
 └── README.md
 ```
@@ -106,7 +108,7 @@ Backend bu dizeyi g2-03'te `dotnet user-secrets` ile kullanacak; bağlantı dize
 
 ## Çalışma kuralları
 
-Dal adlandırma, commit mesajları ve PR süreci için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın.
+Görev akışı, dal adlandırma, commit mesajları ve PR süreci için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın. Yapay zekâ asistanı (Cursor, Antigravity) kullanıyorsanız kurallar [AGENTS.md](AGENTS.md) dosyasındadır.
 
 ## Ekip
 

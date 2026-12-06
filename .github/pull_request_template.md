@@ -17,7 +17,8 @@
 
 ## Kontrol listesi
 
-- [ ] Kendi kodumu gözden geçirdim
+- [ ] Kendi kodumu gözden geçirdim; asistanın yazdığı kodu da okudum ve anlıyorum
 - [ ] Kabul kriterleri sağlandı
+- [ ] Kontrol komutları yerelde hatasız geçti (build, test, lint, typecheck, format)
 - [ ] Gizli bilgi (şifre, anahtar) eklemedim
 - [ ] Kapsam dışına çıkmadım
