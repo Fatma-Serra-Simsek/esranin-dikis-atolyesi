@@ -1,5 +1,7 @@
 # Esra'nın Dikiş Atölyesi
 
+[![CI](https://github.com/Fatma-Serra-Simsek/esranin-dikis-atolyesi/actions/workflows/ci.yml/badge.svg)](https://github.com/Fatma-Serra-Simsek/esranin-dikis-atolyesi/actions/workflows/ci.yml)
+
 Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ölçü alma süreçlerini tek bir çevrim içi platformda toplayan bir web uygulamasıdır. Müşteriler ölçülerini girip kumaş ve model seçerek sipariş verebilir; atölye siparişleri tek panelden takip eder. Proje ayrıca dikiş eğitimi içerikleri ve kullanıcılara yardımcı olan bir yapay zekâ asistanı içerir.
 
 ## Klasör yapısı
@@ -16,7 +18,7 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 │   ├── wireframes/     # Ekran taslakları
 │   └── scrum/          # Sprint planları, toplantı notları
 ├── load-tests/         # Yük testleri
-├── .github/            # PR şablonu ve GitHub ayarları
+├── .github/            # PR şablonu ve CI iş akışı (workflows/ci.yml)
 ├── docker-compose.yml  # Yerel PostgreSQL ve Mailpit
 ├── .env.example        # docker-compose için örnek ortam değişkenleri
 ├── .editorconfig
