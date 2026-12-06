@@ -203,7 +203,7 @@ Hazır ürün siparişleri. Adres, sipariş anındaki haliyle kopyalanır.
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `order_no` | `text` | Hayır | UQ | Müşteriye gösterilen sipariş numarası; benzersiz |
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
-| `status` | `text` | Hayır |  | Durum (PendingPayment, Paid, Preparing, Shipped, Delivered, Cancelled) |
+| `status` | `text` | Hayır |  | Durum (BR-11): PendingPayment, Paid, Preparing, Shipped, Delivered; son durum Cancelled |
 | `subtotal` | `numeric(10,2)` | Hayır |  | Ara toplam |
 | `shipping_fee` | `numeric(10,2)` | Hayır |  | Kargo ücreti |
 | `total` | `numeric(10,2)` | Hayır |  | Genel toplam |
@@ -312,7 +312,7 @@ Tasarımda seçilen şablon seçenekleri.
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `design_id` | `uuid` | Hayır | FK | custom_designs.id |
 | `measurements` | `jsonb` | Hayır |  | Ölçülerin sipariş anındaki kopyası (snapshot) |
-| `status` | `text` | Hayır |  | Durum (AwaitingQuote, Quoted, Approved, Rejected, Paid, InProduction, Shipped, Delivered, Cancelled) |
+| `status` | `text` | Hayır |  | Durum (BR-05): AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
 ### `quotes`

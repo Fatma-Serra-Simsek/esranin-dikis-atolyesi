@@ -756,7 +756,7 @@ paths:
       - Tailoring
       operationId: approveCustomOrderQuote
       summary: Teklifi onaylar
-      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409.
+      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır (FR-5.8).
       parameters:
       - name: id
         in: path
@@ -1255,7 +1255,7 @@ paths:
       operationId: updateWorkshopCustomOrderStatus
       summary: Özel siparişin durumunu değiştirir
       description: |-
-        İzin verilen geçişler: Paid → InProduction → Shipped → Delivered; iptal için Cancelled. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
+        İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok, BR-06). Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
 
         **Gerekli rol:** Workshop veya Admin.
       parameters:
@@ -1815,7 +1815,7 @@ paths:
       - Assistant
       operationId: chatWithAssistant
       summary: Asistana mesaj gönderir, cevabı akış olarak döner
-      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş yapılmışsa kullanıcının sipariş bağlamı kullanılabilir.'
+      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1''de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0''dadır (FR-9.5).'
       security:
       - {}
       - bearerAuth: []
@@ -1835,6 +1835,12 @@ paths:
                 example: "data: Evet, M bedeni stokta.\n\nevent: done\ndata: \n\n"
         '400':
           $ref: '#/components/responses/BadRequest'
+        '429':
+          description: Mesaj sınırı aşıldı; bir dakika sonra tekrar deneyin.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
   /health:
     get:
       tags:
@@ -2049,6 +2055,10 @@ components:
       example: Customer
     OrderStatus:
       type: string
+      description: >-
+        Hazır ürün sipariş durumları (BR-11): PendingPayment (Ödeme Bekliyor), Paid (Ödendi),
+        Preparing (Hazırlanıyor), Shipped (Kargoda), Delivered (Teslim Edildi). Son durum: Cancelled
+        (İptal).
       enum:
       - PendingPayment
       - Paid
@@ -2059,16 +2069,23 @@ components:
       example: Paid
     CustomOrderStatus:
       type: string
+      description: >-
+        Özel sipariş durumları (BR-05; State deseni sınıflarıyla birebir): AwaitingQuote (Teklif
+        Bekliyor), Quoted (Teklif Verildi), Approved (Onaylandı), Paid (Ödendi), Cutting (Kesimde),
+        Sewing (Dikimde), Shipped (Kargoda), Completed (Tamamlandı). Son durumlar: Rejected
+        (Reddedildi), Cancelled (İptal), Expired (Süresi Doldu).
       enum:
       - AwaitingQuote
       - Quoted
       - Approved
-      - Rejected
       - Paid
-      - InProduction
+      - Cutting
+      - Sewing
       - Shipped
-      - Delivered
+      - Completed
+      - Rejected
       - Cancelled
+      - Expired
       example: AwaitingQuote
     PaymentStatus:
       type: string
@@ -3116,23 +3133,19 @@ components:
       required:
       - pendingQuoteCount
       - ordersToPrepareCount
-      - shippedThisWeekCount
       - lowStockProductCount
       - lowStockFabricCount
-      - revenueThisMonth
       properties:
         pendingQuoteCount:
           type: integer
           format: int32
+          description: AwaitingQuote durumundaki özel siparişler.
           example: 3
         ordersToPrepareCount:
           type: integer
           format: int32
+          description: Paid veya Preparing durumundaki hazır ürün siparişleri ile Paid, Cutting veya Sewing durumundaki özel siparişler.
           example: 5
-        shippedThisWeekCount:
-          type: integer
-          format: int32
-          example: 8
         lowStockProductCount:
           type: integer
           format: int32
@@ -3141,10 +3154,6 @@ components:
           type: integer
           format: int32
           example: 1
-        revenueThisMonth:
-          allOf:
-          - $ref: '#/components/schemas/Money'
-          example: 48250.0
     GarmentTemplate:
       type: object
       required:
@@ -3690,7 +3699,11 @@ components:
       required:
       - api
       - database
-      - mail
+      - assistant
+      - payments
+      - userCount
+      - orderCount
+      - pendingQuoteCount
       - version
       - checkedAt
       properties:
@@ -3698,8 +3711,29 @@ components:
           $ref: '#/components/schemas/ComponentHealth'
         database:
           $ref: '#/components/schemas/ComponentHealth'
+        assistant:
+          allOf:
+          - $ref: '#/components/schemas/ComponentHealth'
+          description: Python asistan servisi.
+        payments:
+          allOf:
+          - $ref: '#/components/schemas/ComponentHealth'
+          description: iyzico (v0.1'de sandbox).
         mail:
           $ref: '#/components/schemas/ComponentHealth'
+        userCount:
+          type: integer
+          format: int32
+          example: 42
+        orderCount:
+          type: integer
+          format: int32
+          description: Hazır ürün ve özel siparişlerin toplamı.
+          example: 17
+        pendingQuoteCount:
+          type: integer
+          format: int32
+          example: 3
         version:
           type: string
           example: 0.1.0
