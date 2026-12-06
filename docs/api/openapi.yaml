@@ -1,0 +1,3797 @@
+# Esra'nın Dikiş Atölyesi API sözleşmesi v0.1 (g1-07)
+# Kurallar ve değişiklik süreci: docs/api/README.md
+openapi: 3.1.0
+info:
+  title: Esra'nın Dikiş Atölyesi API
+  version: 0.1.0
+  description: Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
+  license:
+    name: Yalnızca proje içi kullanım
+    identifier: LicenseRef-Proprietary
+servers:
+- url: http://localhost:5080
+  description: Yerel geliştirme
+security:
+- bearerAuth: []
+tags:
+- name: Identity
+  description: Hesap, giriş ve kullanıcı yönetimi
+- name: Catalog
+  description: Kategoriler, ürünler, kumaşlar ve görseller
+- name: Cart
+  description: Sepet
+- name: Ordering
+  description: Adresler, ödeme adımı, siparişler ve atölye özeti
+- name: Payments
+  description: iyzico ödeme sonuçları
+- name: Tailoring
+  description: Şablonlar, 2D tasarım, özel siparişler ve teklifler
+- name: Measurement
+  description: Ölçü profili
+- name: Assistant
+  description: Yapay zekâ asistanı ve SSS
+- name: Administration
+  description: Site ayarları, denetim kayıtları ve sistem durumu
+paths:
+  /api/auth/register:
+    post:
+      tags:
+      - Identity
+      operationId: register
+      summary: Yeni müşteri hesabı oluşturur
+      description: Yeni hesaplara Customer rolü verilir. E-posta zaten kayıtlıysa 409 döner.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Hesap oluşturuldu; Customer rolüyle giriş yapılmış olarak döner.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/auth/login:
+    post:
+      tags:
+      - Identity
+      operationId: login
+      summary: E-posta ve şifreyle giriş yapar
+      description: Hatalı bilgi veya dondurulmuş hesapta 401 döner.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Giriş başarılı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/auth/me:
+    get:
+      tags:
+      - Identity
+      operationId: getCurrentUser
+      summary: Giriş yapmış kullanıcının bilgilerini getirir
+      responses:
+        '200':
+          description: Kullanıcı bilgileri.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/categories:
+    get:
+      tags:
+      - Catalog
+      operationId: listCategories
+      summary: Aktif kategorileri listeler
+      security: []
+      responses:
+        '200':
+          description: Sıralı kategori listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+  /api/products:
+    get:
+      tags:
+      - Catalog
+      operationId: listProducts
+      summary: Ürünleri filtreleyerek listeler
+      security: []
+      parameters:
+      - name: category
+        in: query
+        required: false
+        description: Kategori slug'ı.
+        schema:
+          type: string
+          example: elbiseler
+      - name: size
+        in: query
+        required: false
+        description: Stokta olan beden.
+        schema:
+          type: string
+          example: M
+      - name: minPrice
+        in: query
+        required: false
+        description: En düşük fiyat.
+        schema:
+          $ref: '#/components/schemas/Money'
+      - name: maxPrice
+        in: query
+        required: false
+        description: En yüksek fiyat.
+        schema:
+          $ref: '#/components/schemas/Money'
+      - name: sort
+        in: query
+        required: false
+        description: Sıralama.
+        schema:
+          type: string
+          enum:
+          - newest
+          - priceAsc
+          - priceDesc
+          - nameAsc
+          default: newest
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı ürün listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/products/{id}:
+    get:
+      tags:
+      - Catalog
+      operationId: getProduct
+      summary: Ürün ayrıntısını getirir
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Ürün ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/fabrics:
+    get:
+      tags:
+      - Catalog
+      operationId: listFabrics
+      summary: Kumaşları filtreleyerek listeler
+      security: []
+      parameters:
+      - name: type
+        in: query
+        required: false
+        description: Kumaş türü.
+        schema:
+          type: string
+          example: Keten
+      - name: color
+        in: query
+        required: false
+        description: Renk.
+        schema:
+          type: string
+          example: Bej
+      - name: composition
+        in: query
+        required: false
+        description: Karışımda geçen ifade.
+        schema:
+          type: string
+          example: pamuk
+      - name: minPrice
+        in: query
+        required: false
+        description: En düşük metre fiyatı.
+        schema:
+          $ref: '#/components/schemas/Money'
+      - name: maxPrice
+        in: query
+        required: false
+        description: En yüksek metre fiyatı.
+        schema:
+          $ref: '#/components/schemas/Money'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı kumaş listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FabricPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/fabrics/{id}:
+    get:
+      tags:
+      - Catalog
+      operationId: getFabric
+      summary: Kumaş ayrıntısını getirir
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Kumaş ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FabricDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/cart:
+    get:
+      tags:
+      - Cart
+      operationId: getCart
+      summary: Sepeti getirir
+      description: Giriş yapmış kullanıcıda kullanıcının sepeti, misafirde X-Guest-Token başlığındaki sepet kullanılır. Sepet yoksa boş sepet döner.
+      security:
+      - {}
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/GuestToken'
+      responses:
+        '200':
+          description: Sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+  /api/cart/items:
+    post:
+      tags:
+      - Cart
+      operationId: addCartItem
+      summary: Sepete ürün ekler
+      description: Giriş yapmış kullanıcıda kullanıcının sepeti, misafirde X-Guest-Token başlığındaki sepet kullanılır. Aynı beden zaten sepetteyse adedi artırılır.
+      security:
+      - {}
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/GuestToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemRequest'
+      responses:
+        '200':
+          description: Güncel sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/cart/items/{itemId}:
+    patch:
+      tags:
+      - Cart
+      operationId: updateCartItem
+      summary: Sepet kaleminin adedini değiştirir
+      description: Giriş yapmış kullanıcıda kullanıcının sepeti, misafirde X-Guest-Token başlığındaki sepet kullanılır.
+      security:
+      - {}
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/GuestToken'
+      - name: itemId
+        in: path
+        required: true
+        description: Sepet kalemi kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemRequest'
+      responses:
+        '200':
+          description: Güncel sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+      - Cart
+      operationId: removeCartItem
+      summary: Sepet kalemini siler
+      description: Giriş yapmış kullanıcıda kullanıcının sepeti, misafirde X-Guest-Token başlığındaki sepet kullanılır.
+      security:
+      - {}
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/parameters/GuestToken'
+      - name: itemId
+        in: path
+        required: true
+        description: Sepet kalemi kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Güncel sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/cart/merge:
+    post:
+      tags:
+      - Cart
+      operationId: mergeCart
+      summary: Misafir sepetini giriş yapan kullanıcının sepetiyle birleştirir
+      description: Giriş sonrası çağrılır; X-Guest-Token başlığındaki misafir sepeti kullanıcının sepetine aktarılır ve silinir.
+      parameters:
+      - $ref: '#/components/parameters/GuestTokenRequired'
+      responses:
+        '200':
+          description: Birleştirilmiş sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/addresses:
+    get:
+      tags:
+      - Ordering
+      operationId: listAddresses
+      summary: Kayıtlı adresleri listeler
+      responses:
+        '200':
+          description: Adres listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+      - Ordering
+      operationId: createAddress
+      summary: Yeni adres ekler
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '201':
+          description: Adres eklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/addresses/{id}:
+    put:
+      tags:
+      - Ordering
+      operationId: updateAddress
+      summary: Adresi günceller
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '200':
+          description: Adres güncellendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Ordering
+      operationId: deleteAddress
+      summary: Adresi siler
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Adres silindi.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/checkout:
+    post:
+      tags:
+      - Ordering
+      operationId: checkout
+      summary: Sepetten sipariş oluşturur ve ödemeyi başlatır
+      description: Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Sipariş oluşturuldu, ödeme başlatıldı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInitResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/payments/iyzico/callback:
+    post:
+      tags:
+      - Payments
+      operationId: handleIyzicoCallback
+      summary: iyzico ödeme sonucunu işler
+      description: iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+                  example: 2f8c9d1e-iyzico-token
+      responses:
+        '302':
+          description: Ön yüzdeki sonuç sayfasına yönlendirir.
+          headers:
+            Location:
+              description: Ön yüzdeki ödeme sonucu sayfası.
+              schema:
+                type: string
+                format: uri
+                example: http://localhost:5173/odeme/sonuc?status=success&orderId=d9a0e1f2-0009-4c3d-8e7f-90abcdef1234
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/orders:
+    get:
+      tags:
+      - Ordering
+      operationId: listOrders
+      summary: Kullanıcının siparişlerini listeler
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı sipariş listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/orders/{id}:
+    get:
+      tags:
+      - Ordering
+      operationId: getOrder
+      summary: Sipariş ayrıntısını getirir
+      description: Yalnızca kullanıcının kendi siparişi döner; başkasının siparişinde 404.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Sipariş ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/design/templates:
+    get:
+      tags:
+      - Tailoring
+      operationId: listDesignTemplates
+      summary: Kıyafet şablonlarını listeler
+      security: []
+      responses:
+        '200':
+          description: Şablon listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GarmentTemplate'
+  /api/design/templates/{id}/options:
+    get:
+      tags:
+      - Tailoring
+      operationId: getDesignTemplateOptions
+      summary: Şablonun seçenek gruplarını ve gerekli ölçülerini getirir
+      security: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Şablon kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Seçenek grupları ve ölçüler.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateOptions'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/measurements/profile:
+    get:
+      tags:
+      - Measurement
+      operationId: getMeasurementProfile
+      summary: Kullanıcının ölçü profilini getirir
+      description: Profil henüz oluşturulmadıysa 404 döner.
+      responses:
+        '200':
+          description: Ölçü profili.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeasurementProfile'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Measurement
+      operationId: saveMeasurementProfile
+      summary: Ölçü profilini oluşturur veya günceller
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeasurementProfileRequest'
+      responses:
+        '200':
+          description: Kaydedilen ölçü profili.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeasurementProfile'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/custom-orders:
+    post:
+      tags:
+      - Tailoring
+      operationId: createCustomOrder
+      summary: Özel dikim siparişi oluşturur
+      description: Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Sipariş AwaitingQuote durumunda başlar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomOrderRequest'
+      responses:
+        '201':
+          description: Özel sipariş oluşturuldu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomOrderDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    get:
+      tags:
+      - Tailoring
+      operationId: listCustomOrders
+      summary: Kullanıcının özel siparişlerini listeler
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı özel sipariş listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomOrderPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/custom-orders/{id}:
+    get:
+      tags:
+      - Tailoring
+      operationId: getCustomOrder
+      summary: Özel sipariş ayrıntısını getirir
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Özel sipariş ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomOrderDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/custom-orders/{id}/approve:
+    post:
+      tags:
+      - Tailoring
+      operationId: approveCustomOrderQuote
+      summary: Teklifi onaylar
+      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Güncel özel sipariş.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomOrderDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/custom-orders/{id}/reject:
+    post:
+      tags:
+      - Tailoring
+      operationId: rejectCustomOrderQuote
+      summary: Teklifi reddeder
+      description: Yalnızca Quoted durumunda; sipariş Rejected durumuna geçer.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectQuoteRequest'
+      responses:
+        '200':
+          description: Güncel özel sipariş.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomOrderDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/custom-orders/{id}/pay:
+    post:
+      tags:
+      - Tailoring
+      operationId: payCustomOrder
+      summary: Onaylanan özel sipariş için ödemeyi başlatır
+      description: Yalnızca Approved durumunda. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '201':
+          description: Ödeme başlatıldı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInitResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/products:
+    get:
+      tags:
+      - Catalog
+      operationId: listWorkshopProducts
+      summary: Atölye panelinde ürünleri listeler
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Ad veya slug içinde arama.
+        schema:
+          type: string
+          example: keten
+      - name: isActive
+        in: query
+        required: false
+        description: Yayın durumu.
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı ürün listesi (pasifler dahil).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Catalog
+      operationId: createWorkshopProduct
+      summary: Yeni ürün ekler
+      description: |-
+        Slug başka üründe kullanılıyorsa 409.
+
+        **Gerekli rol:** Workshop veya Admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpsertRequest'
+      responses:
+        '201':
+          description: Ürün eklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/products/{id}:
+    put:
+      tags:
+      - Catalog
+      operationId: updateWorkshopProduct
+      summary: Ürünü günceller
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpsertRequest'
+      responses:
+        '200':
+          description: Ürün güncellendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/products/{id}/status:
+    patch:
+      tags:
+      - Catalog
+      operationId: setWorkshopProductStatus
+      summary: Ürünü yayına alır veya yayından kaldırır
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActiveStatusRequest'
+      responses:
+        '204':
+          description: Durum güncellendi.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/workshop/fabrics:
+    get:
+      tags:
+      - Catalog
+      operationId: listWorkshopFabrics
+      summary: Atölye panelinde kumaşları listeler
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Ad içinde arama.
+        schema:
+          type: string
+          example: keten
+      - name: isActive
+        in: query
+        required: false
+        description: Yayın durumu.
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı kumaş listesi (pasifler dahil).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopFabricPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Catalog
+      operationId: createWorkshopFabric
+      summary: Yeni kumaş ekler
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FabricUpsertRequest'
+      responses:
+        '201':
+          description: Kumaş eklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopFabric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/workshop/fabrics/{id}:
+    put:
+      tags:
+      - Catalog
+      operationId: updateWorkshopFabric
+      summary: Kumaşı günceller
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FabricUpsertRequest'
+      responses:
+        '200':
+          description: Kumaş güncellendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopFabric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/workshop/fabrics/{id}/status:
+    patch:
+      tags:
+      - Catalog
+      operationId: setWorkshopFabricStatus
+      summary: Kumaşı yayına alır veya yayından kaldırır
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActiveStatusRequest'
+      responses:
+        '204':
+          description: Durum güncellendi.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/workshop/uploads:
+    post:
+      tags:
+      - Catalog
+      operationId: uploadWorkshopImage
+      summary: Ürün veya kumaş görseli yükler
+      description: |-
+        JPEG, PNG veya WebP; en fazla 5 MB. Dönen adres ürün/kumaş isteğindeki imageUrls listesine eklenir.
+
+        **Gerekli rol:** Workshop veya Admin.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              - target
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  contentMediaType: image/*
+                target:
+                  type: string
+                  enum:
+                  - Product
+                  - Fabric
+                  example: Product
+      responses:
+        '201':
+          description: Görsel yüklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/workshop/quote-requests:
+    get:
+      tags:
+      - Tailoring
+      operationId: listWorkshopQuoteRequests
+      summary: Teklif bekleyen özel siparişleri listeler
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: Duruma göre filtre; verilmezse AwaitingQuote.
+        schema:
+          $ref: '#/components/schemas/CustomOrderStatus'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı özel sipariş listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopCustomOrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/workshop/custom-orders/{id}:
+    get:
+      tags:
+      - Tailoring
+      operationId: getWorkshopCustomOrder
+      summary: Özel sipariş ayrıntısını (müşteri bilgisiyle) getirir
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Özel sipariş ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopCustomOrderDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/workshop/custom-orders/{id}/quote:
+    post:
+      tags:
+      - Tailoring
+      operationId: createWorkshopQuote
+      summary: Özel siparişe fiyat teklifi verir
+      description: |-
+        Yalnızca AwaitingQuote veya Quoted (teklif yenileme) durumunda; sipariş Quoted durumuna geçer.
+
+        **Gerekli rol:** Workshop veya Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuoteRequest'
+      responses:
+        '201':
+          description: Teklif oluşturuldu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/custom-orders/{id}/status:
+    post:
+      tags:
+      - Tailoring
+      operationId: updateWorkshopCustomOrderStatus
+      summary: Özel siparişin durumunu değiştirir
+      description: |-
+        İzin verilen geçişler: Paid → InProduction → Shipped → Delivered; iptal için Cancelled. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
+
+        **Gerekli rol:** Workshop veya Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomOrderStatusRequest'
+      responses:
+        '200':
+          description: Güncel özel sipariş.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopCustomOrderDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/orders:
+    get:
+      tags:
+      - Ordering
+      operationId: listWorkshopOrders
+      summary: Hazır ürün siparişlerini listeler
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: Duruma göre filtre.
+        schema:
+          $ref: '#/components/schemas/OrderStatus'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı sipariş listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopOrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/workshop/orders/{id}/status:
+    post:
+      tags:
+      - Ordering
+      operationId: updateWorkshopOrderStatus
+      summary: Siparişin durumunu değiştirir
+      description: |-
+        İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+
+        **Gerekli rol:** Workshop veya Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOrderStatusRequest'
+      responses:
+        '200':
+          description: Güncel sipariş.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/workshop/summary:
+    get:
+      tags:
+      - Ordering
+      operationId: getWorkshopSummary
+      summary: Atölye paneli özetini getirir
+      description: '**Gerekli rol:** Workshop veya Admin.'
+      responses:
+        '200':
+          description: Özet kartları.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/users:
+    get:
+      tags:
+      - Identity
+      operationId: listAdminUsers
+      summary: Kullanıcıları listeler
+      description: '**Gerekli rol:** Admin.'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Ad veya e-posta içinde arama.
+        schema:
+          type: string
+          example: ayse
+      - name: role
+        in: query
+        required: false
+        description: Role göre filtre.
+        schema:
+          $ref: '#/components/schemas/Role'
+      - name: isFrozen
+        in: query
+        required: false
+        description: Dondurulmuş hesaplar.
+        schema:
+          type: boolean
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı kullanıcı listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/users/{id}/roles:
+    patch:
+      tags:
+      - Identity
+      operationId: updateAdminUserRoles
+      summary: Kullanıcının rollerini değiştirir
+      description: |-
+        Son Admin kullanıcının Admin rolü kaldırılamaz (409).
+
+        **Gerekli rol:** Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRolesRequest'
+      responses:
+        '200':
+          description: Güncel kullanıcı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/admin/users/{id}/freeze:
+    patch:
+      tags:
+      - Identity
+      operationId: freezeAdminUser
+      summary: Kullanıcı hesabını dondurur veya çözer
+      description: |-
+        Admin kendi hesabını donduramaz (409).
+
+        **Gerekli rol:** Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FreezeUserRequest'
+      responses:
+        '200':
+          description: Güncel kullanıcı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/admin/settings:
+    get:
+      tags:
+      - Administration
+      operationId: listAdminSettings
+      summary: Site ayarlarını listeler
+      description: '**Gerekli rol:** Admin.'
+      responses:
+        '200':
+          description: Ayar listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SiteSetting'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags:
+      - Administration
+      operationId: updateAdminSettings
+      summary: Site ayarlarını günceller
+      description: '**Gerekli rol:** Admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSiteSettingsRequest'
+      responses:
+        '200':
+          description: Güncel ayar listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SiteSetting'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/categories:
+    get:
+      tags:
+      - Catalog
+      operationId: listAdminCategories
+      summary: Tüm kategorileri (pasifler dahil) listeler
+      description: '**Gerekli rol:** Admin.'
+      responses:
+        '200':
+          description: Kategori listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Catalog
+      operationId: createAdminCategory
+      summary: Yeni kategori ekler
+      description: |-
+        Slug kullanılıyorsa 409.
+
+        **Gerekli rol:** Admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '201':
+          description: Kategori eklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/admin/categories/{id}:
+    put:
+      tags:
+      - Catalog
+      operationId: updateAdminCategory
+      summary: Kategoriyi günceller
+      description: '**Gerekli rol:** Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '200':
+          description: Kategori güncellendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/admin/faqs:
+    get:
+      tags:
+      - Assistant
+      operationId: listAdminFaqs
+      summary: Asistan SSS kayıtlarını listeler
+      description: '**Gerekli rol:** Admin.'
+      responses:
+        '200':
+          description: SSS listesi.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssistantFaq'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Assistant
+      operationId: createAdminFaq
+      summary: Yeni SSS kaydı ekler
+      description: '**Gerekli rol:** Admin.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantFaqRequest'
+      responses:
+        '201':
+          description: SSS eklendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantFaq'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/faqs/{id}:
+    put:
+      tags:
+      - Assistant
+      operationId: updateAdminFaq
+      summary: SSS kaydını günceller
+      description: '**Gerekli rol:** Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistantFaqRequest'
+      responses:
+        '200':
+          description: SSS güncellendi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssistantFaq'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Assistant
+      operationId: deleteAdminFaq
+      summary: SSS kaydını siler
+      description: '**Gerekli rol:** Admin.'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: SSS silindi.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/admin/audit-logs:
+    get:
+      tags:
+      - Administration
+      operationId: listAdminAuditLogs
+      summary: Denetim kayıtlarını listeler
+      description: '**Gerekli rol:** Admin.'
+      parameters:
+      - name: userId
+        in: query
+        required: false
+        description: İşlemi yapan kullanıcı.
+        schema:
+          type: string
+          format: uuid
+      - name: entityName
+        in: query
+        required: false
+        description: Varlık adı.
+        schema:
+          type: string
+          example: Product
+      - name: from
+        in: query
+        required: false
+        description: Başlangıç zamanı.
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        description: Bitiş zamanı.
+        schema:
+          type: string
+          format: date-time
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Sayfalı denetim kaydı listesi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/admin/system-status:
+    get:
+      tags:
+      - Administration
+      operationId: getAdminSystemStatus
+      summary: Sistem bileşenlerinin durumunu getirir
+      description: '**Gerekli rol:** Admin.'
+      responses:
+        '200':
+          description: Sistem durumu.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/assistant/chat:
+    post:
+      tags:
+      - Assistant
+      operationId: chatWithAssistant
+      summary: Asistana mesaj gönderir, cevabı akış olarak döner
+      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş yapılmışsa kullanıcının sipariş bağlamı kullanılabilir.'
+      security:
+      - {}
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Cevap akışı.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: "data: Evet, M bedeni stokta.\n\nevent: done\ndata: \n\n"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /health:
+    get:
+      tags:
+      - Administration
+      operationId: getHealth
+      summary: API sağlık kontrolü
+      description: Altyapı uç noktasıdır; /api öneki almaz.
+      security: []
+      responses:
+        '200':
+          description: API çalışıyor.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Healthy
+        '503':
+          description: API veya bağımlı bir bileşen sağlıksız.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Unhealthy
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'POST /api/auth/login yanıtındaki accessToken: `Authorization: Bearer <token>`'
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Sayfa numarası (1'den başlar).
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      description: Sayfadaki kayıt sayısı.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 48
+        default: 24
+    GuestToken:
+      name: X-Guest-Token
+      in: header
+      required: false
+      description: Misafir sepeti anahtarı. İlk sepet işleminde sunucu yanıt başlığında üretir; ön yüz saklayıp sonraki isteklerde gönderir. Giriş yapmış kullanıcıda gerekmez.
+      schema:
+        type: string
+        example: g_7f3c2a91b6e44d0f
+    GuestTokenRequired:
+      name: X-Guest-Token
+      in: header
+      required: true
+      description: Birleştirilecek misafir sepetinin anahtarı.
+      schema:
+        type: string
+        example: g_7f3c2a91b6e44d0f
+  responses:
+    BadRequest:
+      description: Doğrulama hatası.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.1
+            title: Doğrulama hatası
+            status: 400
+            detail: Gönderilen bilgilerde hata var.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+            errors:
+              email:
+              - Geçerli bir e-posta adresi girin.
+    Unauthorized:
+      description: Kimlik doğrulanmadı (token yok, geçersiz veya süresi dolmuş).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.2
+            title: Giriş gerekli
+            status: 401
+            detail: Bu işlem için giriş yapmalısınız.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    Forbidden:
+      description: Kullanıcının bu işlem için yetkisi yok.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.4
+            title: Yetkisiz işlem
+            status: 403
+            detail: Bu işlem için yetkiniz yok.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    NotFound:
+      description: Kayıt bulunamadı.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.5
+            title: Bulunamadı
+            status: 404
+            detail: İstenen kayıt bulunamadı.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    Conflict:
+      description: İstek mevcut durumla çakışıyor (ör. benzersiz alan, geçersiz durum geçişi).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.10
+            title: Çakışma
+            status: 409
+            detail: Bu işlem kaydın mevcut durumunda yapılamaz.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+  schemas:
+    Money:
+      type: number
+      format: double
+      multipleOf: 0.01
+      minimum: 0
+      description: Para tutarı (TL), iki ondalık basamak.
+      example: 1249.9
+    ProblemDetails:
+      type: object
+      description: RFC 9457 hata yanıtı (application/problem+json).
+      required:
+      - title
+      - status
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          example: https://tools.ietf.org/html/rfc9110#section-15.5.1
+        title:
+          type: string
+          example: Doğrulama hatası
+        status:
+          type: integer
+          format: int32
+          example: 400
+        detail:
+          type: string
+          example: Gönderilen bilgilerde hata var.
+        traceId:
+          type: string
+          example: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+        errors:
+          type: object
+          description: Alan bazlı Türkçe hata mesajları (alan adı → mesaj listesi). Yalnızca doğrulama hatalarında gelir.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          example:
+            email:
+            - Geçerli bir e-posta adresi girin.
+            password:
+            - Şifre en az 8 karakter olmalı.
+    PagedResult:
+      type: object
+      description: Sayfalı liste yanıtı.
+      required:
+      - items
+      - page
+      - pageSize
+      - totalCount
+      properties:
+        items:
+          type: array
+          items: {}
+          description: Sayfadaki kayıtlar; tipi her uçta ayrıca tanımlanır.
+        page:
+          type: integer
+          format: int32
+          example: 1
+          minimum: 1
+        pageSize:
+          type: integer
+          format: int32
+          example: 24
+          minimum: 1
+          maximum: 48
+        totalCount:
+          type: integer
+          format: int32
+          example: 57
+          minimum: 0
+    Role:
+      type: string
+      enum:
+      - Customer
+      - Workshop
+      - Admin
+      example: Customer
+    OrderStatus:
+      type: string
+      enum:
+      - PendingPayment
+      - Paid
+      - Preparing
+      - Shipped
+      - Delivered
+      - Cancelled
+      example: Paid
+    CustomOrderStatus:
+      type: string
+      enum:
+      - AwaitingQuote
+      - Quoted
+      - Approved
+      - Rejected
+      - Paid
+      - InProduction
+      - Shipped
+      - Delivered
+      - Cancelled
+      example: AwaitingQuote
+    PaymentStatus:
+      type: string
+      enum:
+      - Pending
+      - Succeeded
+      - Failed
+      example: Succeeded
+    TemplateCode:
+      type: string
+      enum:
+      - SKIRT
+      - DRESS
+      - SHIRT
+      example: DRESS
+    OptionGroup:
+      type: string
+      enum:
+      - collar
+      - sleeve
+      - length
+      - pocket
+      - closure
+      example: sleeve
+    StretchLevel:
+      type: string
+      enum:
+      - None
+      - Low
+      - Medium
+      - High
+      example: Low
+    ThicknessLevel:
+      type: string
+      enum:
+      - Thin
+      - Medium
+      - Thick
+      example: Medium
+    CurrentUser:
+      type: object
+      description: Giriş yapmış kullanıcı (users tablosu; şifre hash'i yanıtlara konmaz).
+      required:
+      - id
+      - email
+      - fullName
+      - roles
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+        email:
+          type: string
+          format: email
+          example: ayse@example.com
+        fullName:
+          type: string
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+    RegisterRequest:
+      type: object
+      required:
+      - email
+      - password
+      - fullName
+      properties:
+        email:
+          type: string
+          format: email
+          example: ayse@example.com
+        password:
+          type: string
+          format: password
+          minLength: 8
+          example: Guclu.Sifre123
+        fullName:
+          type: string
+          maxLength: 100
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+    LoginRequest:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: ayse@example.com
+        password:
+          type: string
+          format: password
+          example: Guclu.Sifre123
+    AuthResponse:
+      type: object
+      required:
+      - accessToken
+      - expiresAt
+      - user
+      properties:
+        accessToken:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        expiresAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T11:15:00Z'
+        user:
+          $ref: '#/components/schemas/CurrentUser'
+    AdminUser:
+      type: object
+      required:
+      - id
+      - email
+      - fullName
+      - roles
+      - isFrozen
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+        email:
+          type: string
+          format: email
+          example: ayse@example.com
+        fullName:
+          type: string
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+        isFrozen:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    AdminUserPage:
+      description: Sayfalı kullanıcı listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AdminUser'
+    UpdateUserRolesRequest:
+      type: object
+      required:
+      - roles
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+          minItems: 1
+          example:
+          - Customer
+          - Workshop
+    FreezeUserRequest:
+      type: object
+      required:
+      - isFrozen
+      properties:
+        isFrozen:
+          type: boolean
+          example: true
+    Category:
+      type: object
+      required:
+      - id
+      - name
+      - slug
+      - sortOrder
+      - isActive
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: b1e2c3d4-0001-4a5b-8c9d-1234567890ab
+        name:
+          type: string
+          example: Elbiseler
+        slug:
+          type: string
+          example: elbiseler
+        sortOrder:
+          type: integer
+          format: int32
+          example: 1
+        isActive:
+          type: boolean
+          example: true
+    CategoryRequest:
+      type: object
+      required:
+      - name
+      - slug
+      - sortOrder
+      - isActive
+      properties:
+        name:
+          type: string
+          example: Elbiseler
+        slug:
+          type: string
+          pattern: ^[a-z0-9-]+$
+          example: elbiseler
+        sortOrder:
+          type: integer
+          format: int32
+          example: 1
+        isActive:
+          type: boolean
+          example: true
+    ProductImage:
+      type: object
+      required:
+      - id
+      - url
+      - sortOrder
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: e4b5f6a7-0004-4d8e-9f2a-4567890abcde
+        url:
+          type: string
+          example: /uploads/products/keten-elbise-1.jpg
+        sortOrder:
+          type: integer
+          format: int32
+          example: 0
+    ProductVariant:
+      type: object
+      required:
+      - id
+      - size
+      - stockQuantity
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
+        size:
+          type: string
+          example: M
+        stockQuantity:
+          type: integer
+          format: int32
+          example: 4
+          minimum: 0
+    ProductSummary:
+      type: object
+      required:
+      - id
+      - categoryId
+      - name
+      - slug
+      - price
+      - inStock
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
+        categoryId:
+          type: string
+          format: uuid
+          example: b1e2c3d4-0001-4a5b-8c9d-1234567890ab
+        name:
+          type: string
+          example: Keten Yazlık Elbise
+        slug:
+          type: string
+          example: keten-yazlik-elbise
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        imageUrl:
+          type: string
+          example: /uploads/products/keten-elbise-1.jpg
+        inStock:
+          type: boolean
+          example: true
+    ProductPage:
+      description: Sayfalı ürün listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/ProductSummary'
+    ProductDetail:
+      type: object
+      required:
+      - id
+      - categoryId
+      - name
+      - slug
+      - price
+      - variants
+      - images
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
+        categoryId:
+          type: string
+          format: uuid
+          example: b1e2c3d4-0001-4a5b-8c9d-1234567890ab
+        name:
+          type: string
+          example: Keten Yazlık Elbise
+        slug:
+          type: string
+          example: keten-yazlik-elbise
+        description:
+          type: string
+          example: '%100 keten, astarsız yazlık elbise.'
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        garmentTemplateId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Ürün bir şablondan uyarlanabiliyorsa Tailoring şablonunun kimliği.
+          example: e0b1f2a3-0010-4d4e-9f8a-0abcdef12345
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImage'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    WorkshopProduct:
+      description: Atölye panelindeki ürün; pasif ürünleri de içerir.
+      allOf:
+      - $ref: '#/components/schemas/ProductDetail'
+      - type: object
+        required:
+        - isActive
+        properties:
+          isActive:
+            type: boolean
+            example: true
+    WorkshopProductPage:
+      description: Sayfalı atölye ürün listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/WorkshopProduct'
+    ProductUpsertRequest:
+      type: object
+      required:
+      - categoryId
+      - name
+      - slug
+      - price
+      - variants
+      - imageUrls
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+          example: b1e2c3d4-0001-4a5b-8c9d-1234567890ab
+        name:
+          type: string
+          example: Keten Yazlık Elbise
+        slug:
+          type: string
+          pattern: ^[a-z0-9-]+$
+          example: keten-yazlik-elbise
+        description:
+          type: string
+          example: '%100 keten, astarsız yazlık elbise.'
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        garmentTemplateId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: null
+        variants:
+          type: array
+          items:
+            type: object
+            required:
+            - size
+            - stockQuantity
+            properties:
+              size:
+                type: string
+                example: M
+              stockQuantity:
+                type: integer
+                format: int32
+                example: 4
+                minimum: 0
+          minItems: 1
+        imageUrls:
+          type: array
+          items:
+            type: string
+            example: /uploads/products/keten-elbise-1.jpg
+          description: POST /api/workshop/uploads ile yüklenen görsellerin adresleri, gösterim sırasıyla.
+    ActiveStatusRequest:
+      type: object
+      description: Ürünü veya kumaşı yayına alır / yayından kaldırır.
+      required:
+      - isActive
+      properties:
+        isActive:
+          type: boolean
+          example: false
+    FabricImage:
+      type: object
+      required:
+      - id
+      - url
+      - sortOrder
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: e4b5f6a7-0004-4d8e-9f2a-4567890abcde
+        url:
+          type: string
+          example: /uploads/fabrics/keten-bej-1.jpg
+        sortOrder:
+          type: integer
+          format: int32
+          example: 0
+    FabricSummary:
+      type: object
+      required:
+      - id
+      - name
+      - type
+      - color
+      - composition
+      - stretchLevel
+      - thicknessLevel
+      - pricePerMeter
+      - inStock
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+        name:
+          type: string
+          example: Bej Keten
+        type:
+          type: string
+          example: Keten
+        color:
+          type: string
+          example: Bej
+        composition:
+          type: string
+          example: '%95 pamuk, %5 elastan'
+        stretchLevel:
+          $ref: '#/components/schemas/StretchLevel'
+        thicknessLevel:
+          $ref: '#/components/schemas/ThicknessLevel'
+        pricePerMeter:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 320.0
+        imageUrl:
+          type: string
+          example: /uploads/fabrics/keten-bej-1.jpg
+        inStock:
+          type: boolean
+          example: true
+    FabricPage:
+      description: Sayfalı kumaş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/FabricSummary'
+    FabricDetail:
+      type: object
+      required:
+      - id
+      - name
+      - type
+      - color
+      - composition
+      - stretchLevel
+      - thicknessLevel
+      - pricePerMeter
+      - stockMeters
+      - images
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+        name:
+          type: string
+          example: Bej Keten
+        type:
+          type: string
+          example: Keten
+        color:
+          type: string
+          example: Bej
+        composition:
+          type: string
+          example: '%95 pamuk, %5 elastan'
+        stretchLevel:
+          $ref: '#/components/schemas/StretchLevel'
+        thicknessLevel:
+          $ref: '#/components/schemas/ThicknessLevel'
+        pricePerMeter:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 320.0
+        careInstructions:
+          type: string
+          example: 30°C'de yıkayın, ters ütüleyin.
+        stockMeters:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 42.5
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/FabricImage'
+    WorkshopFabric:
+      description: Atölye panelindeki kumaş; pasif kumaşları da içerir.
+      allOf:
+      - $ref: '#/components/schemas/FabricDetail'
+      - type: object
+        required:
+        - isActive
+        properties:
+          isActive:
+            type: boolean
+            example: true
+    WorkshopFabricPage:
+      description: Sayfalı atölye kumaş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/WorkshopFabric'
+    FabricUpsertRequest:
+      type: object
+      required:
+      - name
+      - type
+      - color
+      - composition
+      - stretchLevel
+      - thicknessLevel
+      - pricePerMeter
+      - stockMeters
+      - imageUrls
+      properties:
+        name:
+          type: string
+          example: Bej Keten
+        type:
+          type: string
+          example: Keten
+        color:
+          type: string
+          example: Bej
+        composition:
+          type: string
+          example: '%95 pamuk, %5 elastan'
+        stretchLevel:
+          $ref: '#/components/schemas/StretchLevel'
+        thicknessLevel:
+          $ref: '#/components/schemas/ThicknessLevel'
+        careInstructions:
+          type: string
+          example: 30°C'de yıkayın.
+        pricePerMeter:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 320.0
+        stockMeters:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 42.5
+        imageUrls:
+          type: array
+          items:
+            type: string
+            example: /uploads/fabrics/keten-bej-1.jpg
+    UploadResponse:
+      type: object
+      required:
+      - url
+      properties:
+        url:
+          type: string
+          example: /uploads/products/3c1a9e.jpg
+    CartItem:
+      type: object
+      required:
+      - id
+      - productVariantId
+      - productId
+      - productName
+      - size
+      - unitPrice
+      - quantity
+      - lineTotal
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: b7e8c9d0-0007-4a1b-8c5d-7890abcdef12
+        productVariantId:
+          type: string
+          format: uuid
+          example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
+        productId:
+          type: string
+          format: uuid
+          example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
+        productName:
+          type: string
+          example: Keten Yazlık Elbise
+        size:
+          type: string
+          example: M
+        imageUrl:
+          type: string
+          example: /uploads/products/keten-elbise-1.jpg
+        unitPrice:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        quantity:
+          type: integer
+          format: int32
+          example: 1
+          minimum: 1
+        lineTotal:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+    Cart:
+      type: object
+      required:
+      - id
+      - items
+      - itemCount
+      - subtotal
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: a6d7b8c9-0006-4f0a-9b4c-67890abcdef1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        itemCount:
+          type: integer
+          format: int32
+          example: 1
+        subtotal:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    AddCartItemRequest:
+      type: object
+      required:
+      - productVariantId
+      - quantity
+      properties:
+        productVariantId:
+          type: string
+          format: uuid
+          example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
+        quantity:
+          type: integer
+          format: int32
+          example: 1
+          minimum: 1
+          maximum: 10
+    UpdateCartItemRequest:
+      type: object
+      required:
+      - quantity
+      properties:
+        quantity:
+          type: integer
+          format: int32
+          example: 2
+          minimum: 1
+          maximum: 10
+    Address:
+      type: object
+      required:
+      - id
+      - title
+      - fullName
+      - phone
+      - city
+      - district
+      - addressLine
+      - isDefault
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: c8f9d0e1-0008-4b2c-9d6e-890abcdef123
+        title:
+          type: string
+          example: Ev
+        fullName:
+          type: string
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+        city:
+          type: string
+          example: İstanbul
+        district:
+          type: string
+          example: Kadıköy
+        addressLine:
+          type: string
+          example: 'Caferağa Mah. Moda Cad. No: 10 D: 3'
+        isDefault:
+          type: boolean
+          example: true
+    AddressRequest:
+      type: object
+      required:
+      - title
+      - fullName
+      - phone
+      - city
+      - district
+      - addressLine
+      - isDefault
+      properties:
+        title:
+          type: string
+          example: Ev
+        fullName:
+          type: string
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+        city:
+          type: string
+          example: İstanbul
+        district:
+          type: string
+          example: Kadıköy
+        addressLine:
+          type: string
+          example: 'Caferağa Mah. Moda Cad. No: 10 D: 3'
+        isDefault:
+          type: boolean
+          example: true
+    ShippingAddress:
+      type: object
+      description: Siparişteki adresin sipariş anındaki kopyası (orders.shipping_address).
+      required:
+      - fullName
+      - phone
+      - city
+      - district
+      - addressLine
+      properties:
+        fullName:
+          type: string
+          example: Ayşe Yılmaz
+        phone:
+          type: string
+          example: +90 555 111 22 33
+        city:
+          type: string
+          example: İstanbul
+        district:
+          type: string
+          example: Kadıköy
+        addressLine:
+          type: string
+          example: 'Caferağa Mah. Moda Cad. No: 10 D: 3'
+    OrderItem:
+      type: object
+      description: Ürün adı, beden ve fiyat sipariş anındaki haliyle kopyalanır.
+      required:
+      - productVariantId
+      - productName
+      - size
+      - unitPrice
+      - quantity
+      - lineTotal
+      properties:
+        productVariantId:
+          type: string
+          format: uuid
+          example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
+        productName:
+          type: string
+          example: Keten Yazlık Elbise
+        size:
+          type: string
+          example: M
+        unitPrice:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        quantity:
+          type: integer
+          format: int32
+          example: 1
+        lineTotal:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+    OrderSummary:
+      type: object
+      required:
+      - id
+      - orderNo
+      - status
+      - total
+      - itemCount
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d9a0e1f2-0009-4c3d-8e7f-90abcdef1234
+        orderNo:
+          type: string
+          example: ES-2026-000123
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1339.9
+        itemCount:
+          type: integer
+          format: int32
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    OrderPage:
+      description: Sayfalı sipariş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/OrderSummary'
+    OrderDetail:
+      type: object
+      required:
+      - id
+      - orderNo
+      - status
+      - items
+      - subtotal
+      - shippingFee
+      - total
+      - shippingAddress
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d9a0e1f2-0009-4c3d-8e7f-90abcdef1234
+        orderNo:
+          type: string
+          example: ES-2026-000123
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        subtotal:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1249.9
+        shippingFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 90.0
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1339.9
+        shippingAddress:
+          $ref: '#/components/schemas/ShippingAddress'
+        trackingNo:
+          type:
+          - string
+          - 'null'
+          example: YK123456789TR
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    WorkshopOrderSummary:
+      description: Atölye panelindeki sipariş satırı.
+      allOf:
+      - $ref: '#/components/schemas/OrderSummary'
+      - type: object
+        required:
+        - customerName
+        properties:
+          customerName:
+            type: string
+            example: Ayşe Yılmaz
+    WorkshopOrderPage:
+      description: Sayfalı atölye sipariş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/WorkshopOrderSummary'
+    UpdateOrderStatusRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        trackingNo:
+          type:
+          - string
+          - 'null'
+          description: Shipped durumuna geçerken zorunlu.
+          example: YK123456789TR
+    CheckoutRequest:
+      type: object
+      required:
+      - addressId
+      properties:
+        addressId:
+          type: string
+          format: uuid
+          example: c8f9d0e1-0008-4b2c-9d6e-890abcdef123
+    PaymentInitResponse:
+      type: object
+      description: Ödeme başlatma yanıtı. orderId veya customOrderId alanlarından biri doludur.
+      required:
+      - paymentId
+      - amount
+      - checkoutFormContent
+      properties:
+        orderId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: d9a0e1f2-0009-4c3d-8e7f-90abcdef1234
+        customOrderId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: null
+        paymentId:
+          type: string
+          format: uuid
+          example: a8d9b0c1-0018-4f2a-9b6c-234567890123
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1339.9
+        checkoutFormContent:
+          type: string
+          description: iyzico ödeme formu içeriği; ön yüz sayfaya yerleştirir.
+          example: <script type="text/javascript">/* iyzico ödeme formu */</script>
+    WorkshopSummary:
+      type: object
+      description: Atölye paneli özet kartları.
+      required:
+      - pendingQuoteCount
+      - ordersToPrepareCount
+      - shippedThisWeekCount
+      - lowStockProductCount
+      - lowStockFabricCount
+      - revenueThisMonth
+      properties:
+        pendingQuoteCount:
+          type: integer
+          format: int32
+          example: 3
+        ordersToPrepareCount:
+          type: integer
+          format: int32
+          example: 5
+        shippedThisWeekCount:
+          type: integer
+          format: int32
+          example: 8
+        lowStockProductCount:
+          type: integer
+          format: int32
+          example: 2
+        lowStockFabricCount:
+          type: integer
+          format: int32
+          example: 1
+        revenueThisMonth:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 48250.0
+    GarmentTemplate:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: e0b1f2a3-0010-4d4e-9f8a-0abcdef12345
+        code:
+          $ref: '#/components/schemas/TemplateCode'
+        name:
+          type: string
+          example: Elbise
+    TemplateOption:
+      type: object
+      required:
+      - id
+      - code
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: f1c2a3b4-0011-4e5f-8a9b-abcdef123456
+        code:
+          type: string
+          example: long-sleeve
+        name:
+          type: string
+          example: Uzun kol
+    TemplateOptionGroup:
+      type: object
+      required:
+      - group
+      - options
+      properties:
+        group:
+          $ref: '#/components/schemas/OptionGroup'
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateOption'
+    TemplateMeasurement:
+      type: object
+      required:
+      - measurementCode
+      - isRequired
+      properties:
+        measurementCode:
+          type: string
+          example: waist
+        isRequired:
+          type: boolean
+          example: true
+    TemplateOptions:
+      type: object
+      description: Şablonun seçenek grupları ve istediği ölçüler.
+      required:
+      - template
+      - optionGroups
+      - measurements
+      properties:
+        template:
+          $ref: '#/components/schemas/GarmentTemplate'
+        optionGroups:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateOptionGroup'
+        measurements:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateMeasurement'
+    MeasurementValue:
+      type: object
+      required:
+      - measurementCode
+      - valueCm
+      properties:
+        measurementCode:
+          type: string
+          example: waist
+        valueCm:
+          type: number
+          format: double
+          multipleOf: 0.1
+          minimum: 0
+          example: 72.5
+    SelectedOption:
+      type: object
+      required:
+      - id
+      - group
+      - code
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: f1c2a3b4-0011-4e5f-8a9b-abcdef123456
+        group:
+          $ref: '#/components/schemas/OptionGroup'
+        code:
+          type: string
+          example: long-sleeve
+        name:
+          type: string
+          example: Uzun kol
+    CustomDesign:
+      type: object
+      required:
+      - id
+      - template
+      - fabric
+      - selectedOptions
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: d5a6e7f8-0015-4c9d-8e3f-ef1234567890
+        template:
+          $ref: '#/components/schemas/GarmentTemplate'
+        fabric:
+          type: object
+          required:
+          - id
+          - name
+          properties:
+            id:
+              type: string
+              format: uuid
+              example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+            name:
+              type: string
+              example: Bej Keten
+        selectedOptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SelectedOption'
+    Quote:
+      type: object
+      required:
+      - id
+      - price
+      - deliveryDays
+      - validUntil
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: c4f5d6e7-0014-4b8c-9d2e-def123456789
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 2150.0
+        deliveryDays:
+          type: integer
+          format: int32
+          example: 14
+          minimum: 1
+        note:
+          type:
+          - string
+          - 'null'
+          example: Astar dahil.
+        validUntil:
+          type: string
+          format: date-time
+          example: '2026-12-20T23:59:59Z'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    CustomOrderStatusChange:
+      type: object
+      required:
+      - toStatus
+      - changedAt
+      properties:
+        fromStatus:
+          oneOf:
+          - $ref: '#/components/schemas/CustomOrderStatus'
+          - type: 'null'
+        toStatus:
+          $ref: '#/components/schemas/CustomOrderStatus'
+        changedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    CustomOrderSummary:
+      type: object
+      required:
+      - id
+      - orderNo
+      - status
+      - templateName
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: b3e4c5d6-0013-4a7b-8c1d-cdef12345678
+        orderNo:
+          type: string
+          example: OZ-2026-000045
+        status:
+          $ref: '#/components/schemas/CustomOrderStatus'
+        templateName:
+          type: string
+          example: Elbise
+        latestQuotePrice:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+          example: 2150.0
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    CustomOrderPage:
+      description: Sayfalı özel sipariş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/CustomOrderSummary'
+    CustomOrderDetail:
+      type: object
+      required:
+      - id
+      - orderNo
+      - status
+      - design
+      - measurements
+      - quotes
+      - statusHistory
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: b3e4c5d6-0013-4a7b-8c1d-cdef12345678
+        orderNo:
+          type: string
+          example: OZ-2026-000045
+        status:
+          $ref: '#/components/schemas/CustomOrderStatus'
+        design:
+          $ref: '#/components/schemas/CustomDesign'
+        measurements:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementValue'
+          description: Ölçülerin sipariş anındaki kopyası.
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quote'
+        statusHistory:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomOrderStatusChange'
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    CreateCustomOrderRequest:
+      type: object
+      required:
+      - templateId
+      - fabricId
+      - optionIds
+      - measurements
+      properties:
+        templateId:
+          type: string
+          format: uuid
+          example: e0b1f2a3-0010-4d4e-9f8a-0abcdef12345
+        fabricId:
+          type: string
+          format: uuid
+          example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
+        optionIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          example:
+          - f1c2a3b4-0011-4e5f-8a9b-abcdef123456
+        measurements:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementValue'
+          minItems: 1
+          description: Şablonun zorunlu ölçülerinin tümü gönderilmelidir.
+    RejectQuoteRequest:
+      type: object
+      properties:
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+          example: Fiyat bütçemin üzerinde.
+    WorkshopCustomOrderDetail:
+      description: Atölye panelindeki özel sipariş; müşteri iletişim bilgisini de içerir.
+      allOf:
+      - $ref: '#/components/schemas/CustomOrderDetail'
+      - type: object
+        required:
+        - customer
+        properties:
+          customer:
+            type: object
+            required:
+            - id
+            - fullName
+            - email
+            properties:
+              id:
+                type: string
+                format: uuid
+                example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+              fullName:
+                type: string
+                example: Ayşe Yılmaz
+              email:
+                type: string
+                format: email
+                example: ayse@example.com
+              phone:
+                type: string
+                example: +90 555 111 22 33
+    WorkshopCustomOrderSummary:
+      description: Teklif bekleyen / atölyedeki özel sipariş satırı.
+      allOf:
+      - $ref: '#/components/schemas/CustomOrderSummary'
+      - type: object
+        required:
+        - customerName
+        properties:
+          customerName:
+            type: string
+            example: Ayşe Yılmaz
+    WorkshopCustomOrderPage:
+      description: Sayfalı atölye özel sipariş listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/WorkshopCustomOrderSummary'
+    CreateQuoteRequest:
+      type: object
+      required:
+      - price
+      - deliveryDays
+      - validUntil
+      properties:
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 2150.0
+        deliveryDays:
+          type: integer
+          format: int32
+          example: 14
+          minimum: 1
+          maximum: 120
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+          example: Astar dahil.
+        validUntil:
+          type: string
+          format: date-time
+          example: '2026-12-20T23:59:59Z'
+    UpdateCustomOrderStatusRequest:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          $ref: '#/components/schemas/CustomOrderStatus'
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+          example: Dikime başlandı.
+    MeasurementProfile:
+      type: object
+      required:
+      - id
+      - name
+      - values
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: a2d3b4c5-0012-4f6a-9b0c-bcdef1234567
+        name:
+          type: string
+          example: Benim ölçülerim
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementValue'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    MeasurementProfileRequest:
+      type: object
+      required:
+      - name
+      - values
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          example: Benim ölçülerim
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasurementValue'
+          minItems: 1
+    SiteSetting:
+      type: object
+      required:
+      - key
+      - value
+      - updatedAt
+      properties:
+        key:
+          type: string
+          example: shipping.fee
+        value:
+          type: string
+          example: '90.00'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+        updatedBy:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+    UpdateSiteSettingsRequest:
+      type: object
+      required:
+      - settings
+      properties:
+        settings:
+          type: array
+          items:
+            type: object
+            required:
+            - key
+            - value
+            properties:
+              key:
+                type: string
+                example: shipping.fee
+              value:
+                type: string
+                example: '90.00'
+          minItems: 1
+    AuditLog:
+      type: object
+      required:
+      - id
+      - action
+      - entityName
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: f7c8a9b0-0017-4e1f-8a5b-123456789012
+        userId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+        action:
+          type: string
+          example: ProductUpdated
+        entityName:
+          type: string
+          example: Product
+        entityId:
+          type:
+          - string
+          - 'null'
+          example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
+        details:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+          example:
+            price:
+              old: 1199.9
+              new: 1249.9
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    AuditLogPage:
+      description: Sayfalı denetim kaydı listesi.
+      allOf:
+      - $ref: '#/components/schemas/PagedResult'
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AuditLog'
+    ComponentHealth:
+      type: string
+      enum:
+      - Healthy
+      - Degraded
+      - Unhealthy
+      example: Healthy
+    SystemStatus:
+      type: object
+      required:
+      - api
+      - database
+      - mail
+      - version
+      - checkedAt
+      properties:
+        api:
+          $ref: '#/components/schemas/ComponentHealth'
+        database:
+          $ref: '#/components/schemas/ComponentHealth'
+        mail:
+          $ref: '#/components/schemas/ComponentHealth'
+        version:
+          type: string
+          example: 0.1.0
+        uptimeSeconds:
+          type: integer
+          format: int32
+          example: 86400
+        checkedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    AssistantFaq:
+      type: object
+      required:
+      - id
+      - question
+      - answer
+      - isActive
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: e6b7f8a9-0016-4d0e-9f4a-f12345678901
+        question:
+          type: string
+          example: Kargo ne kadar sürer?
+        answer:
+          type: string
+          example: Siparişler 1-3 iş gününde kargoya verilir.
+        category:
+          type:
+          - string
+          - 'null'
+          example: Kargo
+        isActive:
+          type: boolean
+          example: true
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    AssistantFaqRequest:
+      type: object
+      required:
+      - question
+      - answer
+      - isActive
+      properties:
+        question:
+          type: string
+          maxLength: 300
+          example: Kargo ne kadar sürer?
+        answer:
+          type: string
+          maxLength: 2000
+          example: Siparişler 1-3 iş gününde kargoya verilir.
+        category:
+          type:
+          - string
+          - 'null'
+          example: Kargo
+        isActive:
+          type: boolean
+          example: true
+    ChatMessage:
+      type: object
+      required:
+      - role
+      - content
+      properties:
+        role:
+          type: string
+          enum:
+          - user
+          - assistant
+          example: user
+        content:
+          type: string
+          example: Keten elbise nasıl yıkanır?
+    ChatRequest:
+      type: object
+      required:
+      - message
+      properties:
+        message:
+          type: string
+          maxLength: 1000
+          example: Bu elbisenin M bedeni var mı?
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+          maxItems: 20
+          description: Önceki mesajlar, eskiden yeniye.
