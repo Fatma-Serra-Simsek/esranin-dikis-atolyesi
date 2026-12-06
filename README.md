@@ -1,5 +1,7 @@
 # Esra'nın Dikiş Atölyesi
 
+[![CI](https://github.com/Fatma-Serra-Simsek/esranin-dikis-atolyesi/actions/workflows/ci.yml/badge.svg)](https://github.com/Fatma-Serra-Simsek/esranin-dikis-atolyesi/actions/workflows/ci.yml)
+
 Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ölçü alma süreçlerini tek bir çevrim içi platformda toplayan bir web uygulamasıdır. Müşteriler ölçülerini girip kumaş ve model seçerek sipariş verebilir; atölye siparişleri tek panelden takip eder. Proje ayrıca dikiş eğitimi içerikleri ve kullanıcılara yardımcı olan bir yapay zekâ asistanı içerir.
 
 ## Klasör yapısı
@@ -16,7 +18,9 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 │   ├── wireframes/     # Ekran taslakları
 │   └── scrum/          # Sprint planları, toplantı notları
 ├── load-tests/         # Yük testleri
-├── .github/            # PR şablonu ve GitHub ayarları
+├── .github/            # PR şablonu ve CI iş akışı (workflows/ci.yml)
+├── docker-compose.yml  # Yerel PostgreSQL ve Mailpit
+├── .env.example        # docker-compose için örnek ortam değişkenleri
 ├── .editorconfig
 ├── .gitignore
 ├── CONTRIBUTING.md
@@ -24,6 +28,81 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 ```
 
 ## Kurulum
+
+### Gerekenler
+
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js](https://nodejs.org/) güncel LTS
+
+Ayrıntılı kurulum adımları ekip kanalındaki "Geliştirme Ortamı Kurulum Rehberi"ndedir.
+
+### Adımlar
+
+1. Repoyu OneDrive/iCloud ile eşitlenmeyen kısa bir yola klonlayın (ör. `C:\dev\` veya `~/dev/`):
+
+   ```bash
+   git clone https://github.com/Fatma-Serra-Simsek/esranin-dikis-atolyesi.git
+   cd esranin-dikis-atolyesi
+   ```
+
+2. `.env.example` dosyasını `.env` olarak kopyalayın ve `POSTGRES_PASSWORD` değerini değiştirin:
+
+   ```bash
+   cp .env.example .env              # Windows PowerShell: Copy-Item .env.example .env
+   ```
+
+   `.env` git'e girmez; gerçek şifreyi hiçbir dosyaya veya koda yazmayın.
+
+3. Docker Desktop'ın çalıştığından emin olun ("Engine running"), sonra servisleri başlatın:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. İki servisin çalıştığını kontrol edin. `esra-postgres` için `healthy`, `esra-mailpit` için `running`/`healthy` görmelisiniz:
+
+   ```bash
+   docker compose ps
+   ```
+
+### Servisler
+
+| Servis | Adres | Not |
+| --- | --- | --- |
+| PostgreSQL 17 | `localhost:5432` | Veriler `pgdata` volume'ünde kalıcıdır |
+| Mailpit (SMTP) | `localhost:1025` | Uygulamanın gönderdiği e-postaları yakalar |
+| Mailpit (web) | http://localhost:8025 | Yakalanan e-postaları görüntüler |
+
+Veritabanı bağlantı bilgisi (DBeaver gibi bir istemci için):
+
+```
+Host=localhost;Port=5432;Database=esra_atolye;Username=esra;Password=<.env'deki şifre>
+```
+
+Backend bu dizeyi g2-03'te `dotnet user-secrets` ile kullanacak; bağlantı dizesini koda veya `appsettings.json`'a yazmayın.
+
+### Sık kullanılan komutlar
+
+| Komut | Ne yapar |
+| --- | --- |
+| `docker compose up -d` | Servisleri arka planda başlatır |
+| `docker compose ps` | Servislerin durumunu gösterir |
+| `docker compose logs -f postgres` | PostgreSQL loglarını izler |
+| `docker compose down` | Servisleri durdurur; veriler kalır |
+| `docker compose down -v` | Servisleri durdurur ve **verileri siler** (veritabanını sıfırlar) |
+
+### Sorun giderme
+
+| Belirti | Çözüm |
+| --- | --- |
+| `docker compose up` 5432 portunun kullanımda olduğunu söylüyor | Bilgisayarda başka bir PostgreSQL çalışıyor. Onu durdurun ya da `.env` içinde `POSTGRES_PORT=5433` yapın (bağlantı dizesindeki portu da değiştirin). |
+| `POSTGRES_PASSWORD tanimli olmali` hatası | `.env` dosyası yok veya eksik. 2. adımı tekrarlayın; komutu repo kökünde çalıştırın. |
+| `cannot connect to the Docker daemon` / `pipe ... dockerDesktopLinuxEngine` | Docker Desktop açık değil veya henüz başlamadı. Uygulamayı açıp "Engine running" durumunu bekleyin. |
+| Windows: "WSL 2 installation is incomplete" / "Virtualization not enabled" | Yönetici PowerShell'de `wsl --update` çalıştırın; BIOS/UEFI'de sanallaştırmanın açık olduğunu kontrol edin. |
+| `.env`'deki şifreyi değiştirdim ama bağlanamıyorum | PostgreSQL şifreyi yalnızca ilk kurulumda okur. Veriyi silmek sorun değilse `docker compose down -v` ve `docker compose up -d`. |
+| `dotnet restore` var olmayan bir paket klasöründen (ör. DevExpress) söz ediyor | `backend/nuget.config` bunu engeller; komutu `backend/` klasöründe çalıştırdığınızdan emin olun. |
 
 ## Çalışma kuralları
 
