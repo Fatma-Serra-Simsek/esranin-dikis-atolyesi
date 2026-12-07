@@ -6,7 +6,7 @@ Bu sözlük [`er.puml`](er.puml) diyagramıyla birlikte güncellenir. Diyagramı
 
 - Tablo ve sütun adları İngilizce, `snake_case`; tablo adları çoğul (`products`).
 - Birincil anahtar `id` (`uuid`). Para `numeric(10,2)`, zaman `timestamptz`, durumlar metin (ör. `AwaitingQuote`).
-- Her tablo bir modüle aittir; modül adları Modül haritasıyla aynıdır.
+- Her tablo bir modüle aittir; modül adları [Modül haritasıyla (ADR-013)](../adr/0013-modul-haritasi.md) aynıdır.
 - Aynı modül içindeki ilişkiler gerçek yabancı anahtardır. Modüller arası bağlarda yalnızca id saklanır, veritabanında FK kısıtı tanımlanmaz; diyagramda kesikli çizgiyle, bu sözlükte **FK (modül dışı)** olarak gösterilir.
 - Siparişte ürün adı, beden, fiyat ve adres; özel siparişte ölçüler ve adres sipariş anındaki haliyle kopyalanır (snapshot).
 - Bileşik birincil anahtarlı ara tablolarda (`user_roles`, `template_measurements`, `custom_design_selections`, `measurement_values`) ayrı `id` sütunu yoktur. `site_settings` tablosunun birincil anahtarı `key` sütunudur.
@@ -328,7 +328,7 @@ Atölyenin özel siparişe verdiği fiyat teklifleri.
 | `price` | `numeric(10,2)` | Hayır |  | Teklif fiyatı |
 | `delivery_days` | `int` | Hayır |  | Teslim süresi (gün) |
 | `note` | `text` | Evet |  | Atölyenin notu |
-| `valid_until` | `timestamptz` | Hayır |  | Teklifin geçerlilik sonu |
+| `valid_until` | `timestamptz` | Hayır |  | Teklifin geçerlilik sonu; sunucu site ayarlarındaki süreye göre hesaplar |
 | `created_by` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id (teklifi veren) |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 

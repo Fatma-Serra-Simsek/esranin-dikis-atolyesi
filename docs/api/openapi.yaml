@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: Esra'nın Dikiş Atölyesi API
-  version: 0.1.1
+  version: 0.1.2
   description: Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
   license:
     name: Yalnızca proje içi kullanım
@@ -504,7 +504,14 @@ paths:
       - Ordering
       operationId: checkout
       summary: Sepetten sipariş oluşturur ve ödemeyi başlatır
-      description: Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
+      description: |-
+        Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
+
+        Ödeme başarısız olursa "Tekrar dene" bu ucu yeniden çağırır. Kurallar:
+
+        1. Sepet yalnızca ödeme başarılı olunca boşalır.
+        2. Yeniden checkout yapıldığında aynı kullanıcının önceki PendingPayment siparişi Cancelled olur.
+        3. Stok, ödeme başarılı olunca düşer.
       requestBody:
         required: true
         content:
@@ -532,7 +539,7 @@ paths:
       - Payments
       operationId: handleIyzicoCallback
       summary: iyzico ödeme sonucunu işler
-      description: iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
+      description: iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Hazır ürün siparişinde ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
       security: []
       requestBody:
         required: true
@@ -793,12 +800,6 @@ paths:
         schema:
           type: string
           format: uuid
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RejectQuoteRequest'
       responses:
         '200':
           description: Güncel özel sipariş.
@@ -806,8 +807,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomOrderDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -1155,15 +1154,22 @@ paths:
       tags:
       - Tailoring
       operationId: listWorkshopQuoteRequests
-      summary: Teklif bekleyen özel siparişleri listeler
-      description: '**Gerekli rol:** Workshop veya Admin.'
+      summary: Özel siparişleri ve teklif taleplerini listeler
+      description: |-
+        Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
+
+        **Gerekli rol:** Workshop veya Admin.
       parameters:
       - name: status
         in: query
         required: false
-        description: Duruma göre filtre; verilmezse AwaitingQuote.
+        description: Duruma göre filtre. Birden çok değer için parametre yinelenir (ör. `status=Paid&status=Cutting`); verilmezse tüm durumlar döner.
+        style: form
+        explode: true
         schema:
-          $ref: '#/components/schemas/CustomOrderStatus'
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomOrderStatus'
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/PageSize'
       responses:
@@ -1214,7 +1220,7 @@ paths:
       operationId: createWorkshopQuote
       summary: Özel siparişe fiyat teklifi verir
       description: |-
-        Yalnızca AwaitingQuote veya Quoted (teklif yenileme) durumunda; sipariş Quoted durumuna geçer.
+        Yalnızca AwaitingQuote veya Quoted (teklif yenileme) durumunda; sipariş Quoted durumuna geçer. Geçerlilik sonunu (`validUntil`) sunucu, site ayarlarındaki teklif geçerlilik süresine göre hesaplar (varsayılan 3 gün).
 
         **Gerekli rol:** Workshop veya Admin.
       parameters:
@@ -1815,7 +1821,7 @@ paths:
       - Assistant
       operationId: chatWithAssistant
       summary: Asistana mesaj gönderir, cevabı akış olarak döner
-      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1''de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0''dadır.'
+      description: 'Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1''de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0''dadır. Asistan site ayarlarından kapatılmışsa 503 döner; sohbet penceresi "Asistan şu an kapalı" mesajını gösterir.'
       security:
       - {}
       - bearerAuth: []
@@ -1841,6 +1847,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Asistan site ayarlarından kapatılmış.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+              example:
+                type: https://tools.ietf.org/html/rfc9110#section-15.6.4
+                title: Asistan kapalı
+                status: 503
+                detail: Asistan şu an kapalı.
+                traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
   /health:
     get:
       tags:
@@ -2087,13 +2105,6 @@ components:
       - Cancelled
       - Expired
       example: AwaitingQuote
-    PaymentStatus:
-      type: string
-      enum:
-      - Pending
-      - Succeeded
-      - Failed
-      example: Succeeded
     TemplateCode:
       type: string
       enum:
@@ -2478,7 +2489,6 @@ components:
       required:
       - categoryId
       - name
-      - slug
       - price
       - variants
       - imageUrls
@@ -2493,6 +2503,7 @@ components:
         slug:
           type: string
           pattern: ^[a-z0-9-]+$
+          description: İsteğe bağlı. Verilmezse sunucu addan üretir; Türkçe karakterler dönüştürülür, çakışmada sonuna ek konur.
           example: keten-yazlik-elbise
         description:
           type: string
@@ -2506,6 +2517,7 @@ components:
           - string
           - 'null'
           format: uuid
+          description: Ürünün uyarlanabildiği özel dikim şablonu. Doluysa ürün sayfasında "Kendi ölçüme göre diktir" düğmesi görünür.
           example: null
         variants:
           type: array
@@ -2786,6 +2798,8 @@ components:
       - items
       - itemCount
       - subtotal
+      - shippingFee
+      - total
       - updatedAt
       properties:
         id:
@@ -2804,6 +2818,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/Money'
           example: 1249.9
+        shippingFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Sunucu, site ayarlarındaki kargo ücreti ve ücretsiz kargo eşiğine göre hesaplar; sepet boşsa 0.
+          example: 90.0
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Ara toplam + kargo ücreti.
+          example: 1339.9
         updatedAt:
           type: string
           format: date-time
@@ -2970,6 +2994,7 @@ components:
       - status
       - total
       - itemCount
+      - productNames
       - createdAt
       properties:
         id:
@@ -2989,6 +3014,12 @@ components:
           type: integer
           format: int32
           example: 1
+        productNames:
+          type: array
+          description: Siparişteki ürün adları (snapshot).
+          items:
+            type: string
+            example: Keten Yazlık Elbise
         createdAt:
           type: string
           format: date-time
@@ -3063,6 +3094,11 @@ components:
           customerName:
             type: string
             example: Ayşe Yılmaz
+          trackingNo:
+            type:
+            - string
+            - 'null'
+            example: YK123456789TR
     WorkshopOrderPage:
       description: Sayfalı atölye sipariş listesi.
       allOf:
@@ -3326,7 +3362,8 @@ components:
         validUntil:
           type: string
           format: date-time
-          example: '2026-12-20T23:59:59Z'
+          description: Sunucu hesaplar; teklif tarihi + site ayarlarındaki geçerlilik süresi (varsayılan 3 gün).
+          example: '2026-12-09T10:15:00Z'
         createdAt:
           type: string
           format: date-time
@@ -3354,6 +3391,7 @@ components:
       - orderNo
       - status
       - templateName
+      - fabricName
       - createdAt
       properties:
         id:
@@ -3368,6 +3406,9 @@ components:
         templateName:
           type: string
           example: Elbise
+        fabricName:
+          type: string
+          example: Lacivert Krep
         latestQuotePrice:
           oneOf:
           - $ref: '#/components/schemas/Money'
@@ -3471,15 +3512,6 @@ components:
             $ref: '#/components/schemas/MeasurementValue'
           minItems: 1
           description: Şablonun zorunlu ölçülerinin tümü gönderilmelidir.
-    RejectQuoteRequest:
-      type: object
-      properties:
-        reason:
-          type:
-          - string
-          - 'null'
-          maxLength: 500
-          example: Fiyat bütçemin üzerinde.
     WorkshopCustomOrderDetail:
       description: Atölye panelindeki özel sipariş; müşteri iletişim bilgisini de içerir.
       allOf:
@@ -3510,7 +3542,7 @@ components:
                 type: string
                 example: +90 555 111 22 33
     WorkshopCustomOrderSummary:
-      description: Teklif bekleyen / atölyedeki özel sipariş satırı.
+      description: Atölye panelindeki özel sipariş satırı.
       allOf:
       - $ref: '#/components/schemas/CustomOrderSummary'
       - type: object
@@ -3520,6 +3552,11 @@ components:
           customerName:
             type: string
             example: Ayşe Yılmaz
+          trackingNo:
+            type:
+            - string
+            - 'null'
+            example: YK123456789TR
     WorkshopCustomOrderPage:
       description: Sayfalı atölye özel sipariş listesi.
       allOf:
@@ -3535,7 +3572,6 @@ components:
       required:
       - price
       - deliveryDays
-      - validUntil
       properties:
         price:
           allOf:
@@ -3553,10 +3589,6 @@ components:
           - 'null'
           maxLength: 1000
           example: Astar dahil.
-        validUntil:
-          type: string
-          format: date-time
-          example: '2026-12-20T23:59:59Z'
     UpdateCustomOrderStatusRequest:
       type: object
       required:
@@ -3570,12 +3602,6 @@ components:
           - 'null'
           description: Shipped durumuna geçerken zorunlu.
           example: YK123456789TR
-        note:
-          type:
-          - string
-          - 'null'
-          maxLength: 500
-          example: Dikime başlandı.
     MeasurementProfile:
       type: object
       required:
@@ -3675,6 +3701,12 @@ components:
           - 'null'
           format: uuid
           example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+        userName:
+          type:
+          - string
+          - 'null'
+          description: İşlemi yapan kullanıcının adı; sistem işlemlerinde null.
+          example: Örnek Atölye
         action:
           type: string
           example: ProductUpdated
@@ -3686,6 +3718,12 @@ components:
           - string
           - 'null'
           example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
+        entityDisplayName:
+          type:
+          - string
+          - 'null'
+          description: Etkilenen kaydın görünen adı (ör. ürün adı, sipariş numarası, kullanıcı adı); kayıt bulunamazsa null.
+          example: Keten Yazlık Elbise
         details:
           type:
           - object
