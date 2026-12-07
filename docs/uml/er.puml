@@ -194,9 +194,7 @@ package "Tailoring" as Tailoring {
     --
     * user_id : uuid <<FK>>
     * template_id : uuid <<FK>>
-    * fabric_source : text
-      fabric_id : uuid <<FK>>
-      customer_fabric_note : text
+    * fabric_id : uuid <<FK>>
     * created_at : timestamptz
   }
   entity "custom_design_selections" as custom_design_selections {
@@ -315,7 +313,7 @@ product_variants ||..o{ order_items : product_variant_id
 orders |o..o{ payments : order_id
 custom_orders |o..o{ payments : custom_order_id
 users ||..o{ custom_designs : user_id
-fabrics |o..o{ custom_designs : fabric_id
+fabrics ||..o{ custom_designs : fabric_id
 users ||..o{ custom_orders : user_id
 users ||..o{ quotes : created_by
 users ||..o{ custom_order_status_history : changed_by
