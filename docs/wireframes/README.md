@@ -1,6 +1,6 @@
 # Ekran taslakları (g1-08)
 
-**Figma:** "Esra Atolye – Wireframes" dosyası; bağlantı Figma'ya aktarım tamamlanınca buraya eklenecek.
+**Figma:** [Esra Atolye – Wireframes](https://www.figma.com/design/3s1OpZhG8PodpbWuvqUXar/)
 
 - Kaynak Figma'dır. Düzenleme yalnızca Figma'da yapılır; bu klasördeki PNG'ler Figma'dan dışa aktarılır.
 - Taslaklarda gerçek kişi, telefon ya da adres bilgisi kullanılmaz; tüm içerik örnektir.
