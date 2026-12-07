@@ -1,0 +1,336 @@
+@startuml er
+' Esra'nın Dikiş Atölyesi - Veri modeli taslağı (g1-06)
+' Kaynak: docs/uml/er-tablo-sozlugu.md ile birlikte güncellenir.
+title Esra'nın Dikiş Atölyesi — Veri modeli taslağı (v0.1)
+hide circle
+hide empty methods
+skinparam linetype ortho
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #999999
+}
+
+package "Identity" as Identity {
+  entity "users" as users {
+    * id : uuid <<PK>>
+    --
+    * email : text <<UQ>>
+    * password_hash : text
+    * full_name : text
+      phone : text
+    * is_frozen : boolean
+    * created_at : timestamptz
+  }
+  entity "roles" as roles {
+    * id : uuid <<PK>>
+    --
+    * name : text <<UQ>>
+  }
+  entity "user_roles" as user_roles {
+    * user_id : uuid <<PK>> <<FK>>
+    * role_id : uuid <<PK>> <<FK>>
+    --
+  }
+}
+
+package "Catalog" as Catalog {
+  entity "categories" as categories {
+    * id : uuid <<PK>>
+    --
+    * name : text
+    * slug : text <<UQ>>
+    * sort_order : int
+    * is_active : boolean
+  }
+  entity "products" as products {
+    * id : uuid <<PK>>
+    --
+    * category_id : uuid <<FK>>
+    * name : text
+    * slug : text <<UQ>>
+      description : text
+    * price : numeric(10,2)
+      garment_template_id : uuid <<FK>>
+    * is_active : boolean
+    * created_at : timestamptz
+  }
+  entity "product_variants" as product_variants {
+    * id : uuid <<PK>>
+    --
+    * product_id : uuid <<FK>>
+    * size : text
+    * stock_quantity : int
+  }
+  entity "product_images" as product_images {
+    * id : uuid <<PK>>
+    --
+    * product_id : uuid <<FK>>
+    * url : text
+    * sort_order : int
+  }
+  entity "fabrics" as fabrics {
+    * id : uuid <<PK>>
+    --
+    * name : text
+    * type : text
+    * color : text
+    * composition : text
+    * stretch_level : text
+    * thickness_level : text
+      care_instructions : text
+    * price_per_meter : numeric(10,2)
+    * stock_meters : numeric(10,2)
+    * is_active : boolean
+  }
+  entity "fabric_images" as fabric_images {
+    * id : uuid <<PK>>
+    --
+    * fabric_id : uuid <<FK>>
+    * url : text
+    * sort_order : int
+  }
+}
+
+package "Cart" as Cart {
+  entity "carts" as carts {
+    * id : uuid <<PK>>
+    --
+      user_id : uuid <<FK>>
+      guest_token : text <<UQ>>
+    * updated_at : timestamptz
+  }
+  entity "cart_items" as cart_items {
+    * id : uuid <<PK>>
+    --
+    * cart_id : uuid <<FK>>
+    * product_variant_id : uuid <<FK>>
+    * quantity : int
+  }
+}
+
+package "Ordering" as Ordering {
+  entity "addresses" as addresses {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * title : text
+    * full_name : text
+    * phone : text
+    * city : text
+    * district : text
+    * address_line : text
+    * is_default : boolean
+  }
+  entity "orders" as orders {
+    * id : uuid <<PK>>
+    --
+    * order_no : text <<UQ>>
+    * user_id : uuid <<FK>>
+    * status : text
+    * subtotal : numeric(10,2)
+    * shipping_fee : numeric(10,2)
+    * total : numeric(10,2)
+    * shipping_address : jsonb
+      tracking_no : text
+    * created_at : timestamptz
+  }
+  entity "order_items" as order_items {
+    * id : uuid <<PK>>
+    --
+    * order_id : uuid <<FK>>
+    * product_variant_id : uuid <<FK>>
+    * product_name : text
+    * size : text
+    * unit_price : numeric(10,2)
+    * quantity : int
+  }
+}
+
+package "Payments" as Payments {
+  entity "payments" as payments {
+    * id : uuid <<PK>>
+    --
+      order_id : uuid <<FK>>
+      custom_order_id : uuid <<FK>>
+    * provider : text
+      provider_payment_id : text
+    * amount : numeric(10,2)
+    * status : text
+    * created_at : timestamptz
+  }
+}
+
+package "Tailoring" as Tailoring {
+  entity "garment_templates" as garment_templates {
+    * id : uuid <<PK>>
+    --
+    * code : text <<UQ>>
+    * name : text
+  }
+  entity "template_options" as template_options {
+    * id : uuid <<PK>>
+    --
+    * template_id : uuid <<FK>>
+    * option_group : text
+    * code : text
+    * name : text
+  }
+  entity "template_measurements" as template_measurements {
+    * template_id : uuid <<PK>> <<FK>>
+    * measurement_code : text <<PK>>
+    --
+    * is_required : boolean
+  }
+  entity "custom_designs" as custom_designs {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * template_id : uuid <<FK>>
+    * fabric_source : text
+      fabric_id : uuid <<FK>>
+      customer_fabric_note : text
+    * created_at : timestamptz
+  }
+  entity "custom_design_selections" as custom_design_selections {
+    * design_id : uuid <<PK>> <<FK>>
+    * option_id : uuid <<PK>> <<FK>>
+    --
+  }
+  entity "custom_orders" as custom_orders {
+    * id : uuid <<PK>>
+    --
+    * order_no : text <<UQ>>
+    * user_id : uuid <<FK>>
+    * design_id : uuid <<FK>>
+    * measurements : jsonb
+    * shipping_address : jsonb
+      tracking_no : text
+    * status : text
+    * created_at : timestamptz
+  }
+  entity "quotes" as quotes {
+    * id : uuid <<PK>>
+    --
+    * custom_order_id : uuid <<FK>>
+    * price : numeric(10,2)
+    * delivery_days : int
+      note : text
+    * valid_until : timestamptz
+    * created_by : uuid <<FK>>
+    * created_at : timestamptz
+  }
+  entity "custom_order_status_history" as custom_order_status_history {
+    * id : uuid <<PK>>
+    --
+    * custom_order_id : uuid <<FK>>
+      from_status : text
+    * to_status : text
+    * changed_by : uuid <<FK>>
+    * changed_at : timestamptz
+  }
+}
+
+package "Measurement" as Measurement {
+  entity "measurement_profiles" as measurement_profiles {
+    * id : uuid <<PK>>
+    --
+    * user_id : uuid <<FK>>
+    * name : text
+    * updated_at : timestamptz
+  }
+  entity "measurement_values" as measurement_values {
+    * profile_id : uuid <<PK>> <<FK>>
+    * measurement_code : text <<PK>>
+    --
+    * value_cm : numeric(5,1)
+  }
+}
+
+package "Administration" as Administration {
+  entity "site_settings" as site_settings {
+    * key : text <<PK>>
+    --
+    * value : text
+    * updated_at : timestamptz
+      updated_by : uuid <<FK>>
+  }
+  entity "audit_logs" as audit_logs {
+    * id : uuid <<PK>>
+    --
+      user_id : uuid <<FK>>
+    * action : text
+    * entity_name : text
+      entity_id : text
+      details : jsonb
+    * created_at : timestamptz
+  }
+}
+
+package "Assistant" as Assistant {
+  entity "assistant_faqs" as assistant_faqs {
+    * id : uuid <<PK>>
+    --
+    * question : text
+    * answer : text
+      category : text
+    * is_active : boolean
+    * updated_at : timestamptz
+  }
+}
+
+' Modül içi ilişkiler (gerçek yabancı anahtar): düz çizgi
+users ||--o{ user_roles
+roles ||--o{ user_roles
+categories ||--o{ products
+products ||--o{ product_variants
+products ||--o{ product_images
+fabrics ||--o{ fabric_images
+carts ||--o{ cart_items
+orders ||--o{ order_items
+garment_templates ||--o{ template_options
+garment_templates ||--o{ template_measurements
+garment_templates ||--o{ custom_designs
+custom_designs ||--o{ custom_design_selections
+template_options ||--o{ custom_design_selections
+custom_designs ||--o{ custom_orders
+custom_orders ||--o{ quotes
+custom_orders ||--o{ custom_order_status_history
+measurement_profiles ||--o{ measurement_values
+
+' Modüller arası bağlar (yalnızca id saklanır, FK kısıtı yok): kesikli çizgi
+garment_templates |o..o{ products : garment_template_id
+users |o..o{ carts : user_id
+product_variants ||..o{ cart_items : product_variant_id
+users ||..o{ addresses : user_id
+users ||..o{ orders : user_id
+product_variants ||..o{ order_items : product_variant_id
+orders |o..o{ payments : order_id
+custom_orders |o..o{ payments : custom_order_id
+users ||..o{ custom_designs : user_id
+fabrics |o..o{ custom_designs : fabric_id
+users ||..o{ custom_orders : user_id
+users ||..o{ quotes : created_by
+users ||..o{ custom_order_status_history : changed_by
+users ||..o{ measurement_profiles : user_id
+users |o..o{ site_settings : updated_by
+users |o..o{ audit_logs : user_id
+
+legend right
+  |= İşaret |= Anlamı |
+  | <<PK>> | Birincil anahtar |
+  | <<FK>> | Yabancı anahtar / id bağı |
+  | <<UQ>> | Benzersiz (unique) |
+  | * | Boş olamaz (NOT NULL) |
+  | düz çizgi | Modül içi gerçek FK |
+  | kesikli çizgi | Modüller arası bağ: yalnızca id saklanır |
+  | çizgi ucu | tek çizgi = 1, daire + çizgi = 0..1, kaz ayağı = çok (*) |
+endlegend
+@enduml

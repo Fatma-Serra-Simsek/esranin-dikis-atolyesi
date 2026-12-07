@@ -2,6 +2,18 @@
 
 Bu belge ekipte dal, commit ve PR süreçlerinin nasıl yürüdüğünü anlatır.
 
+## Görev akışı
+
+Her iş bir ClickUp görevine bağlıdır ve şu sırayla yürür. Grup sırası 10 günlük görev planındadır: bir grubun kontrol görevi bitmeden sonraki gruba geçilmez.
+
+1. **Görevi al.** ClickUp'ta görevin "waiting on" ilişkisindeki görevlerin tamamlandığını kontrol et ve durumu **in progress** yap.
+2. **Dal aç.** `main`'den, aşağıdaki kurala göre bir dal aç (ör. `feature/g2-07-giris-ekranlari`).
+3. **Çalış.** Kartın kapsamına göre çalış. Yapay zekâ asistanı kullanıyorsan aşağıdaki "Yapay zekâ asistanıyla çalışma" bölümüne uy.
+4. **Kontrol et.** Kartın kabul kriterlerini ve ilgili kontrol komutlarını (backend: `dotnet build`, `dotnet test`; frontend: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`) yerelde çalıştır.
+5. **PR aç.** Dalı GitHub'a gönder, şablonu doldurarak `main`'e PR aç; ClickUp'ta durumu **review** yap.
+6. **İncelemeyi karşıla.** Yorumları aynı dalda yeni commit'lerle düzelt.
+7. **Kapat.** PR birleşince ClickUp'ta durumu **complete**, görev planı tablosunda "Durum" sütununu **Bitti** yap.
+
 ## Dal adlandırma
 
 Her görev ayrı bir dalda yapılır. Dal adı görev türüyle başlar, ardından görev ID'si ve kısa bir ad gelir:
@@ -10,7 +22,7 @@ Her görev ayrı bir dalda yapılır. Dal adı görev türüyle başlar, ardınd
 | --- | --- | --- |
 | Yeni özellik | `feature/<görev-id>-<kisa-ad>` | `feature/g3-04-kumas-api` |
 | Hata düzeltme | `fix/<görev-id>-<kisa-ad>` | `fix/g3-07-sepet-toplami` |
-| Dokümantasyon | `docs/<görev-id>-<kisa-ad>` | `docs/g2-01-adr-mimari` |
+| Dokümantasyon | `docs/<görev-id>-<kisa-ad>` | `docs/g2-13-adr-kimlik` |
 
 Kısa ad küçük harfle, Türkçe karakter ve boşluk kullanılmadan, kelimeler `-` ile ayrılarak yazılır.
 
@@ -32,6 +44,13 @@ g1-03: React projesi oluşturuldu
 
 `main` dalına doğrudan push yapılamaz; force push ve dal silme kapalıdır.
 
+## Yapay zekâ asistanıyla çalışma
+
+- Asistanların (Cursor, Antigravity) uyacağı kurallar kökteki [AGENTS.md](AGENTS.md) dosyasında, klasöre özel kurallar [backend/AGENTS.md](backend/AGENTS.md) ve [frontend/AGENTS.md](frontend/AGENTS.md) dosyalarındadır. Repoyu kök klasöründen aç.
+- Göreve başlarken, PR'dan önce ve asistan kapsam dışına çıktığında kullanılacak hazır mesajlar [docs/ai/istem-sablonlari.md](docs/ai/istem-sablonlari.md) dosyasındadır.
+- Asistanın yazdığı kodu PR açan kişi okur, anlar ve savunabilir; sorumluluk PR'ı açandadır.
+- Kartta olmayan bir iş, yeni bir paket ya da API sözleşmesi değişikliği gerekiyorsa asistana yaptırmadan önce takım liderine sor.
+
 ## Gizli bilgiler
 
-Şifre, API anahtarı gibi bilgiler asla repoya eklenmez. Ortam değişkenleri `.env` dosyasında tutulur (git'e girmez); örnek değerler `.env.example` dosyasına yazılır.
+Şifre, API anahtarı gibi bilgiler asla repoya eklenmez. Ortam değişkenleri `.env` dosyasında tutulur (git'e girmez); örnek değerler `.env.example` dosyasına yazılır. Backend sırları (bağlantı dizesi, JWT anahtarı, seed hesap şifreleri) `dotnet user-secrets` ile tutulur.

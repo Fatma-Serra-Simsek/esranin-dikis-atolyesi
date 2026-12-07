@@ -74,7 +74,7 @@ src/
 └── index.css             # Tailwind ve tema değişkenleri
 ```
 
-`features/` klasörleri backend modüllerinin karşılığıdır (ADR-013). "Workshop" ve "Admin" modül değil rol adlarıdır; yalnızca `pages/` altında ekran katmanı olarak yer alırlar.
+`features/` klasörleri backend modüllerinin karşılığıdır. "Workshop" ve "Admin" modül değil rol adlarıdır; yalnızca `pages/` altında ekran katmanı olarak yer alırlar.
 
 `@/` takma adı `src/` klasörünü gösterir (ör. `import { Button } from '@/shared/ui/button'`).
 
