@@ -14,7 +14,7 @@ Esra'nın Dikiş Atölyesi'nin .NET 10 Web API'si. Katmanlı yapı:
 
 ## Modüller
 
-`Domain`, `Application` ve `Infrastructure` projelerinde her modülün kendi klasörü vardır. Modül adları frontend'deki `features/` klasörleriyle birebir eşleşir:
+`Domain`, `Application` ve `Infrastructure` projelerinde her modülün kendi klasörü vardır. Modül adları frontend'deki `features/` klasörleriyle birebir eşleşir ([ADR-013](../docs/adr/0013-modul-haritasi.md)):
 
 | Modül | Kapsam | Frontend karşılığı |
 | --- | --- | --- |

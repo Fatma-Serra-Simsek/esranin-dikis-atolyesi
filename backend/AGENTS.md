@@ -17,7 +17,7 @@ Kök [AGENTS.md](../AGENTS.md) dosyasındaki kurallar burada da geçerlidir. Bu 
 - Bu tablodaki dışında proje referansı ekleme. Mimari testler bu kuralı CI'da denetler.
 - Yeni proje (`.csproj`) açma.
 
-## Modül klasörleri
+## Modül klasörleri ([ADR-013](../docs/adr/0013-modul-haritasi.md))
 
 - Domain, Application ve Infrastructure projelerinde her modülün kendi klasörü vardır: Common, Identity, Catalog, Cart, Ordering, Payments, Tailoring, Measurement, Notifications, Administration, Assistant, Learning. Kod, işin ait olduğu modülün klasörüne yazılır; namespace klasörü izler (ör. `EsraAtolye.Domain.Catalog`).
 - Bir modül başka bir modülün varlıklarını, repository'lerini ya da tablolarını doğrudan kullanmaz. Modüller arası iletişim yalnızca Application'daki arayüzlerle ve domain olaylarıyla olur.

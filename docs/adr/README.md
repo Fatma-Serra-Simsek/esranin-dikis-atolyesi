@@ -10,6 +10,7 @@ ADR (Architecture Decision Record), önemli bir mimari kararı bağlamı, değer
 | ADR-002 | [Katman yapısı](0002-katman-yapisi.md) | Kabul edildi | 2026-12-07 |
 | ADR-003 | [Backend dili ve çatısı](0003-backend-dili.md) | Kabul edildi | 2026-12-07 |
 | ADR-013 | [Modül haritası](0013-modul-haritasi.md) | Kabul edildi | 2026-12-07 |
+| ADR-014 | [Ön yüz kod denetimi](0014-on-yuz-kod-denetimi.md) | Kabul edildi | 2026-12-07 |
 
 ## Şablon
 

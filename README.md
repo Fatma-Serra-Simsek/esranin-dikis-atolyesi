@@ -69,6 +69,30 @@ Ayrıntılı kurulum adımları ekip kanalındaki "Geliştirme Ortamı Kurulum R
    docker compose ps
    ```
 
+5. Backend'i derleyin, test edin ve çalıştırın:
+
+   ```bash
+   cd backend
+   dotnet build
+   dotnet test
+   dotnet run --project src/EsraAtolye.Api
+   ```
+
+   http://localhost:5080/health adresi `Healthy` göstermeli, http://localhost:5080/scalar/v1 açılmalıdır. API bu terminalde çalışmaya devam eder; `Ctrl+C` ile durdurulur.
+
+6. Yeni bir terminalde, repo kökünden ön yüzü kurup çalıştırın:
+
+   ```bash
+   cd frontend
+   cp .env.example .env              # Windows PowerShell: Copy-Item .env.example .env
+   npm ci
+   npm run dev
+   ```
+
+   http://localhost:5173 açılmalıdır. Ön yüz kontrolleri: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`.
+
+Ayrıntılar: [backend/README.md](backend/README.md) ve [frontend/README.md](frontend/README.md).
+
 ### Servisler
 
 | Servis | Adres | Not |
