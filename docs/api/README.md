@@ -1,6 +1,6 @@
 # API sözleşmesi
 
-[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.1.0). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
+[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.1.1). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
 
 ## Görüntüleme
 

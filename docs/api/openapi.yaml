@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: Esra'nın Dikiş Atölyesi API
-  version: 0.1.0
+  version: 0.1.1
   description: Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
   license:
     name: Yalnızca proje içi kullanım
@@ -688,7 +688,7 @@ paths:
       - Tailoring
       operationId: createCustomOrder
       summary: Özel dikim siparişi oluşturur
-      description: 'Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyeden seçilebilir (`fabricSource: Workshop`, `fabricId` zorunlu) ya da müşterinin kendi kumaşı olabilir (`fabricSource: Customer`, `fabricId` gönderilmez). Sipariş AwaitingQuote durumunda başlar.'
+      description: 'Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.'
       requestBody:
         required: true
         content:
@@ -2067,13 +2067,6 @@ components:
       - Delivered
       - Cancelled
       example: Paid
-    FabricSource:
-      type: string
-      description: 'Özel siparişte kumaşın kaynağı: Workshop (atölyenin kumaşı), Customer (müşterinin kendi kumaşı).'
-      enum:
-      - Workshop
-      - Customer
-      example: Workshop
     CustomOrderStatus:
       type: string
       description: >-
@@ -3276,7 +3269,7 @@ components:
       required:
       - id
       - template
-      - fabricSource
+      - fabric
       - selectedOptions
       properties:
         id:
@@ -3285,18 +3278,9 @@ components:
           example: d5a6e7f8-0015-4c9d-8e3f-ef1234567890
         template:
           $ref: '#/components/schemas/GarmentTemplate'
-        fabricSource:
-          $ref: '#/components/schemas/FabricSource'
-        customerFabricNote:
-          type:
-          - string
-          - 'null'
-          example: 3 metre lacivert krep kumaşım var.
         fabric:
-          type:
-          - object
-          - 'null'
-          description: Atölye kumaşı; fabricSource Customer ise null.
+          type: object
+          description: Seçilen atölye kumaşı.
           required:
           - id
           - name
@@ -3455,7 +3439,7 @@ components:
       type: object
       required:
       - templateId
-      - fabricSource
+      - fabricId
       - optionIds
       - measurements
       - addressId
@@ -3464,22 +3448,11 @@ components:
           type: string
           format: uuid
           example: e0b1f2a3-0010-4d4e-9f8a-0abcdef12345
-        fabricSource:
-          $ref: '#/components/schemas/FabricSource'
         fabricId:
-          type:
-          - string
-          - 'null'
+          type: string
           format: uuid
-          description: fabricSource Workshop ise zorunlu, Customer ise gönderilmez.
+          description: Seçilen atölye kumaşı.
           example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
-        customerFabricNote:
-          type:
-          - string
-          - 'null'
-          maxLength: 500
-          description: Müşterinin kendi kumaşına dair açıklaması (ör. tür, renk, metraj). Yalnızca fabricSource Customer ise kullanılır.
-          example: 3 metre lacivert krep kumaşım var.
         addressId:
           type: string
           format: uuid
