@@ -21,7 +21,7 @@ Esra'nın Dikiş Atölyesi: hazır ürün satışı, özel dikim (2D tasarım, �
 | Asistan | Python 3.12 + FastAPI (`assistant/`, G8'de gelecek) |
 | Yerel ortam | API http://localhost:5080, ön yüz http://localhost:5173, Mailpit http://localhost:8025, veritabanı `esra_atolye` |
 
-## Modül haritası
+## Modül haritası ([ADR-013](docs/adr/0013-modul-haritasi.md))
 
 Backend modülleri iş alanlarıdır. Frontend'de her modülün aynı adlı (kebab-case) bir `features/` klasörü vardır. OpenAPI tag'i backend modülünün adıdır; veritabanı şeması modül adının snake_case halidir.
 
