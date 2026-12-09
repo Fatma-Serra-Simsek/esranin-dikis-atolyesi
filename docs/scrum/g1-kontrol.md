@@ -2,7 +2,7 @@
 
 - **Tarih:** 2026-12-07
 - **Katılımcılar:** Takım lideri (Serra). Melisa ve Zehra'nın ortak incelemeye katılımı bekleniyor.
-- **G2'ye geçiş kararı:** **Henüz geçilmiyor.** "Açık kalanlar" bölümü kapanınca ekip kararı buraya yazar.
+- **G2'ye geçiş kararı:** **Geçildi (2026-12-08, takım lideri).** G1'in çıktıları `main`'de (PR #7–#10). G2'yi engellemeyen açık maddeler 6. bölümde yazan görevlere taşındı.
 
 ## 1. Temiz kurulum
 
@@ -61,9 +61,24 @@ Sözleşme kararlarının ayrıntısı: [docs/api/README.md](../api/README.md#g�
 
 ## 5. Açık kalanlar
 
+2026-12-08 itibarıyla durumları 6. bölümde. Bu liste ilk kontrol günündeki haliyle duruyor.
+
 - [ ] Melisa ve Zehra temiz kurulumu tamamlasın.
 - [ ] Melisa ve Zehra sözleşme değişikliklerini onaylasın; ekip 45 dakikalık ortak incelemeyi yapsın.
 - [ ] Esra taslaklara yorum yapsın, yorumlar okunsun.
 - [ ] Dal korumasının engellediği Melisa veya Zehra'nın bir PR'ında görülsün; takım liderinin atlama iznine karar verilsin.
 - [ ] Ödeme kuralları (sorun 4): iptal edilmiş eski siparişin ödemesi geç başarılı olursa ve son ürünü iki kişi aynı anda öderse ne olacağına karar verilsin.
-- [ ] G2'ye geçiş kararı yazılsın, ClickUp'ta g1-10 kapatılsın.
+- [x] G2'ye geçiş kararı yazılsın, ClickUp'ta g1-10 kapatılsın.
+
+## 6. Kapanış (2026-12-08)
+
+| Madde | Durum | Nerede kapanacak |
+| --- | --- | --- |
+| Melisa'nın temiz kurulumu | Backend tamam: PR #11'de `dotnet build` uyarısız, 50 test geçti. Ön yüz bekliyor | g2-05 (ilk ön yüz görevi) |
+| Zehra'nın temiz kurulumu | Bekliyor | Zehra'nın ilk G2 görevinden önce; g2-15'te kontrol edilir |
+| Sözleşme 0.1.2 onayı ve ortak inceleme | PR #10 GitHub'da Melisa ve Zehra onayı olmadan birleşti | g2-05'ten (sözleşmeden kod üretimi) önce; g2-15'te kontrol edilir |
+| Esra'nın taslak yorumları | Bekliyor | g2-15 (tema paletiyle birlikte Esra'ya gösterilir) |
+| Dal koruması | Çalışıyor: Melisa'nın PR #11'i onay gelene kadar "blocked" kaldı | Kapandı |
+| Takım liderinin atlama izni | Karar verilmedi; tek kod sahibi olduğu için şimdilik kalıyor | g2-15 |
+| Ödeme kuralları (sorun 4) | Karar verilmedi | G5 kartları yazılmadan önce; g5-06 bu karar olmadan başlamaz |
+| G2'ye geçiş, ClickUp'ta g1-10 | Geçildi; g1-10 kapatıldı | Kapandı |
