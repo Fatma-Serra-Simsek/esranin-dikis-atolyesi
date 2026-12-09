@@ -1,6 +1,6 @@
 # API sözleşmesi
 
-[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.1.0). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
+[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.1.2). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
 
 ## Görüntüleme
 
@@ -16,7 +16,7 @@
 | Sunucu | `http://localhost:5080` |
 | Yol | Tüm uçlar `/api` ile başlar; yalnızca `GET /health` hariç. |
 | Alan adları | JSON'da `camelCase`. |
-| Tag | Her işlem Modül haritasındaki backend modülünün adını alır: Identity, Catalog, Cart, Ordering, Payments, Tailoring, Measurement, Assistant, Administration. `/api/workshop` ve `/api/admin` uçları sahibi olan modülün tag'ini alır (ör. `/api/admin/users` → Identity, `/api/admin/categories` → Catalog, `/api/admin/faqs` → Assistant, `/api/workshop/summary` → Ordering; `/api/admin/settings`, `/api/admin/audit-logs`, `/api/admin/system-status` → Administration). |
+| Tag | Her işlem [Modül haritasındaki (ADR-013)](../adr/0013-modul-haritasi.md) backend modülünün adını alır: Identity, Catalog, Cart, Ordering, Payments, Tailoring, Measurement, Assistant, Administration. `/api/workshop` ve `/api/admin` uçları sahibi olan modülün tag'ini alır (ör. `/api/admin/users` → Identity, `/api/admin/categories` → Catalog, `/api/admin/faqs` → Assistant, `/api/workshop/summary` → Ordering; `/api/admin/settings`, `/api/admin/audit-logs`, `/api/admin/system-status` → Administration). |
 | operationId | Benzersiz ve `camelCase` (ör. `listProducts`). orval hook adları buradan üretilir; değiştirmek ön yüz kodunu kırar. |
 | summary | Türkçe, kısa. |
 | Kimlik doğrulama | `bearerAuth` (JWT): `Authorization: Bearer <token>`. Varsayılan olarak tüm uçlar giriş ister; herkese açık uçlarda `security: []`. Sepet ve asistan uçlarında giriş isteğe bağlıdır. |
@@ -56,8 +56,16 @@ Toplam 63 işlem. `/health` için görev kartında tag belirtilmediğinden siste
 
 ## Gözden geçirme kararları
 
-Takım lideri, Melisa ve Zehra ile yapılacak 20 dakikalık gözden geçirmenin kararları buraya yazılacak.
+Sözleşme ile ekran taslakları arasındaki uyuşmazlıklar için takım liderinin kararları (g1-10, sürüm 0.1.2). Melisa ve Zehra'nın onayı g1-10 PR'ında alınır.
 
-| Tarih | Katılımcılar | Karar |
+| Tarih | Kararı veren | Karar |
 | --- | --- | --- |
-| — | — | — |
+| 2026-12-07 | Takım lideri | Sepet (05, 06): `Cart` yanıtına `shippingFee` ve `total` eklendi; ikisini de sunucu hesaplar. |
+| 2026-12-07 | Takım lideri | Listeler (08a, 17a, 18, 23): `productNames`, `fabricName`, `trackingNo`, `userName` ve `entityDisplayName` eklendi. Yeni tablo ya da sütun yok; değerler mevcut tablolardan gelir. |
+| 2026-12-07 | Takım lideri | Özel dikim listesi (17a, 18): `status` birden çok değer alır, verilmezse tüm durumlar döner. 17a `status=AwaitingQuote` gönderir. |
+| 2026-12-07 | Takım lideri | "Tekrar dene" (07): `checkout` yeniden çağrılır. Sepet yalnızca ödeme başarılı olunca boşalır, önceki PendingPayment siparişi Cancelled olur, stok ödeme başarılı olunca düşer. |
+| 2026-12-07 | Takım lideri | Teklif süresi (17b, 20): `validUntil` istekten çıkarıldı; sunucu site ayarına göre hesaplar (varsayılan 3 gün). |
+| 2026-12-07 | Takım lideri | Asistan kapalıyken (13, 20) sohbet ucu Türkçe ProblemDetails ile 503 döner; pencere "Asistan şu an kapalı" mesajını gösterir. |
+| 2026-12-07 | Takım lideri | Ret nedeni (`RejectQuoteRequest`) ve durum notu (`note`) çıkarıldı; ER'de karşılıkları yoktu. |
+| 2026-12-07 | Takım lideri | Ürün formu (15): `slug` isteğe bağlı, boşsa sunucu addan üretir. Şablon alanı (`garmentTemplateId`) forma eklenir. Kategoride (21) değişiklik yok. |
+| 2026-12-07 | Takım lideri | Kullanılmayan `PaymentStatus` şeması silindi; ödeme sonucu yönlendirme adresindeki `status` ile bildirilir. |

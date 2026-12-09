@@ -15,7 +15,7 @@ src/
 - Bağımlılık yönü: `app` → `pages` → `features` → `shared`. Ters yönde içe aktarma yapılmaz: `features` sayfalardan, `shared` feature'lardan içe aktarmaz.
 - Bir feature, başka bir feature'ın yalnızca o feature'ın `index.ts` dosyasından dışa açtıklarını kullanır; iç dosyalarına erişmez.
 - Sayfa bileşenleri `pages/` altında durur ve feature bileşenlerini birleştirir. İş mantığı ve form bileşenleri ilgili feature'dadır.
-- Yeni üst düzey klasör ve yeni feature klasörü açılmaz. `features/learning` v1.0 içindir; dokunma.
+- Yeni üst düzey klasör ve yeni feature klasörü açılmaz ([ADR-013](../docs/adr/0013-modul-haritasi.md)). `features/learning` v1.0 içindir; dokunma.
 - İçe aktarmalarda `@/` takma adı kullanılır (ör. `import { Button } from '@/shared/ui/button'`).
 
 ## Rotalar

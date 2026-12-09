@@ -6,7 +6,7 @@ Bu sözlük [`er.puml`](er.puml) diyagramıyla birlikte güncellenir. Diyagramı
 
 - Tablo ve sütun adları İngilizce, `snake_case`; tablo adları çoğul (`products`).
 - Birincil anahtar `id` (`uuid`). Para `numeric(10,2)`, zaman `timestamptz`, durumlar metin (ör. `AwaitingQuote`).
-- Her tablo bir modüle aittir; modül adları Modül haritasıyla aynıdır.
+- Her tablo bir modüle aittir; modül adları [Modül haritasıyla (ADR-013)](../adr/0013-modul-haritasi.md) aynıdır.
 - Aynı modül içindeki ilişkiler gerçek yabancı anahtardır. Modüller arası bağlarda yalnızca id saklanır, veritabanında FK kısıtı tanımlanmaz; diyagramda kesikli çizgiyle, bu sözlükte **FK (modül dışı)** olarak gösterilir.
 - Siparişte ürün adı, beden, fiyat ve adres; özel siparişte ölçüler ve adres sipariş anındaki haliyle kopyalanır (snapshot).
 - Bileşik birincil anahtarlı ara tablolarda (`user_roles`, `template_measurements`, `custom_design_selections`, `measurement_values`) ayrı `id` sütunu yoktur. `site_settings` tablosunun birincil anahtarı `key` sütunudur.
@@ -282,16 +282,14 @@ Kıyafet şablonları, 2D tasarımlar, özel siparişler ve teklifler.
 
 ### `custom_designs`
 
-Müşterinin şablon + kumaş + seçeneklerle oluşturduğu tasarım. Kumaş atölyeden seçilir ya da müşterinin kendi kumaşıdır: `fabric_source` Workshop ise `fabric_id` dolu, Customer ise `fabric_id` boştur.
+Müşterinin şablon + kumaş + seçeneklerle oluşturduğu tasarım. Kumaş atölyenin kumaşlarından seçilir.
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `template_id` | `uuid` | Hayır | FK | garment_templates.id |
-| `fabric_source` | `text` | Hayır |  | Kumaşın kaynağı: Workshop (atölye kumaşı), Customer (müşterinin kendi kumaşı) |
-| `fabric_id` | `uuid` | Evet | FK (modül dışı) | Catalog.fabrics.id; yalnızca fabric_source Workshop ise dolu |
-| `customer_fabric_note` | `text` | Evet |  | Müşterinin kendi kumaşına dair açıklaması (tür, renk, metraj) |
+| `fabric_id` | `uuid` | Hayır | FK (modül dışı) | Catalog.fabrics.id |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
 ### `custom_design_selections`
@@ -330,7 +328,7 @@ Atölyenin özel siparişe verdiği fiyat teklifleri.
 | `price` | `numeric(10,2)` | Hayır |  | Teklif fiyatı |
 | `delivery_days` | `int` | Hayır |  | Teslim süresi (gün) |
 | `note` | `text` | Evet |  | Atölyenin notu |
-| `valid_until` | `timestamptz` | Hayır |  | Teklifin geçerlilik sonu |
+| `valid_until` | `timestamptz` | Hayır |  | Teklifin geçerlilik sonu; sunucu site ayarlarındaki süreye göre hesaplar |
 | `created_by` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id (teklifi veren) |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
@@ -423,7 +421,6 @@ Asistanın kullandığı sık sorulan sorular.
 Görev kartındaki asgari sütun listesine, takım lideri incelemesinde (PR #7) şu sütunlar eklendi:
 
 - `custom_orders.shipping_address` ve `custom_orders.tracking_no`: özel sipariş de kargolandığı için teslimat adresi (snapshot) ve kargo takip numarası gerekiyor; hazır ürün siparişiyle aynı yapı.
-- `custom_designs.fabric_source` ve `custom_designs.customer_fabric_note`; `custom_designs.fabric_id` boş olabilir hale getirildi: müşteri atölyenin kumaşı yerine kendi kumaşını da kullanabilir.
 
 Bunların dışında yalnızca şu kısıtlar eklendi:
 
