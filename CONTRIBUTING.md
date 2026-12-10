@@ -16,7 +16,7 @@ Her iş bir ClickUp görevine bağlıdır ve şu sırayla yürür. Grup sırası
 
 ## Dal adlandırma
 
-Her görev ayrı bir dalda yapılır. Dal adı görev türüyle başlar, ardından görev ID'si ve kısa bir ad gelir:
+Her görev için `main`'den bir dal açılır. Dal adı görev türüyle başlar, ardından görev ID'si ve kısa bir ad gelir:
 
 | Tür | Kalıp | Örnek |
 | --- | --- | --- |
@@ -25,6 +25,13 @@ Her görev ayrı bir dalda yapılır. Dal adı görev türüyle başlar, ardınd
 | Dokümantasyon | `docs/<görev-id>-<kisa-ad>` | `docs/g2-13-adr-kimlik` |
 
 Kısa ad küçük harfle, Türkçe karakter ve boşluk kullanılmadan, kelimeler `-` ile ayrılarak yazılır.
+
+Aynı gruptaki birbirine bağlı birkaç görev tek dalda ve tek PR'da yapılabilir. Bu durumda:
+
+- Dal adında görev ID'leri grup önekiyle bir kez yazılır: `feature/g2-05-06-07-08-onyuz-temel`.
+- Her commit, ait olduğu görevin ID'siyle başlar; bir commit'te birden fazla görevin işi olmaz.
+- PR şablonundaki "Görev ID" satırına bütün görevler yazılır; kabul kriterleri her görev için ayrı ayrı sağlanır.
+- Bir görevin önce bitmesi gereken görevleri ya aynı dalda yer alır ya da `main`'e birleşmiş olur.
 
 ## Commit mesajı
 
