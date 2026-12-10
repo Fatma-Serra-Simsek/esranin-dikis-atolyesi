@@ -1,8 +1,52 @@
 import { createBrowserRouter } from 'react-router';
+import { RequireAuth, RequireRole } from '@/features/identity';
+import { AdminHomePage } from '@/pages/admin/AdminHomePage';
+import { AdminLayout } from '@/pages/admin/AdminLayout';
+import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
+import { LoginPage } from '@/pages/storefront/LoginPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { RegisterPage } from '@/pages/storefront/RegisterPage';
+import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
+import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
+import { WorkshopLayout } from '@/pages/workshop/WorkshopLayout';
 
 export const router = createBrowserRouter([
-  { path: '/', element: <HomePage /> },
-  { path: '*', element: <NotFoundPage /> },
+  {
+    element: <StorefrontLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/urunler', element: <ComingSoonPage title="Ürünler" /> },
+      { path: '/kumaslar', element: <ComingSoonPage title="Kumaşlar" /> },
+      { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
+      { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },
+      { path: '/giris', element: <LoginPage /> },
+      { path: '/kayit', element: <RegisterPage /> },
+      { path: '/yetkisiz', element: <ForbiddenPage /> },
+      {
+        element: <RequireAuth />,
+        children: [{ path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> }],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: '/panel',
+    element: (
+      <RequireRole roles={['Workshop', 'Admin']} fallback={<ForbiddenPage />}>
+        <WorkshopLayout />
+      </RequireRole>
+    ),
+    children: [{ index: true, element: <WorkshopHomePage /> }],
+  },
+  {
+    path: '/admin',
+    element: (
+      <RequireRole roles={['Admin']} fallback={<ForbiddenPage />}>
+        <AdminLayout />
+      </RequireRole>
+    ),
+    children: [{ index: true, element: <AdminHomePage /> }],
+  },
 ]);
