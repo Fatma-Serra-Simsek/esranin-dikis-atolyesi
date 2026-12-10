@@ -1,6 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using EsraAtolye.Api.Common;
 using EsraAtolye.Application.Common.Messaging;
+using EsraAtolye.Application.Identity;
 using EsraAtolye.Application.Identity.GetCurrentUser;
 using EsraAtolye.Application.Identity.Login;
 using EsraAtolye.Application.Identity.Register;
@@ -54,7 +55,7 @@ public sealed class AuthController(IDispatcher dispatcher) : ControllerBase
         var sub = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
         if (!Guid.TryParse(sub, out var userId))
         {
-            return Unauthorized();
+            return IdentityErrors.InvalidSession.ToProblem();
         }
 
         var result = await dispatcher.Query(new GetCurrentUserQuery(userId), cancellationToken);

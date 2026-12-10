@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -188,6 +189,27 @@ public sealed class AuthEndpointTests(WebApplicationFactory<Program> factory)
         Assert.Equal(HttpStatusCode.Unauthorized, rightPw.StatusCode);
         using var rightJson = JsonDocument.Parse(await rightPw.Content.ReadAsStringAsync());
         Assert.Equal("Identity.AccountFrozen", rightJson.RootElement.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Me_returns_401_problem_when_user_in_token_does_not_exist()
+    {
+        using var appFactory = CreateFactory();
+        using var client = appFactory.CreateClient();
+
+        // Geçerli imzalı ama veritabanında olmayan bir kullanıcıya ait token (ör. silinmiş hesap).
+        var tokenService = appFactory.Services.GetRequiredService<IJwtTokenService>();
+        var (token, _) = tokenService.CreateToken(
+            new CurrentUserDto(Guid.NewGuid(), "yok@example.com", "Olmayan Kullanıcı", null, ["Customer"]));
+
+        using var meReq = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        meReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var meRes = await client.SendAsync(meReq);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, meRes.StatusCode);
+        Assert.Equal("application/problem+json", meRes.Content.Headers.ContentType?.MediaType);
+        using var meJson = JsonDocument.Parse(await meRes.Content.ReadAsStringAsync());
+        Assert.Equal("Identity.InvalidSession", meJson.RootElement.GetProperty("code").GetString());
     }
 
     [Fact]

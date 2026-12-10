@@ -14,13 +14,22 @@ internal sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Ap
         builder.Property(u => u.PhoneNumber).HasColumnName("phone");
         builder.Property(u => u.IsFrozen).IsRequired();
         builder.Property(u => u.CreatedAt).IsRequired();
+
+        // Identity'nin hazır index adları (EmailIndex, UserNameIndex) diğer adlarla aynı biçimde olsun.
+        builder.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");
+        builder.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
     }
 }
 
 internal sealed class ApplicationRoleConfiguration : IEntityTypeConfiguration<ApplicationRole>
 {
-    public void Configure(EntityTypeBuilder<ApplicationRole> builder) =>
+    public void Configure(EntityTypeBuilder<ApplicationRole> builder)
+    {
         builder.ToTable("roles", "identity");
+
+        // Identity'nin hazır index adı (RoleNameIndex) diğer adlarla aynı biçimde olsun.
+        builder.HasIndex(r => r.NormalizedName).HasDatabaseName("ix_roles_normalized_name");
+    }
 }
 
 internal sealed class IdentityUserRoleConfiguration : IEntityTypeConfiguration<IdentityUserRole<Guid>>

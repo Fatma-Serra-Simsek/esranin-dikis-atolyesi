@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -183,7 +183,7 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                 column: "role_id");
 
             migrationBuilder.CreateIndex(
-                name: "RoleNameIndex",
+                name: "ix_roles_normalized_name",
                 schema: "identity",
                 table: "roles",
                 column: "normalized_name",
@@ -208,13 +208,13 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                 column: "role_id");
 
             migrationBuilder.CreateIndex(
-                name: "EmailIndex",
+                name: "ix_users_normalized_email",
                 schema: "identity",
                 table: "users",
                 column: "normalized_email");
 
             migrationBuilder.CreateIndex(
-                name: "UserNameIndex",
+                name: "ix_users_normalized_user_name",
                 schema: "identity",
                 table: "users",
                 column: "normalized_user_name",

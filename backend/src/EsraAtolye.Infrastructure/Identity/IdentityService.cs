@@ -110,8 +110,7 @@ internal sealed class IdentityService(
         var user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null)
         {
-            return Result.Failure<CurrentUserDto>(
-                Error.NotFound("Identity.UserNotFound", "Kullanıcı bulunamadı."));
+            return Result.Failure<CurrentUserDto>(IdentityErrors.InvalidSession);
         }
 
         var roles = (await userManager.GetRolesAsync(user)).ToArray();
