@@ -56,3 +56,65 @@ API çalışırken:
 - Sağlık kontrolü: http://localhost:5080/health
 - API dokümantasyonu (Scalar, yalnızca Development): http://localhost:5080/scalar/v1
 - OpenAPI belgesi (yalnızca Development): http://localhost:5080/openapi/v1.json
+
+## Veritabanı bağlantısı
+
+Bağlantı dizesi `ConnectionStrings:Default` anahtarındadır. `appsettings.json` içinde boş durur; değer repoya yazılmaz, `dotnet user-secrets` ile **kendi makinenizde** girilir. Önce kökteki `docker compose up -d` ile PostgreSQL'i başlatın (değerler kökteki `.env` dosyasından gelir), sonra `backend/` klasöründe:
+
+```bash
+dotnet user-secrets init --project src/EsraAtolye.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=esra_atolye;Username=<kullanici>;Password=<sifre>" --project src/EsraAtolye.Api
+```
+
+`<kullanici>` ve `<sifre>` yerine `.env` dosyanızdaki `POSTGRES_USER` ve `POSTGRES_PASSWORD` değerlerini yazın.
+
+Development ortamında API açılışta bekleyen migration'ları uygular (`Database.MigrateAsync`); diğer ortamlarda otomatik uygulanmaz. `/health` veritabanını da denetler; veritabanı kapalıysa `Unhealthy` (503) döner.
+
+## Migration (EF Core)
+
+`dotnet-ef` aracı bir kez kurulur:
+
+```bash
+dotnet tool install --global dotnet-ef --version 10.*
+```
+
+Komutlar `backend/` klasöründe çalıştırılır:
+
+```bash
+# yeni migration
+dotnet ef migrations add <Ad> --project src/EsraAtolye.Infrastructure --startup-project src/EsraAtolye.Api --output-dir Common/Persistence/Migrations
+
+# veritabanına uygula
+dotnet ef database update --project src/EsraAtolye.Infrastructure --startup-project src/EsraAtolye.Api
+
+# son migration'ı geri al (henüz uygulanmamışsa)
+dotnet ef migrations remove --project src/EsraAtolye.Infrastructure --startup-project src/EsraAtolye.Api
+```
+
+Birleşmiş bir migration düzenlenmez; yenisi eklenir.
+
+## Entegrasyon testleri
+
+Entegrasyon testleri gerçek PostgreSQL'de, ayrı `esra_atolye_test` veritabanıyla çalışır. Bağlantı dizesi ortam değişkeninden okunur (PowerShell):
+
+```powershell
+docker exec esra-postgres psql -U <kullanici> -d postgres -c "CREATE DATABASE esra_atolye_test"
+$env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=esra_atolye_test;Username=<kullanici>;Password=<sifre>"
+dotnet test
+```
+
+Olay yayını testi, aynı sunucuda kendi geçici `esra_atolye_test_events` veritabanını kurar ve testten sonra siler.
+
+## Kimlik ve gizli anahtarlar (user-secrets)
+
+JWT imza anahtarı (en az 32 bayt) ve Development seed hesapları `appsettings.json` dosyasına yazılmaz; `dotnet user-secrets` ile tanımlanır (`backend/` klasöründe):
+
+```bash
+dotnet user-secrets set "Jwt:SigningKey" "<en-az-32-baytlik-gizli-anahtar>" --project src/EsraAtolye.Api
+dotnet user-secrets set "Seed:WorkshopEmail" "<esra-eposta>" --project src/EsraAtolye.Api
+dotnet user-secrets set "Seed:WorkshopPassword" "<esra-sifre>" --project src/EsraAtolye.Api
+dotnet user-secrets set "Seed:AdminEmail" "<admin-eposta>" --project src/EsraAtolye.Api
+dotnet user-secrets set "Seed:AdminPassword" "<admin-sifre>" --project src/EsraAtolye.Api
+```
+
+Seed değerleri tanımlı değilse Development açılışında seed atlanır ve uyarı loglanır.
