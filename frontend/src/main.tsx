@@ -21,10 +21,18 @@ if (!rootElement) {
   throw new Error('index.html içinde #root öğesi bulunamadı.');
 }
 
-void enableMocking().then(() => {
-  createRoot(rootElement).render(
+function renderApp(container: HTMLElement): void {
+  createRoot(container).render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
-});
+}
+
+// Sahte API başlatılamazsa (ör. tarayıcı Service Worker'a izin vermiyorsa) uygulama yine açılır;
+// istekler o zaman VITE_API_BASE_URL adresine gider.
+void enableMocking()
+  .catch((error: unknown) => {
+    console.warn('Sahte API (MSW) başlatılamadı; gerçek API kullanılacak.', error);
+  })
+  .finally(() => renderApp(rootElement));
