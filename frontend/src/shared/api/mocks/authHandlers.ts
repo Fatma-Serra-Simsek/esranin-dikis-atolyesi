@@ -200,7 +200,7 @@ export const authHandlers = [
         type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
         title: 'Doğrulama hatası',
         detail: 'Gönderilen bilgilerde hata var.',
-        code: 'Validation.Failed',
+        code: 'Common.Validation',
         errors,
       });
     }
@@ -227,7 +227,7 @@ export const authHandlers = [
         type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1',
         title: 'Doğrulama hatası',
         detail: 'Gönderilen bilgilerde hata var.',
-        code: 'Validation.Failed',
+        code: 'Common.Validation',
         errors,
       });
     }
