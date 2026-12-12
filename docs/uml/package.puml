@@ -1,0 +1,160 @@
+@startuml package
+' Esra'nın Dikiş Atölyesi - Paket diyagramı (g2-12)
+' Backend: Clean Architecture katmanları ve modül klasörleri (ADR-001, ADR-002, ADR-013).
+' Katman okları .csproj ProjectReference'larıyla ve
+' backend/tests/EsraAtolye.ArchitectureTests/LayerDependencyTests.cs ile aynıdır.
+' Frontend: frontend/AGENTS.md'deki bağımlılık yönü.
+' PNG üretme komutu: docs/uml/README.md
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontSize 12
+skinparam package {
+  BorderColor #555555
+  BackgroundColor #FFFFFF
+}
+skinparam frame {
+  BorderColor #333333
+}
+skinparam ArrowColor #333333
+skinparam nodesep 25
+skinparam ranksep 55
+
+title Esra'nın Dikiş Atölyesi — Paket diyagramı
+
+frame "Backend (backend/src)" as Backend {
+
+  package "EsraAtolye.Api" as Api {
+    folder "Common" as A_Common
+    folder "Identity" as A_Identity
+    folder "Catalog" as A_Catalog #line.dashed
+    folder "Cart" as A_Cart #line.dashed
+    folder "Ordering" as A_Ordering #line.dashed
+    folder "Payments" as A_Payments #line.dashed
+    folder "Tailoring" as A_Tailoring #line.dashed
+    folder "Measurement" as A_Measurement #line.dashed
+    folder "Notifications" as A_Notifications #line.dashed
+    folder "Administration" as A_Administration #line.dashed
+    folder "Assistant" as A_Assistant #line.dashed
+    folder "Learning «v1.0»" as A_Learning #E6E6E6;line.dashed;text:6E6E6E
+  }
+
+  package "EsraAtolye.Infrastructure" as Infrastructure {
+    folder "Common" as I_Common
+    folder "Identity" as I_Identity
+    folder "Catalog" as I_Catalog
+    folder "Cart" as I_Cart
+    folder "Ordering" as I_Ordering
+    folder "Payments" as I_Payments
+    folder "Tailoring" as I_Tailoring
+    folder "Measurement" as I_Measurement
+    folder "Notifications" as I_Notifications
+    folder "Administration" as I_Administration
+    folder "Assistant" as I_Assistant
+    folder "Learning «v1.0»" as I_Learning #E6E6E6;text:6E6E6E
+  }
+
+  package "EsraAtolye.Application" as Application {
+    folder "Common" as P_Common
+    folder "Identity" as P_Identity
+    folder "Catalog" as P_Catalog
+    folder "Cart" as P_Cart
+    folder "Ordering" as P_Ordering
+    folder "Payments" as P_Payments
+    folder "Tailoring" as P_Tailoring
+    folder "Measurement" as P_Measurement
+    folder "Notifications" as P_Notifications
+    folder "Administration" as P_Administration
+    folder "Assistant" as P_Assistant
+    folder "Learning «v1.0»" as P_Learning #E6E6E6;text:6E6E6E
+  }
+
+  package "EsraAtolye.Domain" as Domain {
+    folder "Common" as D_Common
+    folder "Identity" as D_Identity
+    folder "Catalog" as D_Catalog
+    folder "Cart" as D_Cart
+    folder "Ordering" as D_Ordering
+    folder "Payments" as D_Payments
+    folder "Tailoring" as D_Tailoring
+    folder "Measurement" as D_Measurement
+    folder "Notifications" as D_Notifications
+    folder "Administration" as D_Administration
+    folder "Assistant" as D_Assistant
+    folder "Learning «v1.0»" as D_Learning #E6E6E6;text:6E6E6E
+  }
+
+  Api -down-> Infrastructure
+  Api -down-> Application
+  Infrastructure -down-> Application
+  Application -down-> Domain
+
+  note right of Api
+    Kesikli: Api'de henüz açılmadı;
+    controller'ları ilgili grupta eklenecek.
+  end note
+
+  note right of Domain
+    **Yasak bağımlılıklar**
+    Domain → Application, Infrastructure, Api
+    Application → Infrastructure, Api
+    Infrastructure → Api
+    Hiçbir katman → MediatR, AutoMapper
+    Denetim: NetArchTest (LayerDependencyTests), CI'da
+    İzinli: Infrastructure ve Api, Domain'i Application
+    üzerinden (dolaylı referansla) kullanabilir.
+  end note
+
+  note right of Application
+    **Modüller arası iletişim**
+    Bir modül başka bir modülün sınıflarına ve
+    tablolarına doğrudan erişmez; yalnızca
+    arayüzler ve domain olaylarıyla konuşur.
+    Kural; şimdilik testle denetlenmiyor.
+  end note
+}
+
+frame "Frontend (frontend/src)" as Frontend {
+  folder "app" as F_App
+  package "pages" as F_Pages {
+    folder "storefront" as F_Storefront
+    folder "workshop" as F_Workshop
+    folder "admin" as F_Admin
+  }
+  package "features" as F_Features {
+    folder "identity" as F_identity
+    folder "catalog" as F_catalog
+    folder "cart" as F_cart
+    folder "ordering" as F_ordering
+    folder "payments" as F_payments
+    folder "tailoring" as F_tailoring
+    folder "measurement" as F_measurement
+    folder "notifications" as F_notifications
+    folder "administration" as F_administration
+    folder "assistant" as F_assistant
+    folder "learning «v1.0»" as F_learning #E6E6E6;text:6E6E6E
+  }
+  folder "shared" as F_Shared
+
+  F_App -down-> F_Pages
+  F_Pages -down-> F_Features
+  F_Features -down-> F_Shared
+
+  note right of F_Features
+    Bir feature başka bir feature'a yalnızca
+    o feature'ın index.ts dosyasından erişir.
+    Ters yönde içe aktarma yapılmaz.
+    Bu iki kural; şimdilik testle denetlenmiyor.
+  end note
+}
+
+Backend -[hidden]down- Frontend
+
+legend right
+  **Okuma kılavuzu**
+  Ok: izin verilen bağımlılık (backend'de proje referansı)
+  Klasör: modül (backend PascalCase, frontend kebab-case)
+  Kesikli klasör: henüz açılmadı
+  Gri «v1.0»: 6 aylık üründe; şimdilik boş
+  Frontend'de Common'ın karşılığı shared/ klasörüdür.
+endlegend
+@enduml

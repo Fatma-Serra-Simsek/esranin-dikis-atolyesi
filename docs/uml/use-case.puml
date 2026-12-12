@@ -1,0 +1,472 @@
+' Esra'nın Dikiş Atölyesi - Use case diyagramları (g2-10)
+' Kaynak: Kapsam İskeleti §3 (aktörler) ve §6 (FR listesi).
+' Diyagram tek parça okunmayacak kadar kalabalık olduğu için üçe bölündü:
+'   use-case-genel   : aktörler ve epic başına özet use case'ler
+'   use-case-musteri : Ziyaretçi ve Müşteri tarafı
+'   use-case-panel   : Esra, Sistem Yöneticisi ve Atölye Çalışanı tarafı
+' Her use case'in adında karşıladığı FR numaraları yazar.
+' «v1.0»: 6 aylık üründe gelecek use case ya da aktör (gri).
+' PNG üretme komutu: docs/uml/README.md
+
+' ============================================================
+@startuml use-case-genel
+!procedure $stil()
+left to right direction
+hide stereotype
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle default
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+  BackgroundColor<<dış sistem>> #DDEBF7
+  BorderColor<<dış sistem>> #4A6E8A
+}
+skinparam package {
+  BorderColor #777777
+  FontColor #333333
+}
+!endprocedure
+$stil()
+title Esra'nın Dikiş Atölyesi — Use case: genel bakış
+
+actor "Ziyaretçi" as Ziyaretci
+actor "Müşteri" as Musteri
+actor "Esra –\nAtölye Yöneticisi" as Esra
+actor "Sistem Yöneticisi\n(Admin)" as Admin
+actor "Atölye Çalışanı\n«v1.0»" as Calisan <<v1.0>>
+
+actor "iyzico\n«dış sistem»" as Iyzico <<dış sistem>>
+actor "E-posta servisi\n«dış sistem»" as Eposta <<dış sistem>>
+actor "Kargo firması\n«dış sistem» «v1.0»" as Kargo <<v1.0>>
+actor "LLM servisi\n«dış sistem»" as Llm <<dış sistem>>
+
+Ziyaretci <|-- Musteri
+Esra <|-- Admin
+
+rectangle "Esra'nın Dikiş Atölyesi" {
+  package "E1 Kimlik ve hesap" {
+    usecase "Kayıt ol ve giriş yap" as G1
+  }
+  package "E2 Hazır ürün mağazası" {
+    usecase "Hazır ürün satın al" as G2
+  }
+  package "E3 Kumaş kataloğu" {
+    usecase "Kumaşları incele" as G3
+  }
+  package "E4 Özel tasarım" {
+    usecase "Özel tasarım oluştur" as G4
+  }
+  package "E5 Özel dikim ve teklif" {
+    usecase "Teklif iste, onayla ve öde" as G5a
+    usecase "Teklif ver ve özel siparişi yürüt" as G5b
+  }
+  package "E6 Ölçü ve 3D rehber" {
+    usecase "Ölçü gir ve 3D rehberi izle" as G6
+  }
+  package "E7 Animasyonlu dersler" {
+    usecase "Animasyonlu ders izle\n«v1.0»" as G7 <<v1.0>>
+  }
+  package "E8 Dikiş simülasyonları" {
+    usecase "Simülasyon oyna\n«v1.0»" as G8 <<v1.0>>
+  }
+  package "E9 Yapay zekâ asistanı" {
+    usecase "Asistana soru sor" as G9
+  }
+  package "E10 Yönetim paneli" {
+    usecase "Esra panelini kullan" as G10a
+    usecase "Admin panelini kullan" as G10b
+  }
+  package "E11 Bildirimler" {
+    usecase "Bildirim gönder" as G11
+  }
+  package "E12 Altyapı ve kalite" {
+    usecase "KVKK açık rızasını onayla\n«v1.0»" as G12 <<v1.0>>
+  }
+}
+
+Ziyaretci --> G1
+Ziyaretci --> G3
+Ziyaretci --> G6
+Ziyaretci --> G9
+Ziyaretci --> G12
+Musteri --> G2
+Musteri --> G4
+Musteri --> G5a
+Musteri --> G7
+Musteri --> G8
+Esra --> G5b
+Esra --> G10a
+Admin --> G10b
+Calisan --> G5b
+
+G2 --> Iyzico
+G5a --> Iyzico
+G2 --> Kargo
+G11 --> Eposta
+G9 --> Llm
+G5a ..> G11 : <<include>>
+G5b ..> G11 : <<include>>
+
+legend right
+  **Okuma kılavuzu**
+  Beyaz: v0.1 prototipte (10 gün)
+  Gri «v1.0»: 6 aylık üründe
+  Mavi: dış sistem
+  Müşteri, Ziyaretçi'nin yaptığı her şeyi yapar.
+  Sistem Yöneticisi, Esra panelinin tamamına erişir.
+  Ayrıntı: use-case-musteri ve use-case-panel
+endlegend
+@enduml
+
+' ============================================================
+@startuml use-case-musteri
+!procedure $stil()
+left to right direction
+hide stereotype
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+  BackgroundColor<<dış sistem>> #DDEBF7
+  BorderColor<<dış sistem>> #4A6E8A
+}
+skinparam package {
+  BorderColor #777777
+  FontColor #333333
+}
+!endprocedure
+$stil()
+title Esra'nın Dikiş Atölyesi — Use case: müşteri tarafı
+
+actor "Ziyaretçi" as Ziyaretci
+actor "Müşteri" as Musteri
+Ziyaretci <|-- Musteri
+
+actor "iyzico\n«dış sistem»" as Iyzico <<dış sistem>>
+actor "E-posta servisi\n«dış sistem»" as Eposta <<dış sistem>>
+actor "Kargo firması\n«dış sistem» «v1.0»" as Kargo <<v1.0>>
+actor "LLM servisi\n«dış sistem»" as Llm <<dış sistem>>
+
+rectangle "Esra'nın Dikiş Atölyesi" {
+  package "E1 Kimlik ve hesap" {
+    usecase "Kayıt ol\n(FR-1.1)" as UC_kayit
+    usecase "Giriş yap\n(FR-1.2, FR-1.3)" as UC_giris
+    usecase "Çıkış yap\n(FR-1.4)" as UC_cikis
+    usecase "Adres defterini yönet\n(FR-1.6)" as UC_adres
+    usecase "E-postayı doğrula,\nşifreyi sıfırla «v1.0»\n(FR-1.5)" as UC_dogrula <<v1.0>>
+    usecase "Profilini yönet «v1.0»\n(FR-1.8)" as UC_profil <<v1.0>>
+  }
+
+  package "E2 Hazır ürün mağazası" {
+    usecase "Ürünleri listele ve filtrele\n(FR-2.1, FR-2.2)" as UC_urunler
+    usecase "Ürün detayını gör\n(FR-2.3)" as UC_urun
+    usecase "Kendi ölçüme göre diktir\n(FR-2.4)" as UC_diktir
+    usecase "Sepeti yönet\n(FR-2.5)" as UC_sepet
+    usecase "Ürün satın al\n(FR-2.6, FR-2.8)" as UC_satinal
+    usecase "Siparişlerimi izle\n(FR-2.7)" as UC_siparislerim
+    usecase "Kargoyu canlı takip et «v1.0»\n(FR-2.7, v1.0 kısmı)" as UC_kargo <<v1.0>>
+    usecase "Favori ürünleri yönet «v1.0»\n(FR-2.9)" as UC_favori <<v1.0>>
+  }
+
+  package "E3 Kumaş kataloğu" {
+    usecase "Kumaşları listele ve filtrele\n(FR-3.1, FR-3.2)" as UC_kumaslar
+    usecase "Kumaş detayını gör\n(FR-3.3)" as UC_kumas
+    usecase "Kumaşları karşılaştır «v1.0»\n(FR-3.4)" as UC_karsilastir <<v1.0>>
+    usecase "Kumaş önerisi al «v1.0»\n(FR-3.5)" as UC_kumasoneri <<v1.0>>
+  }
+
+  package "E4 Özel tasarım" {
+    usecase "Özel tasarım oluştur\n(FR-4.1, FR-4.2, FR-4.3, FR-4.4)" as UC_tasarim
+    usecase "Kendi kumaşını ekle «v1.0»\n(FR-4.5)" as UC_kendikumas <<v1.0>>
+    usecase "Metrajı hesapla «v1.0»\n(FR-4.6)" as UC_metraj <<v1.0>>
+    usecase "Tasarımı taslak kaydet «v1.0»\n(FR-4.7)" as UC_taslak <<v1.0>>
+    usecase "3D önizle «v1.0»\n(FR-4.8)" as UC_3donizleme <<v1.0>>
+  }
+
+  package "E5 Özel dikim ve teklif" {
+    usecase "Teklif iste\n(FR-5.1, FR-5.2)" as UC_teklifiste
+    usecase "Teklifi onayla\n(FR-5.4)" as UC_onayla
+    usecase "Teklifi reddet\n(FR-5.4)" as UC_reddet
+    usecase "Özel siparişlerimi izle\n(FR-5.7)" as UC_ozelsiparislerim
+    usecase "Prova randevusu oluştur «v1.0»\n(FR-5.10)" as UC_prova <<v1.0>>
+    usecase "Özel siparişi iptal et «v1.0»\n(FR-5.11)" as UC_iptal <<v1.0>>
+  }
+
+  package "Ödeme (E2, E5)" {
+    usecase "Öde\n(FR-2.6, FR-5.9)" as UC_ode
+  }
+
+  package "E6 Ölçü ve 3D rehber" {
+    usecase "Ölçü gir\n(FR-6.1, FR-6.2)" as UC_olcu
+    usecase "3D ölçü rehberini izle\n(FR-6.4; v1.0: FR-6.5)" as UC_rehber
+    usecase "Ölçü profilini kaydet\n(FR-6.3)" as UC_profilkaydet
+    usecase "Birden fazla ölçü profili tut «v1.0»\n(FR-6.6)" as UC_cokluprofil <<v1.0>>
+  }
+
+  package "E7 Animasyonlu dersler" {
+    usecase "Dersleri listele «v1.0»\n(FR-7.1)" as UC_dersler <<v1.0>>
+    usecase "Animasyonlu ders izle «v1.0»\n(FR-7.2)" as UC_ders <<v1.0>>
+    usecase "Kurs satın al «v1.0»\n(FR-7.4)" as UC_kurs <<v1.0>>
+  }
+
+  package "E8 Dikiş simülasyonları" {
+    usecase "Simülasyon seviyesini oyna «v1.0»\n(FR-8.1, FR-8.2, FR-8.4)" as UC_simulasyon <<v1.0>>
+    usecase "İlerlemeyi ve rozetleri gör «v1.0»\n(FR-8.3)" as UC_ilerleme <<v1.0>>
+  }
+
+  package "E9 Yapay zekâ asistanı" {
+    usecase "Asistana soru sor\n(FR-9.1, FR-9.2, FR-9.3; v1.0: FR-9.4)" as UC_asistan
+    usecase "Sipariş durumunu asistana sor «v1.0»\n(FR-9.5)" as UC_asistansiparis <<v1.0>>
+    usecase "Kumaş önerisi ve simülasyon\nipucu al «v1.0»\n(FR-9.6)" as UC_asistanoneri <<v1.0>>
+  }
+
+  package "E11 Bildirimler" {
+    usecase "Bildirim e-postası gönder\n(FR-11.1, FR-11.2; v1.0: FR-11.3)" as UC_bildirim
+    usecase "Bildirim merkezini gör «v1.0»\n(FR-11.4)" as UC_bildirimmerkezi <<v1.0>>
+  }
+
+  package "E12 Altyapı ve kalite" {
+    usecase "KVKK açık rızasını onayla «v1.0»\n(FR-12.2)" as UC_kvkk <<v1.0>>
+  }
+}
+
+' Ziyaretçi (Müşteri bunların hepsini kalıtımla yapar)
+Ziyaretci --> UC_kayit
+Ziyaretci --> UC_giris
+Ziyaretci --> UC_kvkk
+Ziyaretci --> UC_urunler
+Ziyaretci --> UC_urun
+Ziyaretci --> UC_kumaslar
+Ziyaretci --> UC_kumas
+Ziyaretci --> UC_rehber
+Ziyaretci --> UC_dersler
+Ziyaretci --> UC_asistan
+
+' Müşteri
+Musteri --> UC_cikis
+Musteri --> UC_adres
+Musteri --> UC_dogrula
+Musteri --> UC_profil
+Musteri --> UC_diktir
+Musteri --> UC_sepet
+Musteri --> UC_satinal
+Musteri --> UC_siparislerim
+Musteri --> UC_favori
+Musteri --> UC_karsilastir
+Musteri --> UC_kumasoneri
+Musteri --> UC_tasarim
+Musteri --> UC_teklifiste
+Musteri --> UC_onayla
+Musteri --> UC_reddet
+Musteri --> UC_ozelsiparislerim
+Musteri --> UC_prova
+Musteri --> UC_iptal
+Musteri --> UC_profilkaydet
+Musteri --> UC_cokluprofil
+Musteri --> UC_ders
+Musteri --> UC_kurs
+Musteri --> UC_simulasyon
+Musteri --> UC_ilerleme
+Musteri --> UC_asistansiparis
+Musteri --> UC_asistanoneri
+Musteri --> UC_bildirimmerkezi
+
+' include / extend (kartta istenen örnekler ve diğerleri)
+UC_teklifiste ..> UC_olcu : <<include>>
+UC_onayla ..> UC_ode : <<include>>
+UC_satinal ..> UC_ode : <<include>>
+UC_rehber ..> UC_olcu : <<extend>>
+UC_kurs ..> UC_ode : <<include>>
+UC_teklifiste ..> UC_bildirim : <<include>>
+UC_diktir ..> UC_tasarim : <<extend>>
+UC_kendikumas ..> UC_tasarim : <<extend>>
+UC_metraj ..> UC_tasarim : <<extend>>
+UC_taslak ..> UC_tasarim : <<extend>>
+UC_3donizleme ..> UC_tasarim : <<extend>>
+UC_kargo ..> UC_siparislerim : <<extend>>
+UC_asistansiparis ..> UC_asistan : <<extend>>
+UC_asistanoneri ..> UC_asistan : <<extend>>
+
+' Dış sistemler
+UC_ode --> Iyzico
+UC_bildirim --> Eposta
+UC_kargo --> Kargo
+UC_asistan --> Llm
+
+note as N1
+  Tüm use case'lerde geçerli:
+  hata durumunda anlaşılır Türkçe mesaj (FR-12.1).
+  Rol ayrımı (FR-1.3): Giriş yap ile başlar.
+end note
+
+legend right
+  **Okuma kılavuzu**
+  Beyaz: v0.1 prototipte (10 gün)
+  Gri «v1.0»: 6 aylık üründe
+  Mavi: dış sistem
+  Müşteri, Ziyaretçi'nin bütün
+  use case'lerini kalıtımla yapar.
+  Parantezde: karşılanan FR'ler
+endlegend
+@enduml
+
+' ============================================================
+@startuml use-case-panel
+!procedure $stil()
+left to right direction
+hide stereotype
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+}
+skinparam actor {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<v1.0>> #E6E6E6
+  BorderColor<<v1.0>> #9A9A9A
+  FontColor<<v1.0>> #6E6E6E
+  BackgroundColor<<dış sistem>> #DDEBF7
+  BorderColor<<dış sistem>> #4A6E8A
+}
+skinparam package {
+  BorderColor #777777
+  FontColor #333333
+}
+!endprocedure
+$stil()
+title Esra'nın Dikiş Atölyesi — Use case: Esra ve admin tarafı
+
+actor "Esra –\nAtölye Yöneticisi" as Esra
+actor "Sistem Yöneticisi\n(Admin)" as Admin
+actor "Atölye Çalışanı\n«v1.0»" as Calisan <<v1.0>>
+Esra <|-- Admin
+
+actor "E-posta servisi\n«dış sistem»" as Eposta <<dış sistem>>
+
+rectangle "Esra'nın Dikiş Atölyesi" {
+  package "E1 Kimlik ve hesap" {
+    usecase "Çalışan rolü iste «v1.0»\n(FR-1.7)" as UC_calisanrolu <<v1.0>>
+  }
+
+  package "E5 Özel dikim ve teklif" {
+    usecase "Teklif ver\n(FR-5.3)" as UC_teklifver
+    usecase "Özel sipariş durumunu güncelle\n(FR-5.5, FR-5.6)" as UC_ozeldurum
+    usecase "Süresi dolan teklifi kapat «v1.0»\n(FR-5.8)" as UC_sure <<v1.0>>
+    usecase "Prova randevusu oluştur «v1.0»\n(FR-5.10)" as UC_prova <<v1.0>>
+  }
+
+  package "E7 Animasyonlu dersler" {
+    usecase "Derse video ekle «v1.0»\n(FR-7.3)" as UC_video <<v1.0>>
+  }
+
+  package "E9 Yapay zekâ asistanı" {
+    usecase "Sık soru analizini gör «v1.0»\n(FR-9.7)" as UC_analiz <<v1.0>>
+  }
+
+  package "E10 Yönetim paneli — Esra paneli" {
+    usecase "Panel özetini gör\n(E10)" as UC_ozet
+    usecase "Hazır ürünleri yönet\n(FR-10.1)" as UC_urunyonet
+    usecase "Kumaşları yönet\n(FR-10.2)" as UC_kumasyonet
+    usecase "Teklif bekleyen talepleri gör\n(FR-10.3)" as UC_talepler
+    usecase "Hazır ürün siparişini güncelle\n(E10, BR-11)" as UC_hazirdurum
+    usecase "Model şablonlarını yönet «v1.0»\n(FR-10.4)" as UC_sablon <<v1.0>>
+    usecase "Raporları gör «v1.0»\n(FR-10.5)" as UC_rapor <<v1.0>>
+    usecase "Ders ve simülasyon içeriğini\nyönet «v1.0»\n(FR-10.6)" as UC_icerik <<v1.0>>
+  }
+
+  package "E10 Yönetim paneli — Admin paneli" {
+    usecase "Kullanıcıları yönet\n(FR-10.7; v1.0: FR-1.7 rol atama)" as UC_kullanici
+    usecase "Site ayarlarını yönet\n(FR-10.8)" as UC_ayar
+    usecase "Kategorileri yönet\n(FR-10.9)" as UC_kategori
+    usecase "Asistan SSS'ini yönet\n(FR-10.10)" as UC_sss
+    usecase "İşlem kaydını gör\n(FR-10.11)" as UC_islem
+    usecase "Sistem durumunu gör\n(FR-10.12)" as UC_sistem
+  }
+
+  package "E11 Bildirimler" {
+    usecase "Bildirim e-postası gönder\n(FR-11.1, FR-11.2; v1.0: FR-11.3)" as UC_bildirim
+  }
+}
+
+' Esra (Sistem Yöneticisi bunların hepsini kalıtımla yapar)
+Esra --> UC_calisanrolu
+Esra --> UC_ozet
+Esra --> UC_urunyonet
+Esra --> UC_kumasyonet
+Esra --> UC_talepler
+Esra --> UC_teklifver
+Esra --> UC_ozeldurum
+Esra --> UC_hazirdurum
+Esra --> UC_prova
+Esra --> UC_video
+Esra --> UC_analiz
+Esra --> UC_sablon
+Esra --> UC_rapor
+Esra --> UC_icerik
+
+' Sistem Yöneticisi (Admin)
+Admin --> UC_kullanici
+Admin --> UC_ayar
+Admin --> UC_kategori
+Admin --> UC_sss
+Admin --> UC_islem
+Admin --> UC_sistem
+
+' Atölye Çalışanı «v1.0»: yalnızca sipariş durumu; fiyat ve ayar değiştiremez
+Calisan --> UC_ozeldurum
+Calisan --> UC_hazirdurum
+
+UC_teklifver ..> UC_talepler : <<extend>>
+UC_teklifver ..> UC_bildirim : <<include>>
+UC_ozeldurum ..> UC_bildirim : <<include>>
+UC_hazirdurum ..> UC_bildirim : <<include>>
+UC_bildirim --> Eposta
+
+note right of UC_sure
+  Aktörü yok: sistem, teklifin
+  3 günlük süresi dolunca tetikler.
+end note
+
+note as N1
+  Esra paneli: Workshop ve Admin rolleri;
+  Admin paneli: yalnızca Admin rolü (FR-1.3).
+  Tüm use case'lerde: anlaşılır Türkçe hata mesajı (FR-12.1).
+end note
+
+legend right
+  **Okuma kılavuzu**
+  Beyaz: v0.1 prototipte (10 gün)
+  Gri «v1.0»: 6 aylık üründe
+  Mavi: dış sistem
+  Sistem Yöneticisi, Esra'nın bütün
+  use case'lerini kalıtımla yapar.
+  Parantezde: karşılanan FR'ler
+endlegend
+@enduml
