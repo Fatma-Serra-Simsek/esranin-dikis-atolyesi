@@ -1,6 +1,6 @@
 ## Görev
 
-- Görev ID: 
+- Görev ID: <!-- Birden fazla görevse hepsini virgülle yazın, ör. g2-05, g2-06 -->
 - ClickUp bağlantısı: 
 
 ## Ne değişti

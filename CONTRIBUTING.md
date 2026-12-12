@@ -7,7 +7,7 @@ Bu belge ekipte dal, commit ve PR süreçlerinin nasıl yürüdüğünü anlatı
 Her iş bir ClickUp görevine bağlıdır ve şu sırayla yürür. Grup sırası 10 günlük görev planındadır: bir grubun kontrol görevi bitmeden sonraki gruba geçilmez.
 
 1. **Görevi al.** ClickUp'ta görevin "waiting on" ilişkisindeki görevlerin tamamlandığını kontrol et ve durumu **in progress** yap.
-2. **Dal aç.** `main`'den, aşağıdaki kurala göre bir dal aç (ör. `feature/g2-07-giris-ekranlari`).
+2. **Dal aç.** `main`'den, aşağıdaki kurala göre bir dal aç (ör. `feature/g2-07`).
 3. **Çalış.** Kartın kapsamına göre çalış. Yapay zekâ asistanı kullanıyorsan aşağıdaki "Yapay zekâ asistanıyla çalışma" bölümüne uy.
 4. **Kontrol et.** Kartın kabul kriterlerini ve ilgili kontrol komutlarını (backend: `dotnet build`, `dotnet test`; frontend: `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run build`) yerelde çalıştır.
 5. **PR aç.** Dalı GitHub'a gönder, şablonu doldurarak `main`'e PR aç; ClickUp'ta durumu **review** yap.
@@ -16,15 +16,22 @@ Her iş bir ClickUp görevine bağlıdır ve şu sırayla yürür. Grup sırası
 
 ## Dal adlandırma
 
-Her görev ayrı bir dalda yapılır. Dal adı görev türüyle başlar, ardından görev ID'si ve kısa bir ad gelir:
+Her görev için `main`'den bir dal açılır. Dal adı görev türü ve görev ID'sinden oluşur; kısa ad yazılmaz:
 
 | Tür | Kalıp | Örnek |
 | --- | --- | --- |
-| Yeni özellik | `feature/<görev-id>-<kisa-ad>` | `feature/g3-04-kumas-api` |
-| Hata düzeltme | `fix/<görev-id>-<kisa-ad>` | `fix/g3-07-sepet-toplami` |
-| Dokümantasyon | `docs/<görev-id>-<kisa-ad>` | `docs/g2-13-adr-kimlik` |
+| Yeni özellik | `feature/<görev-id>` | `feature/g3-04` |
+| Hata düzeltme | `fix/<görev-id>` | `fix/g3-07` |
+| Dokümantasyon | `docs/<görev-id>` | `docs/g2-13` |
 
-Kısa ad küçük harfle, Türkçe karakter ve boşluk kullanılmadan, kelimeler `-` ile ayrılarak yazılır.
+Görev ID'si küçük harfle yazılır.
+
+Aynı gruptaki birbirine bağlı birkaç görev tek dalda ve tek PR'da yapılabilir. Bu durumda:
+
+- Dal adında görev ID'leri grup önekiyle bir kez yazılır: `feature/g2-05-06-07-08`.
+- Her commit, ait olduğu görevin ID'siyle başlar; bir commit'te birden fazla görevin işi olmaz.
+- PR şablonundaki "Görev ID" satırına bütün görevler yazılır; kabul kriterleri her görev için ayrı ayrı sağlanır.
+- Bir görevin önce bitmesi gereken görevleri ya aynı dalda yer alır ya da `main`'e birleşmiş olur.
 
 ## Commit mesajı
 
@@ -36,7 +43,7 @@ g1-03: React projesi oluşturuldu
 
 ## PR süreci
 
-1. `main` dalından güncel bir dal açın: `git switch main && git pull && git switch -c feature/<görev-id>-<kisa-ad>`
+1. `main` dalından güncel bir dal açın: `git switch main && git pull && git switch -c feature/<görev-id>`
 2. Değişikliklerinizi bu dalda commit'leyin ve dalı GitHub'a gönderin.
 3. `main`'e bir Pull Request açın. PR şablonundaki bölümleri doldurun.
 4. PR'ı takım lideri (@Fatma-Serra-Simsek) inceler ve onaylar; `.github/CODEOWNERS` sayesinde her PR'da otomatik olarak inceleyici atanır. Yeni commit gelirse onayın yenilenmesi gerekir.
