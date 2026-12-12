@@ -77,7 +77,7 @@ Her iş bir ClickUp görev kartına bağlıdır. Kart; Amaç, Açıklama, Kapsam
 
 ## Git ve GitHub
 
-- Görev `main`'den açılan bir dalda yapılır. Dal adı yalnızca tür ve görev ID'sidir, kısa ad yazılmaz: `feature/<görev-id>`, `fix/<görev-id>` veya `docs/<görev-id>` (ör. `feature/g3-04`).
+- Görev `main`'den açılan bir dalda yapılır. Dal adı yalnızca tür ve görev ID'sidir, kısa ad yazılmaz: `feature/<görev-id>`, `fix/<görev-id>`, `docs/<görev-id>` veya `test/<görev-id>` (ör. `feature/g3-04`). `test/` yalnızca kartında "Tür: Test" yazan görevler içindir (ör. `test/g2-14`).
 - Kullanıcı isterse aynı gruptaki birbirine bağlı birkaç görev tek dalda yapılır; dal adında ID'ler grup önekiyle bir kez yazılır: `feature/g2-05-06-07-08`. Görevleri kullanıcının verdiği sırayla yap; bir görevin önce bitmesi gereken görevi ne dalda ne `main`'de yoksa başlama, kullanıcıya söyle.
 - Commit mesajı görev ID'siyle başlar: `g2-01: Result ve Error siniflari eklendi`. Tek dalda birkaç görev varsa her commit tek bir göreve aittir ve o görevin ID'siyle başlar.
 - `main`'e doğrudan push, force push, dal silme, PR birleştirme ve geçmişi yeniden yazma yapma ve önerme.
