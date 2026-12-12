@@ -94,12 +94,14 @@ frame "Backend (backend/src)" as Backend {
   end note
 
   note right of Domain
-    **Yasak bağımlılıklar** (gösterilmeyen her yön yasaktır)
+    **Yasak bağımlılıklar**
     Domain → Application, Infrastructure, Api
     Application → Infrastructure, Api
     Infrastructure → Api
     Hiçbir katman → MediatR, AutoMapper
     Denetim: NetArchTest (LayerDependencyTests), CI'da
+    İzinli: Infrastructure ve Api, Domain'i Application
+    üzerinden (dolaylı referansla) kullanabilir.
   end note
 
   note right of Application
