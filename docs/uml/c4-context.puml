@@ -1,0 +1,51 @@
+@startuml c4-context
+' Esra'nın Dikiş Atölyesi - C4 seviye 1: sistem bağlamı (g2-11)
+' Kaynak: Kapsam İskeleti §3 (aktörler ve dış sistemler).
+' Sistem tek kutudur; içindeki SPA, API ve Python asistan servisi
+' bu seviyede gösterilmez (konteyner diyagramı: g9-09).
+' PNG üretme komutu: docs/uml/README.md
+!include <C4/C4_Context>
+
+LAYOUT_TOP_DOWN()
+
+AddElementTag("v1.0", $bgColor="#F2F2F2", $fontColor="#6E6E6E", $borderColor="#7A7A7A", $borderStyle=DashedLine(), $legendText="v1.0'da eklenecek dış sistem")
+AddRelTag("v1.0", $textColor="#6E6E6E", $lineColor="#7A7A7A", $lineStyle=DashedLine(), $legendText="v1.0'da eklenecek veri akışı")
+
+title Esra'nın Dikiş Atölyesi — Sistem bağlamı (C4 seviye 1)
+
+Person(musteri, "Ziyaretçi / Müşteri", "Ürünleri ve kumaşları gezer; kayıtlı müşteri hazır ürün alır, özel dikim teklifi ister ve siparişini izler.")
+Person(esra, "Esra (Atölye Yöneticisi)", "Atölye Yöneticisi (Workshop rolü). Ürün ve kumaş yönetir, teklif verir, sipariş durumunu günceller.")
+Person(admin, "Sistem Yöneticisi (Admin)", "Takım lideri (Admin rolü). Kullanıcıları, site ayarlarını, kategorileri ve asistan SSS'ini yönetir.")
+
+System(platform, "Esra'nın Dikiş Atölyesi", "Hazır ürün satışı, özel dikim (2D tasarım, ölçü, teklif), yönetim panelleri ve yapay zekâ asistanı sunan web platformu.")
+
+System_Ext(iyzico, "iyzico", "Ödeme sistemi. v0.1'de sandbox test ortamı, v1.0'da canlı.")
+System_Ext(eposta, "E-posta servisi", "v0.1'de Mailpit test sunucusu, v1.0'da gerçek servis.")
+System_Ext(kargo, "Kargo firması", "Gönderi takibi; entegrasyon v1.0'da.", $tags="v1.0")
+System_Ext(llm, "LLM servisi", "Yapay zekâ asistanının yanıtlarını üreten büyük dil modeli.")
+
+Rel(musteri, platform, "Kayıt ve giriş bilgileri, sepet ve sipariş, tasarım ve ölçü, teklif onayı, asistana soru", "HTTPS")
+Rel(esra, platform, "Ürün ve kumaş bilgileri, teklif (fiyat, teslim süresi), sipariş durumu", "HTTPS")
+Rel(admin, platform, "Kullanıcı ve rol, site ayarları, kategoriler, SSS içeriği", "HTTPS")
+
+Rel(platform, iyzico, "Ödeme isteği ve sonucu", "HTTPS")
+Rel(platform, eposta, "Teklif ve sipariş bildirimleri", "SMTP")
+Rel(platform, kargo, "Gönderi bilgisi ve takip numarası", "HTTPS", $tags="v1.0")
+Rel(platform, llm, "Soru ve yanıt metni", "HTTPS")
+
+Rel(eposta, musteri, "Teklif ve sipariş durumu e-postaları")
+Rel(eposta, esra, "Yeni teklif talebi e-postaları")
+
+Lay_R(musteri, esra)
+Lay_R(esra, admin)
+Lay_R(iyzico, eposta)
+Lay_R(eposta, llm)
+Lay_R(llm, kargo)
+
+SHOW_LEGEND()
+
+note as N1
+  **Not:** Atölye Çalışanı v1.0'da
+  eklenecek kişidir; bu diyagramda yok.
+end note
+@enduml

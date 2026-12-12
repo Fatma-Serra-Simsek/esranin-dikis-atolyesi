@@ -8,6 +8,7 @@ Diyagramların kaynağı bu klasördeki `.puml` (PlantUML) dosyalarıdır. PNG'l
 | --- | --- | --- |
 | [er.puml](er.puml) | [er.png](er.png) | g1-06 |
 | [use-case.puml](use-case.puml) | [use-case-genel.png](use-case-genel.png), [use-case-musteri.png](use-case-musteri.png), [use-case-panel.png](use-case-panel.png) | g2-10 |
+| [c4-context.puml](c4-context.puml) | [c4-context.png](c4-context.png) | g2-11 |
 
 Bir `.puml` dosyasında birden fazla `@startuml <ad>` bloğu varsa her blok `<ad>.png` adıyla ayrı bir görüntü üretir.
 
