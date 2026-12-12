@@ -17,7 +17,7 @@ export const router = createBrowserRouter([
     element: <StorefrontLayout />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/urunler', element: <ComingSoonPage title="Ürünler" /> },
+      { path: '/urunler', element: <ComingSoonPage title="Mağaza" /> },
       { path: '/kumaslar', element: <ComingSoonPage title="Kumaşlar" /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
       { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },

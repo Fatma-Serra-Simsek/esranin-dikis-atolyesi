@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/sheet';
 
 const NAV_ITEMS = [
-  { to: '/urunler', label: 'Ürünler' },
+  { to: '/urunler', label: 'Mağaza' },
   { to: '/kumaslar', label: 'Kumaşlar' },
   { to: '/ozel-dikim', label: 'Özel Dikim' },
 ] as const;
