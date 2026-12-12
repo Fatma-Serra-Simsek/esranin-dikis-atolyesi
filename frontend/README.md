@@ -18,9 +18,10 @@ cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 
 `.env` dosyası git'e girmez; örnek değerler `.env.example` dosyasındadır.
 
-| Değişken            | Açıklama           | Örnek                   |
-| ------------------- | ------------------ | ----------------------- |
-| `VITE_API_BASE_URL` | Backend API adresi | `http://localhost:5080` |
+| Değişken            | Açıklama                                                    | Örnek                   |
+| ------------------- | ----------------------------------------------------------- | ----------------------- |
+| `VITE_API_BASE_URL` | Backend API adresi                                          | `http://localhost:5080` |
+| `VITE_USE_MOCKS`    | Geliştirme modunda MSW sahte API'sini açar (`true`/`false`) | `true`                  |
 
 ## Çalıştırma
 
@@ -32,15 +33,23 @@ Uygulama http://localhost:5173 adresinde açılır.
 
 ## Betikler
 
-| Betik                  | Ne yapar                                                        |
-| ---------------------- | --------------------------------------------------------------- |
-| `npm run dev`          | Geliştirme sunucusunu başlatır (anlık yenileme ile).            |
-| `npm run build`        | Tür kontrolü yapar ve üretim paketini `dist/` klasörüne derler. |
-| `npm run preview`      | `dist/` klasöründeki üretim paketini yerelde sunar.             |
-| `npm run lint`         | oxlint ile kod denetimi yapar.                                  |
-| `npm run typecheck`    | TypeScript tür kontrolü yapar.                                  |
-| `npm run format`       | Prettier ile tüm dosyaları biçimlendirir.                       |
-| `npm run format:check` | Biçimlendirmeye uymayan dosya olup olmadığını kontrol eder.     |
+| Betik                  | Ne yapar                                                                                                       |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Geliştirme sunucusunu başlatır (anlık yenileme ile).                                                           |
+| `npm run build`        | Tür kontrolü yapar ve üretim paketini `dist/` klasörüne derler.                                                |
+| `npm run preview`      | `dist/` klasöründeki üretim paketini yerelde sunar.                                                            |
+| `npm run lint`         | oxlint ile kod denetimi yapar.                                                                                 |
+| `npm run typecheck`    | TypeScript tür kontrolü yapar.                                                                                 |
+| `npm run format`       | Prettier ile tüm dosyaları biçimlendirir.                                                                      |
+| `npm run format:check` | Biçimlendirmeye uymayan dosya olup olmadığını kontrol eder.                                                    |
+| `npm run api:gen`      | `docs/api/openapi.yaml` sözleşmesinden API tiplerini, TanStack Query hook'larını ve MSW handler'larını üretir. |
+
+## API istemcisi ve sahte API (MSW)
+
+- API tipleri ve sorgu hook'ları `src/shared/api/generated/` altına, MSW handler'ları `src/shared/api/mocks/generated/` altına `orval` ile üretilir ve repoya commit'lenir.
+- `docs/api/openapi.yaml` değiştiğinde `npm run api:gen` komutunu çalıştırın; üretilen dosyaları elle düzenlemeyin.
+- Geliştirme ortamında `VITE_USE_MOCKS=true` iken MSW devreye girer (`false` iken istekler `VITE_API_BASE_URL` adresine gider). Üretim paketine MSW dahil edilmez.
+- Yalnızca sahte API (MSW) geliştirme denemeleri için tanımlı hesaplar: `musteri@ornek.test` (Customer), `esra@ornek.test` (Workshop), `admin@ornek.test` (Admin) — şifre `Deneme123`.
 
 ## Klasör yapısı
 

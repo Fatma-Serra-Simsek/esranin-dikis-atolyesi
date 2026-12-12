@@ -1,0 +1,9 @@
+export { getAdministrationMock } from './administration/administration.msw';
+export { getAssistantMock } from './assistant/assistant.msw';
+export { getCartMock } from './cart/cart.msw';
+export { getCatalogMock } from './catalog/catalog.msw';
+export { getIdentityMock } from './identity/identity.msw';
+export { getMeasurementMock } from './measurement/measurement.msw';
+export { getOrderingMock } from './ordering/ordering.msw';
+export { getPaymentsMock } from './payments/payments.msw';
+export { getTailoringMock } from './tailoring/tailoring.msw';
