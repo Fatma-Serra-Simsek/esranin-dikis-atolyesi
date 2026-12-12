@@ -14,13 +14,12 @@ const queryClient = new QueryClient({
 
 type ProvidersProps = {
   children: ReactNode;
-  onSessionExpired?: (loginUrl: string) => void;
 };
 
-export function Providers({ children, onSessionExpired }: ProvidersProps) {
+export function Providers({ children }: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider onSessionExpired={onSessionExpired}>{children}</SessionProvider>
+      <SessionProvider>{children}</SessionProvider>
       <Toaster position="top-right" />
     </QueryClientProvider>
   );

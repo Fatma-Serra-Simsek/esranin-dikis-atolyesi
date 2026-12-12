@@ -4,7 +4,6 @@ import { toast } from 'sonner';
 import { getCurrentUser } from '@/shared/api/generated/identity/identity';
 import type { AuthResponse, CurrentUser, Role } from '@/shared/api/generated/model';
 import { configureHttpAuth } from '@/shared/api/http';
-import { buildLoginUrl } from './redirect';
 import { SessionContext, type SessionContextValue, type SessionStatus } from './SessionContext';
 import {
   clearStoredSession,
@@ -15,10 +14,7 @@ import {
 
 type SessionProviderProps = {
   children: ReactNode;
-  onSessionExpired?: (loginUrl: string) => void;
 };
-
-const AUTH_PAGES = new Set(['/giris', '/kayit']);
 
 function readAccessToken(): string | null {
   return readStoredSession()?.accessToken ?? null;
@@ -28,7 +24,7 @@ configureHttpAuth({
   getAccessToken: readAccessToken,
 });
 
-export function SessionProvider({ children, onSessionExpired }: SessionProviderProps) {
+export function SessionProvider({ children }: SessionProviderProps) {
   const queryClient = useQueryClient();
 
   const [user, setUser] = useState<CurrentUser | null>(null);
@@ -39,12 +35,7 @@ export function SessionProvider({ children, onSessionExpired }: SessionProviderP
     readStoredSession() ? 'loading' : 'unauthenticated',
   );
 
-  const onSessionExpiredRef = useRef(onSessionExpired);
   const expiringRef = useRef(false);
-
-  useEffect(() => {
-    onSessionExpiredRef.current = onSessionExpired;
-  }, [onSessionExpired]);
 
   const expireSession = useCallback(
     (showNotice = true) => {
@@ -61,12 +52,6 @@ export function SessionProvider({ children, onSessionExpired }: SessionProviderP
 
       if (showNotice) {
         toast.error('Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın.');
-      }
-
-      const { pathname, search } = window.location;
-      if (!AUTH_PAGES.has(pathname)) {
-        const loginUrl = buildLoginUrl(pathname, search);
-        onSessionExpiredRef.current?.(loginUrl);
       }
 
       queueMicrotask(() => {
