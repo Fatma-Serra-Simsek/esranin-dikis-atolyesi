@@ -137,7 +137,27 @@ Sistem dört dış sistemle çalışır.
 
 ## 5. Use case diyagramı ve senaryolar
 
-> Use case diyagramı **g2-10** görevinde eklenecek. 8 ana use case senaryosu (akış, alternatif akış, ön ve son koşul) **g3-12** görevinde yazılacak.
+### 5.1 Use case diyagramı
+
+Use case'ler epic'lere göre paketlenmiştir. Beyaz use case'ler v0.1 prototipte, gri ve «v1.0» işaretli olanlar 6 aylık üründe yer alır. Her use case'in adında karşıladığı fonksiyonel gereksinimler (FR) yazar; kapsam iskeletindeki 80 FR'nin her biri en az bir use case'te karşılanır. Tüm use case'ler için geçerli olan FR-12.1 (anlaşılır Türkçe hata mesajı) diyagramlarda not olarak gösterilmiştir.
+
+Diyagram tek parça okunmayacak kadar kalabalık olduğu için üçe bölünmüştür. Kaynak: [`docs/uml/use-case.puml`](../uml/use-case.puml).
+
+**Genel bakış:** aktörler ve her epic için özet use case.
+
+![Use case: genel bakış](../uml/use-case-genel.png)
+
+**Müşteri tarafı:** Ziyaretçi ve Müşteri. Müşteri, Ziyaretçi'nin bütün use case'lerini kalıtımla yapar.
+
+![Use case: müşteri tarafı](../uml/use-case-musteri.png)
+
+**Esra ve admin tarafı:** Esra, Sistem Yöneticisi ve Atölye Çalışanı «v1.0». Sistem Yöneticisi, Esra'nın bütün use case'lerini kalıtımla yapar.
+
+![Use case: Esra ve admin tarafı](../uml/use-case-panel.png)
+
+### 5.2 Use case senaryoları
+
+> 8 ana use case senaryosu (akış, alternatif akış, ön ve son koşul) **g3-12** görevinde yazılacak.
 
 ## 6. Fonksiyonel olmayan gereksinimler
 
