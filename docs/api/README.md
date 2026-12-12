@@ -48,7 +48,7 @@ Toplam 63 işlem. `/health` için görev kartında tag belirtilmediğinden siste
 
 ## Değişiklik süreci
 
-1. Sözleşme değişikliği, kod değişikliğinden **önce** ya da aynı PR'da yapılır; ayrı PR açılacaksa dal adı `docs/<görev-id>-<kisa-ad>` olur.
+1. Sözleşme değişikliği, kod değişikliğinden **önce** ya da aynı PR'da yapılır; ayrı PR açılacaksa dal adı `docs/<görev-id>` olur.
 2. PR açıklamasına değişen uçları ve kırıcı (breaking) değişiklik olup olmadığını yazın.
 3. Değişikliği kullanan tarafın onayı gerekir: değişikliği backend önerdiyse ön yüzde çalışan kişi, ön yüz önerdiyse backend'de çalışan kişi onaylar. Takım lideri her PR'ı zaten inceler (CODEOWNERS).
 4. `npx @redocly/cli lint docs/api/openapi.yaml` hatasız olmalıdır.
