@@ -77,4 +77,48 @@ public sealed class ResultTests
         Assert.Equal(Error.None, result.Error);
         Assert.Equal("Keten Kumaş", result.Value);
     }
+
+    [Fact]
+    public void Generic_static_Success_on_Result_of_T_exposes_Value()
+    {
+        var result = Result<string>.Success("Pamuklu Kumaş");
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(Error.None, result.Error);
+        Assert.Equal("Pamuklu Kumaş", result.Value);
+    }
+
+    [Fact]
+    public void Generic_static_Failure_on_Result_of_T_preserves_error()
+    {
+        var error = Error.Validation("Catalog.InvalidPrice", "Fiyat geçersiz.");
+
+        var result = Result<decimal>.Failure(error);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(error, result.Error);
+        Assert.Throws<InvalidOperationException>(() => _ = result.Value);
+    }
+
+    [Fact]
+    public void Generic_static_Failure_on_Result_of_T_with_Error_None_throws_ArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() => Result<string>.Failure(Error.None));
+    }
+
+    [Fact]
+    public void Failure_with_null_error_throws_ArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => Result.Failure(null!));
+        Assert.Throws<ArgumentNullException>(() => Result.Failure<int>(null!));
+    }
+
+    [Fact]
+    public void Generic_Success_allows_null_value_for_nullable_type()
+    {
+        var result = Result.Success<string?>(null);
+
+        Assert.True(result.IsSuccess);
+        Assert.Null(result.Value);
+    }
 }

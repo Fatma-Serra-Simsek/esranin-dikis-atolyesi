@@ -116,4 +116,43 @@ public sealed class EntityTests
         Assert.True(nullLeft == nullRight);
         Assert.False(nullLeft != nullRight);
     }
+
+    [Fact]
+    public void Entity_is_not_equal_to_object_that_is_not_an_entity()
+    {
+        var id = Guid.NewGuid();
+        var entity = new FirstEntity(id);
+
+        Assert.False(entity.Equals((object)id));
+        Assert.False(entity.Equals((object)"kumaş"));
+    }
+
+    [Fact]
+    public void Entities_of_different_types_with_same_id_have_different_hash_codes()
+    {
+        var id = Guid.NewGuid();
+
+        Assert.NotEqual(new FirstEntity(id).GetHashCode(), new SecondEntity(id).GetHashCode());
+    }
+
+    [Fact]
+    public void Persisted_entity_is_not_equal_to_transient_entity_of_same_type()
+    {
+        var persisted = new FirstEntity(Guid.NewGuid());
+        var transient = new FirstEntity();
+
+        Assert.False(persisted.Equals(transient));
+        Assert.False(transient.Equals(persisted));
+        Assert.True(persisted != transient);
+    }
+
+    [Fact]
+    public void Entity_works_as_dictionary_key_by_id()
+    {
+        var id = Guid.NewGuid();
+        var set = new HashSet<FirstEntity> { new(id) };
+
+        Assert.Contains(new FirstEntity(id), set);
+        Assert.DoesNotContain(new FirstEntity(Guid.NewGuid()), set);
+    }
 }
