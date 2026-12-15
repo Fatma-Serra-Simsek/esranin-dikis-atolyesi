@@ -92,6 +92,35 @@ public sealed class AuthEndpointTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Register_returns_400_with_turkish_errors_when_password_is_invalid()
+    {
+        using var appFactory = CreateFactory();
+        using var client = appFactory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync("/api/auth/register", new
+        {
+            email = $"zayif-{Guid.NewGuid():N}@example.com",
+            password = "zayif",
+            fullName = "Ayşe Yılmaz",
+            phone = (string?)null
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = json.RootElement;
+        Assert.Equal(400, root.GetProperty("status").GetInt32());
+        Assert.Equal("Common.Validation", root.GetProperty("code").GetString());
+
+        var passwordErrors = root.GetProperty("errors").GetProperty("password")
+            .EnumerateArray().Select(e => e.GetString()).ToArray();
+        Assert.Contains("Şifre en az 8 karakter olmalı.", passwordErrors);
+        Assert.Contains("Şifre en az bir büyük harf içermelidir.", passwordErrors);
+        Assert.Contains("Şifre en az bir rakam içermelidir.", passwordErrors);
+    }
+
+    [Fact]
     public async Task Login_returns_200_and_me_requires_token()
     {
         using var appFactory = CreateFactory();
