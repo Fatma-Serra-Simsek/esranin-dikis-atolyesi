@@ -23,6 +23,7 @@ Her görev için `main`'den bir dal açılır. Dal adı görev türü ve görev 
 | Yeni özellik | `feature/<görev-id>` | `feature/g3-04` |
 | Hata düzeltme | `fix/<görev-id>` | `fix/g3-07` |
 | Dokümantasyon | `docs/<görev-id>` | `docs/g2-13` |
+| Test görevi (Tür: Test) | `test/<görev-id>` | `test/g2-14` |
 
 Görev ID'si küçük harfle yazılır.
 
