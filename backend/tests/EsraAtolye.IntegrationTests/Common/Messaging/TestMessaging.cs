@@ -27,6 +27,23 @@ public sealed class CreateThingCommandHandler(CallTracker tracker) : ICommandHan
     }
 }
 
+public sealed record FindThingQuery(int Page) : IQuery<Result<int>>;
+
+public sealed class FindThingQueryValidator : AbstractValidator<FindThingQuery>
+{
+    public FindThingQueryValidator() =>
+        RuleFor(q => q.Page).GreaterThan(0).WithMessage("Sayfa 1 veya daha büyük olmalı.");
+}
+
+public sealed class FindThingQueryHandler(CallTracker tracker) : IQueryHandler<FindThingQuery, Result<int>>
+{
+    public Task<Result<int>> Handle(FindThingQuery query, CancellationToken cancellationToken)
+    {
+        tracker.Calls.Add("query-handler");
+        return Task.FromResult(Result.Success(query.Page));
+    }
+}
+
 public sealed record ThingCreatedEvent(string Name) : IDomainEvent
 {
     public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UtcNow;
