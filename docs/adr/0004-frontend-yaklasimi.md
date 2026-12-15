@@ -74,4 +74,4 @@
 ### Takip edilecekler
 
 - SEO gerekirse v1.0'da ürün ve kumaş sayfaları için ön oluşturma (prerender) düşünülür.
-- orval ile istemci üretimi g2-05'te uygulanıyor (`feature/g2-05-06-07-08` dalı); dal `main`'e birleşince bu ADR'nin karşılığı repoda tamamlanır.
+- orval ile istemci üretimi g2-05'te uygulandı (PR #15): `frontend/orval.config.ts`, `npm run api:gen`.

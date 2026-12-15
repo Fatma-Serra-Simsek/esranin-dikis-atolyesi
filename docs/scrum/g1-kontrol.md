@@ -70,16 +70,16 @@ Sözleşme kararlarının ayrıntısı: [docs/api/README.md](../api/README.md#g�
 - [ ] Ödeme kuralları (sorun 4): iptal edilmiş eski siparişin ödemesi geç başarılı olursa ve son ürünü iki kişi aynı anda öderse ne olacağına karar verilsin.
 - [x] G2'ye geçiş kararı yazılsın, ClickUp'ta g1-10 kapatılsın.
 
-## 6. Kapanış (2026-12-08, güncelleme 2026-12-12)
+## 6. Kapanış (2026-12-08, güncelleme 2026-12-15)
 
 | Madde | Durum | Nerede kapanacak |
 | --- | --- | --- |
-| Melisa'nın temiz kurulumu | Backend tamam: PR #11'de `dotnet build` uyarısız, 50 test geçti. Ön yüz bekliyor | Melisa'nın ilk ön yüz görevinden önce; g2-15'te kontrol edilir |
-| Zehra'nın temiz kurulumu | Ön yüz tamam: PR #15'te `lint`, `typecheck`, `format:check`, `build` hatasız. Backend bekliyor | Zehra'nın ilk backend görevinden önce; g2-15'te kontrol edilir |
-| Sözleşme 0.1.2 onayı ve ortak inceleme | PR #10 GitHub'da Melisa ve Zehra onayı olmadan birleşti. g2-05 (PR #15) onay beklenmeden sözleşmeden kod üretti | PR #15 birleşmeden önce; g2-15'te kontrol edilir |
-| Esra'nın taslak yorumları | Bekliyor | g2-15 (tema paletiyle birlikte Esra'ya gösterilir) |
+| Melisa'nın temiz kurulumu | Backend tamam: PR #11'de `dotnet build` uyarısız, 50 test geçti. Ön yüz tamam (takım lideri bildirdi, 2026-12-15) | Kapandı (g2-15) |
+| Zehra'nın temiz kurulumu | Ön yüz tamam: PR #15'te `lint`, `typecheck`, `format:check`, `build` hatasız. Backend tamam (takım lideri bildirdi, 2026-12-15) | Kapandı (g2-15) |
+| Sözleşme 0.1.2 onayı ve ortak inceleme | PR #10 GitHub'da Melisa ve Zehra onayı olmadan birleşti. g2-05 (PR #15) onay beklenmeden sözleşmeden kod üretti. Onaylar PR #15'te verildi: Melisa yorumda, Zehra PR açıklamasında | Kapandı (PR #15) |
+| Esra'nın taslak yorumları | Alındı (takım lideri bildirdi, 2026-12-15) | Kapandı (g2-15) |
 | Dal koruması | Çalışıyor: Melisa'nın PR #11'i onay gelene kadar "blocked" kaldı | Kapandı |
-| Takım liderinin atlama izni | Karar verilmedi; tek kod sahibi olduğu için şimdilik kalıyor | g2-15 |
+| Takım liderinin atlama izni | Kalacak; tek kod sahibi olduğu için kendi PR'ını onaylayamıyor (takım lideri, 2026-12-15) | Kapandı (g2-15) |
 | Ödeme kuralları (sorun 4) | Karar verilmedi | G5 kartları yazılmadan önce; g5-06 bu karar olmadan başlamaz |
 | G2'ye geçiş, ClickUp'ta g1-10 | Geçildi; g1-10 kapatıldı | Kapandı |
 | Backend CI (2026-12-10) | `Microsoft.Bcl.Cryptography` 10.0.2 için NU1903 güvenlik uyarısı `main` dahil bütün PR'larda `restore` adımını kırdı. Paket yamalı 10.0.16 sürümüne sabitlendi | Kapandı (PR #16) |
