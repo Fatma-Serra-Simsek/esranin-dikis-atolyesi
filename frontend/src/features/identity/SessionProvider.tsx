@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getCurrentUser } from '@/shared/api/generated/identity/identity';
 import type { AuthResponse, CurrentUser, Role } from '@/shared/api/generated/model';
-import { configureHttpAuth } from '@/shared/api/http';
+import { configureHttpAuth, isApiError } from '@/shared/api/http';
 import { SessionContext, type SessionContextValue, type SessionStatus } from './SessionContext';
 import {
   clearStoredSession,
@@ -34,6 +34,8 @@ export function SessionProvider({ children }: SessionProviderProps) {
   const [status, setStatus] = useState<SessionStatus>(() =>
     readStoredSession() ? 'loading' : 'unauthenticated',
   );
+
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const expiringRef = useRef(false);
 
@@ -92,20 +94,30 @@ export function SessionProvider({ children }: SessionProviderProps) {
         setExpiresAt(stored.expiresAt);
         setStatus('authenticated');
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (controller.signal.aborted) {
           return;
         }
-        clearStoredSession();
         setUser(null);
-        setExpiresAt(null);
-        setStatus('unauthenticated');
+
+        // Oturum yalnızca sunucu token'ı reddederse silinir; ağ ya da sunucu hatasında korunur.
+        if (isApiError(error) && error.status === 401) {
+          clearStoredSession();
+          setExpiresAt(null);
+          setStatus('unauthenticated');
+          return;
+        }
+
+        setStatus('error');
+        toast.error('Oturumunuz doğrulanamadı. Bağlantınızı kontrol edip tekrar deneyin.', {
+          id: 'session-load-error',
+        });
       });
 
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [loadAttempt]);
 
   // Oturum aktifken token bitiş saatini izle.
   useEffect(() => {
@@ -161,6 +173,15 @@ export function SessionProvider({ children }: SessionProviderProps) {
     toast.success('Çıkış yapıldı.');
   }, [queryClient]);
 
+  const retry = useCallback(() => {
+    if (!readStoredSession()) {
+      setStatus('unauthenticated');
+      return;
+    }
+    setStatus('loading');
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
+
   const value = useMemo<SessionContextValue>(() => {
     const roles: readonly Role[] = user?.roles ?? [];
 
@@ -170,13 +191,15 @@ export function SessionProvider({ children }: SessionProviderProps) {
       status,
       isAuthenticated: status === 'authenticated' && user !== null,
       isLoading: status === 'loading',
+      isError: status === 'error',
       hasRole: (role: Role) => roles.includes(role),
       hasAnyRole: (allowedRoles: readonly Role[]) =>
         allowedRoles.some((allowed) => roles.includes(allowed)),
       setSession,
       logout,
+      retry,
     };
-  }, [user, status, setSession, logout]);
+  }, [user, status, setSession, logout, retry]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
