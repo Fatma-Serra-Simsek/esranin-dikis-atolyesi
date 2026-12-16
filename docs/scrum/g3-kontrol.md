@@ -1,8 +1,8 @@
 # G3 kontrolü (g3-15)
 
-- **Tarih:** 2026-12-16
-- **Katılımcılar:** Bekliyor. Serra (takım lideri), Melisa, Zehra ve Esra'nın katılımı takım liderince yazılacak. 1, 3 ve 4. bölümlerdeki kontrolleri asistan çalıştırdı.
-- **G4'e geçiş kararı:** **Bekliyor.** Esra'nın alan onayı (2. bölüm) ve 6. bölümdeki maddeler tamamlanınca takım lideri yazacak.
+- **Tarih:** 2026-12-16 – 2026-12-17
+- **Katılımcılar:** Serra (takım lideri), Esra. Esra'nın onayını takım lideri bildirdi. Melisa ve Zehra'nın katılımı henüz yazılmadı. 1, 3 ve 4. bölümlerdeki kontrolleri asistan çalıştırdı.
+- **G4'e geçiş kararı:** **Geçildi (2026-12-17, takım lideri).** Açık maddeler 6. bölümde.
 
 ## 1. Manuel kabul
 
@@ -15,9 +15,9 @@
 | Ürün detayı | Görseller, açıklama, beden seçimi, stok, tükenen beden | Düzgün | Düzgün |
 | Kumaş listesi | Tür, renk, karışım, fiyat ve birleşik filtre | Sonuçlar doğru | Düzgün |
 | Kumaş detayı | Karışım, esneme, kalınlık, bakım, metre fiyatı, stok | Düzgün | Düzgün |
-| Sayfalama | Ürün ve kumaş listesinde bütün sayfalar | Denenmedi | Çalışıyor |
+| Sayfalama | Ürün ve kumaş listesinde bütün sayfalar | Çalışıyor | Çalışıyor |
 | Boş sonuç | "Filtreleri temizle" düğmesi görünüyor | Düzgün | Düzgün |
-| API kapalı | Beş katalog sayfasında hata ekranı; API açılınca "Tekrar dene" veriyi getirdi | Denenmedi | Çalışıyor |
+| API kapalı | Beş katalog sayfasında hata ekranı; API açılınca "Tekrar dene" veriyi getirdi | Çalışıyor | Çalışıyor |
 | Olmayan kayıt | Ürün, kumaş ve sayfa için 404 ekranı | Düzgün | Düzgün |
 
 - Hiçbir sayfada yatay taşma ya da kırık görsel yok.
@@ -25,18 +25,18 @@
 
 ## 2. Esra ile alan kontrolü
 
-**Bekliyor.** Seed örnek veri olduğu için değerler değil, alanlar onaylanacak.
+**Onaylandı (2026-12-17, takım lideri bildirdi).** Seed örnek veri olduğu için değerler değil, alanlar kontrol edildi. Değişiklik istenmedi.
 
 | Konu | Sistemdeki hali | Esra'nın yanıtı |
 | --- | --- | --- |
-| Kumaş alanları | Tür, renk, karışım, esneme (Yok, Düşük, Orta, Yüksek), kalınlık (İnce, Orta, Kalın), bakım talimatı, metre fiyatı, stok (metre) | Bekliyor |
-| Ürün alanları | Kategori, ad, açıklama, fiyat, beden ve beden başına stok, fotoğraflar | Bekliyor |
-| Bedenler | XS, S, M, L, XL, XXL, 36, 38, 40, 42, 44, 46 | Bekliyor |
-| Kumaş türleri | Pamuklu, Keten, Krep, Saten, Şifon, Viskon, Kadife, Denim, Penye, Yünlü | Bekliyor |
-| Renkler | Beyaz, Ekru, Bej, Siyah, Gri, Lacivert, Mavi, Yeşil, Kırmızı, Bordo, Pembe, Sarı, Kahverengi, Mor, Desenli | Bekliyor |
+| Kumaş alanları | Tür, renk, karışım, esneme (Yok, Düşük, Orta, Yüksek), kalınlık (İnce, Orta, Kalın), bakım talimatı, metre fiyatı, stok (metre) | Onaylandı |
+| Ürün alanları | Kategori, ad, açıklama, fiyat, beden ve beden başına stok, fotoğraflar | Onaylandı |
+| Bedenler | XS, S, M, L, XL, XXL, 36, 38, 40, 42, 44, 46 | Onaylandı |
+| Kumaş türleri | Pamuklu, Keten, Krep, Saten, Şifon, Viskon, Kadife, Denim, Penye, Yünlü | Onaylandı |
+| Renkler | Beyaz, Ekru, Bej, Siyah, Gri, Lacivert, Mavi, Yeşil, Kırmızı, Bordo, Pembe, Sarı, Kahverengi, Mor, Desenli | Onaylandı |
 | Üründe kumaş bilgisi | Ayrı alan yok; yalnızca açıklamada yazılabiliyor | v1.0'a bırakıldı (takım lideri, sorun 1) |
 
-Sabit listeler ön yüz ile seed'de aynı. Değişiklik gerekirse G4 başlamadan ayrı küçük bir PR ile işlenir.
+Sabit listeler ön yüz ile seed'de aynı.
 
 ## 3. Kod ve süreç
 
@@ -79,10 +79,10 @@ Sonraki görevler için notlar:
 
 ## 6. Açık kalanlar
 
-- [ ] Esra'nın alan ve sabit liste onayı; gerekirse değişiklik PR'ı.
+- [x] Esra'nın alan ve sabit liste onayı: onaylandı, değişiklik yok.
 - [x] Sorun 1 için karar: v1.0'a bırakıldı.
 - [x] Sorun 3: bu dalda düzeltildi.
-- [ ] Melisa ve Zehra'nın katılımı.
+- [ ] Melisa ve Zehra'nın katılımının yazılması.
 - [ ] g3-14 ve g3-15 PR'ının birleşmesi.
 - [ ] Plan tablosunda G3 görevleri "Bitti" yapılacak.
-- [ ] G4'e geçiş kararı.
+- [x] G4'e geçiş kararı.
