@@ -313,7 +313,222 @@ Diyagram tek parça okunmayacak kadar kalabalık olduğu için üçe bölünmü�
 
 ### 5.2 Use case senaryoları
 
-> 8 ana use case senaryosu (akış, alternatif akış, ön ve son koşul) **g3-12** görevinde yazılacak.
+Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipteki davranışıyla anlatır; v1.0'da gelecek davranış ayrıca belirtilir. Ekran numaraları [ekran taslaklarına](../wireframes/README.md), durum adları ve HTTP kodları [API sözleşmesi](../api/openapi.yaml) 0.1.2'ye aittir. Bütün senaryolarda hata, kullanıcıya anlaşılır Türkçe mesajla bildirilir (FR-12.1).
+
+#### Senaryo 1: Kayıt ol
+
+- **Birincil aktör:** Ziyaretçi
+- **Diyagramdaki use case:** "Kayıt ol"
+- **Ön koşul:** Ziyaretçi giriş yapmamıştır.
+
+**Ana akış**
+
+1. Ziyaretçi kayıt sayfasını açar (09b).
+2. Ad soyad, e-posta, şifre ve şifre tekrarını girer; isterse telefonunu ekler.
+3. "Kayıt ol" düğmesine basar.
+4. Sistem bilgileri doğrular ve hesabı Customer rolüyle oluşturur.
+5. Sistem oturumu açar; ziyaretçi artık giriş yapmış müşteridir.
+
+**Alternatif akışlar**
+
+- **3a. Alanlar geçersiz:** Zorunlu alan boşsa, şifre kurallara uymuyorsa ya da şifre tekrarı farklıysa sistem hatayı ilgili alanın altında gösterir; hesap oluşmaz. Akış 2. adımdan sürer.
+- **4a. E-posta zaten kayıtlı (409):** Sistem bunu bildirir; hesap oluşmaz. Ziyaretçi başka bir e-posta girer ya da giriş sayfasına geçer (09a).
+- **5a. Misafir sepeti var:** Sistem misafir sepetini yeni hesabın sepetiyle birleştirir.
+
+**Son koşul:** Customer rolünde yeni bir hesap vardır ve oturum açıktır. E-posta doğrulama v1.0'dadır (FR-1.5).
+
+**İlgili FR'ler:** FR-1.1, FR-1.2, FR-1.3, FR-12.1
+
+#### Senaryo 2: Ürün satın al
+
+- **Birincil aktör:** Müşteri
+- **Diyagramdaki use case:** "Ürün satın al" ve içerdiği "Öde"
+- **Ön koşul:** Ürün satıştadır ve en az bir bedeni stoktadır.
+
+**Ana akış** (taslaklardaki A akışı)
+
+1. Müşteri ürün listesinden bir ürün seçer (02) ve ayrıntısını açar (03).
+2. Bedenini seçip ürünü sepete ekler.
+3. Sepette ürünleri, adetleri, kargo ücretini ve toplamı kontrol eder (05), ödemeye geçer.
+4. Adres defterinden teslimat adresini seçer (06a).
+5. Özeti inceler, mesafeli satış sözleşmesini onaylar (06b).
+6. Sistem siparişi "Ödeme Bekliyor" durumunda oluşturur ve iyzico ödeme formunu gösterir (06c).
+7. Müşteri ödemeyi yapar; sistem sonucu iyzico'dan doğrular.
+8. Sistem siparişi "Ödendi" durumuna geçirir, stoğu düşer, sepeti boşaltır ve müşteriye bildirim e-postası gönderir.
+9. Müşteri sonucu görür (07) ve siparişini "Siparişlerim" sayfasından izler (08a).
+
+**Alternatif akışlar**
+
+- **2a. Beden stokta yok:** Ürün bu bedende satın alınamaz; müşteri başka beden seçer ya da "Kendi ölçüme göre diktir" ile özel tasarıma geçer.
+- **3a. Müşteri giriş yapmamış:** Sistem giriş sayfasını açar (09a); hesabı yoksa müşteri kayıt olur (09b). Misafir sepeti hesabın sepetiyle birleştirilir ve akış 4. adımdan sürer.
+- **4a. Kayıtlı adres yok:** Müşteri adres defterine yeni adres ekler ve onu seçer.
+- **5a. Sözleşme onaylanmadı:** Ödemeye geçilemez.
+- **6a. Stok bu sırada yetersiz kaldı (409):** Sipariş oluşmaz; müşteri sepetini günceller.
+- **7a. Ödeme başarısız:** Sistem "Ödeme alınamadı" sonucunu gösterir (07). Sipariş "Ödeme Bekliyor" durumunda kalır, sepet korunur, stok düşmez. Müşteri "Tekrar dene" derse yeni sipariş oluşur ve önceki ödenmemiş sipariş "İptal" durumuna geçer; isterse sepete döner.
+
+**Son koşul:** Sipariş "Ödendi" durumundadır, stok düşmüştür ve sepet boştur. Ödeme başarısızsa sepet ve stok değişmemiştir.
+
+**İlgili FR'ler:** FR-1.6, FR-2.1, FR-2.3, FR-2.4, FR-2.5, FR-2.6, FR-2.7, FR-2.8, FR-11.2, FR-12.1
+
+#### Senaryo 3: Kumaş incele
+
+- **Birincil aktör:** Ziyaretçi
+- **Diyagramdaki use case:** "Kumaşları listele ve filtrele", "Kumaş detayını gör"
+- **Ön koşul:** Yok; kumaş kataloğu girişsiz açıktır.
+
+**Ana akış**
+
+1. Ziyaretçi kumaş listesini açar (04a); sistem kumaşları sayfalı listeler.
+2. Ziyaretçi tür, renk, içerik ve metre fiyatı aralığına göre filtreler.
+3. Sistem filtreye uyan kumaşları gösterir.
+4. Ziyaretçi bir kumaş seçer.
+5. Sistem kumaşın fotoğraflarını, içeriğini, esnemesini, kalınlığını, yıkama talimatını, metre fiyatını ve stok durumunu gösterir (04b).
+
+**Alternatif akışlar**
+
+- **2a. Fiyat aralığı geçersiz:** Sistem hatayı gösterir; filtre uygulanmaz.
+- **3a. Filtreye uyan kumaş yok:** Sistem boş sonuç mesajı gösterir; ziyaretçi filtreleri değiştirir.
+- **4a. Kumaş bulunamadı (404):** Sistem kumaşın bulunamadığını bildirir; ziyaretçi listeye döner.
+- **5a. Kumaşla özel dikim:** Kullanıcı "Bu kumaşla özel dikim" düğmesiyle özel tasarıma geçer (Senaryo 4).
+
+**Son koşul:** Ziyaretçi kumaşın bilgilerini görmüştür; sistemde veri değişmez.
+
+**İlgili FR'ler:** FR-3.1, FR-3.2, FR-3.3, FR-12.1
+
+#### Senaryo 4: Özel tasarım oluştur
+
+- **Birincil aktör:** Müşteri
+- **Diyagramdaki use case:** "Özel tasarım oluştur"
+- **Ön koşul:** Müşteri giriş yapmıştır. Sistemde en az bir model şablonu ve bir atölye kumaşı vardır.
+
+**Ana akış** (taslaklardaki B akışının ilk üç adımı)
+
+1. Müşteri özel dikimi açar ve bir model seçer: elbise, etek ya da gömlek (10a).
+2. Sistem modele ait seçenekleri (yaka, kol boyu, boy, cep, kapama) ve 2D görseli gösterir (10b).
+3. Müşteri seçeneklerini belirler; her seçim 2D görselde anında görünür.
+4. Müşteri atölyenin kumaşlarından birini seçer (10c).
+5. Sistem kumaşı görsele desen olarak giydirir.
+6. Müşteri ölçü adımına geçer (Senaryo 5).
+
+**Alternatif akışlar**
+
+- **1a. Ürün sayfasından geliş:** Müşteri "Kendi ölçüme göre diktir" ile gelir (03) ve özel tasarıma geçer.
+- **2a. Modelde olmayan seçenek:** Sistem yalnızca seçilen modelin seçenek gruplarını gösterir (ör. etekte yaka yoktur).
+- **3a. Hiç özelleştirme seçilmedi:** Tasarım eksik sayılır; en az bir özelleştirme olmadan teklif istenemez (BR-07).
+- **4a. Müşteri kendi kumaşını kullanmak istiyor:** v0.1'de yalnızca atölye kumaşları seçilebilir; kendi kumaşı v1.0'dadır (FR-4.5).
+- **6a. Müşteri akıştan çıkar:** v0.1'de taslak sunucuya kaydedilmez; taslak kaydetme v1.0'dadır (FR-4.7).
+
+**Son koşul:** Modeli, seçenekleri ve kumaşı belli bir tasarım ölçü adımına hazırdır. Sunucuda henüz sipariş kaydı yoktur.
+
+**İlgili FR'ler:** FR-2.4, FR-4.1, FR-4.2, FR-4.3, FR-4.4, FR-5.2
+
+#### Senaryo 5: Teklif iste
+
+- **Birincil aktör:** Müşteri
+- **Diyagramdaki use case:** "Teklif iste" ve içerdiği "Ölçü gir"
+- **Ön koşul:** Müşteri giriş yapmıştır ve tasarımının modeli, en az bir özelleştirmesi ve kumaşı seçilidir (Senaryo 4).
+
+**Ana akış** (taslaklardaki B akışı)
+
+1. Sistem modelin gerektirdiği ölçüleri listeler (10d); kayıtlı ölçü profili varsa alanları doldurur.
+2. Müşteri ölçülerini santimetre olarak girer; isterse "Ölçülerimi profilime kaydet" seçeneğini işaretler.
+3. Sistem ölçüleri aralık ve oran kurallarıyla doğrular.
+4. Müşteri özeti inceler ve adres defterinden teslimat adresini seçer (10e).
+5. Müşteri "Teklif iste" düğmesine basar.
+6. Sistem talebi "Teklif Bekliyor" durumunda kaydeder; ölçüleri ve adresi o anki haliyle saklar.
+7. Sistem talebin alındığını ve en geç 24 saat içinde yanıt verilmesinin hedeflendiğini bildirir (12, BR-02); Esra'ya bildirim e-postası gönderir.
+
+**Alternatif akışlar**
+
+- **2a. Müşteri ölçüyü nasıl alacağını bilmiyor:** "Nasıl ölçülür?" ile 3D ölçü rehberini açar (11); v0.1'de 3D rehber göğüs çevresini kapsar.
+- **3a. Ölçü geçersiz:** Sistem hatalı ölçüyü ve nedenini gösterir (BR-09); düzeltilmeden ilerlenemez.
+- **4a. Kayıtlı adres yok:** Müşteri adres defterine yeni adres ekler.
+- **5a. Tasarım eksik (400):** Model, en az bir özelleştirme, kumaş ya da zorunlu ölçülerden biri eksikse talep gönderilmez (BR-07); sistem eksik olanı gösterir.
+
+**Son koşul:** "Teklif Bekliyor" durumunda bir özel sipariş vardır ve Esra'nın listesinde görünür. Müşteriye fiyat ya da tahmini fiyat gösterilmemiştir (BR-01).
+
+**İlgili FR'ler:** FR-1.6, FR-5.1, FR-5.2, FR-6.1, FR-6.2, FR-6.3, FR-6.4, FR-11.1, FR-12.1
+
+#### Senaryo 6: Teklif ver
+
+- **Birincil aktör:** Esra (Atölye Yöneticisi); Sistem Yöneticisi de yapabilir
+- **Diyagramdaki use case:** "Teklif ver"
+- **Ön koşul:** Esra giriş yapmıştır ve "Teklif Bekliyor" durumunda en az bir talep vardır.
+
+**Ana akış** (taslaklardaki C akışının ilk adımları)
+
+1. Esra panelini açar (14) ve bekleyen teklif taleplerini listeler (17a).
+2. Bir talebi açar (17b); sistem 2D görseli, seçenekleri, kumaşı ve stoğunu, ölçüleri, müşteriyi ve teslimat yerini gösterir.
+3. Esra fiyatı ve teslim süresini (gün) girer; isterse not ekler.
+4. "Teklifi gönder" düğmesine basar.
+5. Sistem teklifi kaydeder, geçerlilik sonunu site ayarındaki süreye göre hesaplar (varsayılan 3 gün, BR-03) ve talebi "Teklif Verildi" durumuna geçirir.
+6. Sistem müşteriye bildirim e-postası gönderir.
+
+**Alternatif akışlar**
+
+- **1a. Bekleyen talep yok:** Sistem boş liste mesajı gösterir.
+- **1b. Yetkisiz kullanıcı (403):** Workshop ya da Admin rolü olmayan kullanıcı panele giremez.
+- **3a. Fiyat ya da süre geçersiz (400):** Teslim süresi 1–120 gün aralığında değilse ya da fiyat geçersizse sistem hatayı gösterir; teklif kaydedilmez.
+- **4a. Teklif yenileme:** Talep "Teklif Verildi" durumundaysa Esra yeni teklif verebilir; geçerlilik süresi yeniden hesaplanır.
+- **4b. Talebin durumu uygun değil (409):** Teklif onaylanmış ya da reddedilmişse yeni teklif verilemez.
+
+**Son koşul:** Talep "Teklif Verildi" durumundadır; müşteri fiyatı, teslim süresini, geçerlilik tarihini ve varsa notu görür.
+
+**İlgili FR'ler:** FR-1.3, FR-5.3, FR-5.5, FR-10.3, FR-10.8, FR-11.1, FR-12.1
+
+#### Senaryo 7: Teklifi onayla ve öde
+
+- **Birincil aktör:** Müşteri
+- **Diyagramdaki use case:** "Teklifi onayla" ve içerdiği "Öde"
+- **Ön koşul:** Müşteri giriş yapmıştır ve özel siparişi "Teklif Verildi" durumundadır.
+
+**Ana akış** (taslaklardaki B akışının son adımları)
+
+1. Müşteri özel siparişini açar; teklif kartında fiyatı, teslim süresini, geçerlilik tarihini ve Esra'nın notunu görür (08b).
+2. "Onayla" düğmesine basar.
+3. Sistem siparişi "Onaylandı" durumuna geçirir; "Öde" düğmesi açılır (BR-04).
+4. Müşteri "Öde" düğmesine basar; sistem iyzico ödeme formunu gösterir (06c).
+5. Müşteri ödemeyi yapar; sistem sonucu iyzico'dan doğrular.
+6. Sistem siparişi "Ödendi" durumuna geçirir ve müşteriye bildirim e-postası gönderir.
+7. Müşteri ödeme sonucunu görür (07).
+
+**Alternatif akışlar**
+
+- **2a. Müşteri teklifi reddeder:** Sistem siparişi "Reddedildi" durumuna geçirir. Bu son durumdur, ödeme alınmaz.
+- **2b. Teklifin süresi dolmuş:** v0.1'de süresi dolmuş teklif onaylanamaz (409). Siparişin otomatik olarak "Süresi Doldu" durumuna geçmesi v1.0'dadır (FR-5.8).
+- **4a. Sipariş onaylanmamış (409):** Ödeme başlatılamaz (BR-04).
+- **5a. Ödeme başarısız:** Sistem "Ödeme alınamadı" sonucunu gösterir (07). Sipariş "Onaylandı" durumunda kalır; müşteri ödemeyi tekrar dener.
+
+**Son koşul:** Özel sipariş "Ödendi" durumundadır ve Esra üretime başlayabilir. Teklif reddedildiyse sipariş "Reddedildi" durumundadır.
+
+**İlgili FR'ler:** FR-5.4, FR-5.5, FR-5.7, FR-5.8 (v1.0), FR-5.9, FR-11.2, FR-12.1
+
+#### Senaryo 8: Asistana soru sor
+
+- **Birincil aktör:** Ziyaretçi
+- **Diyagramdaki use case:** "Asistana soru sor"
+- **Ön koşul:** Asistan site ayarlarından açıktır. Giriş gerekmez.
+
+**Ana akış**
+
+1. Ziyaretçi herhangi bir sayfada "Sohbet" düğmesine basar; sohbet penceresi açılır (13).
+2. Sorusunu yazar ve gönderir.
+3. Sistem soruyu asistan servisine iletir.
+4. Asistan, SSS bilgi tabanına dayanarak yanıt hazırlar.
+5. Yanıt pencerede parça parça görünür.
+
+**Alternatif akışlar**
+
+- **2a. Asistan kapalı (503):** Pencere "Asistan şu an kapalı" mesajını gösterir; sitenin geri kalanı çalışmaya devam eder.
+- **2b. Mesaj sınırı aşıldı (429):** Dakikada 10 mesaj aşılırsa sistem bir dakika sonra tekrar denenmesini söyler.
+- **2c. Mesaj geçersiz (400):** Mesaj 1000 karakterden uzunsa gönderilmez.
+- **4a. Yanıt SSS'de yok:** Asistan bilmediğini söyler ve Esra'ya yönlendirir.
+- **4b. Fiyat, indirim ya da teslim tarihi sorusu:** Asistan söz vermez; özel dikim fiyatını Esra'nın teklifle belirlediğini söyler (BR-01, BR-10).
+- **4c. Sipariş durumu sorusu:** v0.1'de asistan sipariş durumunu sorgulayamaz; bu özellik v1.0'dadır (FR-9.5).
+
+**Son koşul:** Ziyaretçi SSS'ye dayalı bir yanıt ya da Esra'ya yönlendirme almıştır; sipariş ve katalog verisi değişmez.
+
+**İlgili FR'ler:** FR-9.1, FR-9.2, FR-9.3, FR-10.8, FR-12.1
 
 ## 6. Fonksiyonel olmayan gereksinimler
 
