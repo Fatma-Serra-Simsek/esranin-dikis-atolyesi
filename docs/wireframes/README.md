@@ -23,7 +23,8 @@
 | 07 | Sipariş sonucu (başarılı / başarısız) | Var | Var |
 | 08a | Siparişlerim | Var | Var |
 | 08b | Sipariş detayı ve teklif kartı | Var | Var |
-| 09 | Giriş ve kayıt | Var | Var |
+| 09a | Giriş (`/giris`) | Var | Var |
+| 09b | Kayıt (`/kayit`) | Var | Var |
 | 10a | Özel dikim: model | Var | Var |
 | 10b | Özel dikim: özelleştir | Var | Var |
 | 10c | Özel dikim: kumaş | Var | Var |
@@ -47,6 +48,6 @@
 
 ## Akışlar
 
-- **A. Ürün satın alma:** 01 → 02 → 03 → 05 → 09 (giriş gerekiyorsa) → 06a → 06b → 06c → 07 → 08a. Müşteri ürünü bulur, sepete ekler, adresini seçip öder ve siparişini izler.
+- **A. Ürün satın alma:** 01 → 02 → 03 → 05 → 09a (giriş gerekiyorsa; hesabı yoksa 09b) → 06a → 06b → 06c → 07 → 08a. Müşteri ürünü bulur, sepete ekler, adresini seçip öder ve siparişini izler.
 - **B. Özel dikim, teklif, onay ve ödeme:** 10a → 10b → 10c → 10d (gerekirse 11) → 10e → 12 → 17b → 08b → 06c → 07. Müşteri tasarımını gönderir, Esra fiyat verir, müşteri teklifi onaylayıp öder.
 - **C. Esra'nın teklif verip siparişi ilerletmesi:** 14 → 17a → 17b → 08b → 18. Esra talebe fiyat verir; müşteri onaylayıp ödeyince siparişi kesim, dikim, kargo ve tamamlandı adımlarıyla ilerletir.

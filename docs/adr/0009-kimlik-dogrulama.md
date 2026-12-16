@@ -83,4 +83,4 @@
 
 - v1.0'a kalanlar: e-posta doğrulama, şifre sıfırlama (FR-1.5) ve refresh token.
 - v1.0'da giriş ucunda hız sınırlama ve zorunlu HTTPS (NFR-12).
-- Ön yüzdeki `sessionStorage` saklaması g2-05–08'de uygulanıyor (`feature/g2-05-06-07-08` dalı); dal `main`'e birleşince bu kararın karşılığı repoda tamamlanır.
+- Ön yüzdeki `sessionStorage` saklaması g2-07'de uygulandı (PR #15): `frontend/src/features/identity/sessionStorage.ts`.
