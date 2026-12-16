@@ -354,7 +354,7 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 5. Özeti inceler, mesafeli satış sözleşmesini onaylar (06b).
 6. Sistem siparişi "Ödeme Bekliyor" durumunda oluşturur ve iyzico ödeme formunu gösterir (06c).
 7. Müşteri ödemeyi yapar; sistem sonucu iyzico'dan doğrular.
-8. Sistem siparişi "Ödendi" durumuna geçirir, stoğu düşer, sepeti boşaltır ve müşteriye bildirim e-postası gönderir.
+8. Sistem siparişi "Ödendi" durumuna geçirir, stoğu düşer, sepeti boşaltır; müşteriye bildirim, Esra'ya yeni sipariş e-postası gönderir.
 9. Müşteri sonucu görür (07) ve siparişini "Siparişlerim" sayfasından izler (08a).
 
 **Alternatif akışlar**
@@ -363,7 +363,7 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 - **3a. Müşteri giriş yapmamış:** Sistem giriş sayfasını açar (09a); hesabı yoksa müşteri kayıt olur (09b). Misafir sepeti hesabın sepetiyle birleştirilir ve akış 4. adımdan sürer.
 - **4a. Kayıtlı adres yok:** Müşteri adres defterine yeni adres ekler ve onu seçer.
 - **5a. Sözleşme onaylanmadı:** Ödemeye geçilemez.
-- **6a. Stok bu sırada yetersiz kaldı (409):** Sipariş oluşmaz; müşteri sepetini günceller.
+- **6a. Stok bu sırada yetersiz kaldı ya da ürün satıştan kalktı (409):** Sipariş oluşmaz; müşteri sepetini günceller.
 - **7a. Ödeme başarısız:** Sistem "Ödeme alınamadı" sonucunu gösterir (07). Sipariş "Ödeme Bekliyor" durumunda kalır, sepet korunur, stok düşmez. Müşteri "Tekrar dene" derse yeni sipariş oluşur ve önceki ödenmemiş sipariş "İptal" durumuna geçer; isterse sepete döner.
 
 **Son koşul:** Sipariş "Ödendi" durumundadır, stok düşmüştür ve sepet boştur. Ödeme başarısızsa sepet ve stok değişmemiştir.
@@ -389,7 +389,7 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 - **2a. Fiyat aralığı geçersiz:** Sistem hatayı gösterir; filtre uygulanmaz.
 - **3a. Filtreye uyan kumaş yok:** Sistem boş sonuç mesajı gösterir; ziyaretçi filtreleri değiştirir.
 - **4a. Kumaş bulunamadı (404):** Sistem kumaşın bulunamadığını bildirir; ziyaretçi listeye döner.
-- **5a. Kumaşla özel dikim:** Kullanıcı "Bu kumaşla özel dikim" düğmesiyle özel tasarıma geçer (Senaryo 4).
+- **5a. Kumaşla özel dikim:** Kullanıcı "Bu kumaşla özel dikim" düğmesiyle özel tasarıma geçer (Senaryo 4). Giriş yapmamışsa sistem önce giriş sayfasını açar (09a); hesabı yoksa kayıt olur (09b).
 
 **Son koşul:** Ziyaretçi kumaşın bilgilerini görmüştür; sistemde veri değişmez.
 
