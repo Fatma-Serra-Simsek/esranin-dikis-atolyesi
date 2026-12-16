@@ -1,0 +1,216 @@
+@startuml class-domain
+' Esra'nın Dikiş Atölyesi - Sınıf diyagramı v1: Common, Identity, Catalog (g3-13)
+' Kaynak: backend/src/EsraAtolye.Domain (Common, Catalog) ve
+'         backend/src/EsraAtolye.Infrastructure/Identity (ApplicationUser, ApplicationRole).
+' Yalnızca public üyeler gösterilir. Adlar koddakiyle birebir aynıdır.
+' Sonraki modüller: Cart, Ordering, Payments (g5-15); Tailoring, Measurement (g6-19).
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sınıf diyagramı v1 (Common, Identity, Catalog)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<kütüphane>> #E6E6E6
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #999999
+}
+
+package "Common" as Common {
+  abstract class "Entity<TId>" as Entity {
+    +Id : TId
+    +Equals(other : Entity<TId>?) : bool
+    +Equals(obj : object?) : bool
+    +GetHashCode() : int
+    {static} +operator ==(left : Entity<TId>?, right : Entity<TId>?) : bool
+    {static} +operator !=(left : Entity<TId>?, right : Entity<TId>?) : bool
+  }
+  abstract class "AggregateRoot<TId>" as AggregateRoot {
+    +DomainEvents : IReadOnlyCollection<IDomainEvent>
+    +ClearDomainEvents() : void
+  }
+  interface IDomainEvent {
+    +OccurredAt : DateTimeOffset
+  }
+  class Result {
+    +IsSuccess : bool
+    +IsFailure : bool
+    +Error : Error
+    {static} +Success() : Result
+    {static} +Failure(error : Error) : Result
+    {static} +Success<T>(value : T) : Result<T>
+    {static} +Failure<T>(error : Error) : Result<T>
+  }
+  class "Result<T>" as ResultT <<sealed>> {
+    +Value : T
+    {static} +Success(value : T) : Result<T>
+    {static} +Failure(error : Error) : Result<T>
+    {static} +implicit operator Result<T>(value : T)
+  }
+  class Error <<record>> {
+    +Code : string
+    +Message : string
+    +Type : ErrorType
+    {static} +None : Error
+    +Error(Code : string, Message : string, Type : ErrorType)
+    {static} +Validation(code : string, message : string) : Error
+    {static} +NotFound(code : string, message : string) : Error
+    {static} +Conflict(code : string, message : string) : Error
+    {static} +Unauthorized(code : string, message : string) : Error
+    {static} +Forbidden(code : string, message : string) : Error
+  }
+  enum ErrorType {
+    None
+    Validation
+    NotFound
+    Conflict
+    Unauthorized
+    Forbidden
+  }
+  class Guard <<static>> {
+    {static} +AgainstNullOrEmpty(value : string?, paramName : string?) : string
+    {static} +AgainstNullOrEmpty(value : Guid, paramName : string?) : Guid
+    {static} +AgainstNegative<T>(value : T, paramName : string?) : T
+    {static} +AgainstOutOfRange<T>(value : T, min : T, max : T, paramName : string?) : T
+  }
+}
+
+package "Catalog" as Catalog {
+  class Category <<sealed>> {
+    +Name : string
+    +Slug : Slug
+    +SortOrder : int
+    +IsActive : bool
+    {static} +Create(name : string?, slug : string?, sortOrder : int,\n  isActive : bool, id : Guid?) : Result<Category>
+  }
+  class Product <<sealed>> {
+    +CategoryId : Guid
+    +Name : string
+    +Slug : Slug
+    +Description : string?
+    +Price : decimal
+    +GarmentTemplateId : Guid?
+    +IsActive : bool
+    +CreatedAt : DateTimeOffset
+    +Variants : IReadOnlyCollection<ProductVariant>
+    +Images : IReadOnlyCollection<ProductImage>
+    +IsInStock : bool
+    {static} +Create(categoryId : Guid, name : string?, slug : string?,\n  description : string?, price : decimal, garmentTemplateId : Guid?,\n  createdAt : DateTimeOffset, isActive : bool, id : Guid?) : Result<Product>
+    +AddVariant(size : string?, stockQuantity : int) : Result<ProductVariant>
+    +AddImage(url : string?, sortOrder : int) : Result<ProductImage>
+  }
+  class ProductVariant <<sealed>> {
+    +ProductId : Guid
+    +Size : string
+    +StockQuantity : int
+  }
+  class ProductImage <<sealed>> {
+    +ProductId : Guid
+    +Url : string
+    +SortOrder : int
+  }
+  class Fabric <<sealed>> {
+    +Name : string
+    +Type : string
+    +Color : string
+    +Composition : string
+    +StretchLevel : StretchLevel
+    +ThicknessLevel : ThicknessLevel
+    +CareInstructions : string?
+    +PricePerMeter : decimal
+    +StockMeters : decimal
+    +IsActive : bool
+    +Images : IReadOnlyCollection<FabricImage>
+    +IsInStock : bool
+    {static} +Create(name : string?, type : string?, color : string?,\n  composition : string?, stretchLevel : StretchLevel,\n  thicknessLevel : ThicknessLevel, careInstructions : string?,\n  pricePerMeter : decimal, stockMeters : decimal,\n  isActive : bool, id : Guid?) : Result<Fabric>
+    +AddImage(url : string?, sortOrder : int) : Result<FabricImage>
+  }
+  class FabricImage <<sealed>> {
+    +FabricId : Guid
+    +Url : string
+    +SortOrder : int
+  }
+  class Slug <<değer nesnesi>> {
+    +Value : string
+    {static} +Create(value : string?) : Result<Slug>
+    {static} +Restore(value : string) : Slug
+    +ToString() : string
+  }
+  enum StretchLevel {
+    None
+    Low
+    Medium
+    High
+  }
+  enum ThicknessLevel {
+    Thin
+    Medium
+    Thick
+  }
+  note left of Product
+    **GarmentTemplateId**: Tailoring modülündeki
+    şablona yalnızca id bağıdır; modüller arası
+    olduğu için ok çizilmez.
+  end note
+}
+
+package "Identity" as Identity {
+  class "IdentityUser<Guid>" as IdentityUser <<kütüphane>>
+  class "IdentityRole<Guid>" as IdentityRole <<kütüphane>>
+  class ApplicationUser <<sealed>> {
+    +FullName : string
+    +IsFrozen : bool
+    +CreatedAt : DateTimeOffset
+  }
+  class ApplicationRole <<sealed>> {
+    +ApplicationRole()
+    +ApplicationRole(roleName : string)
+  }
+  note as IdentityNote
+    ApplicationUser ve ApplicationRole
+    **Infrastructure katmanındadır**
+    (Domain/Identity boştur). Üst sınıflar
+    ASP.NET Core Identity'den gelir.
+    Kullanıcı–rol bağını (çoka çok) kütüphanenin
+    IdentityUserRole<Guid> sınıfı tutar.
+  end note
+  ApplicationUser .. IdentityNote
+  ApplicationRole .. IdentityNote
+  IdentityUser -[hidden]right- IdentityRole
+}
+
+' Common
+Entity <|-- AggregateRoot
+AggregateRoot "1" o-- "*" IDomainEvent : DomainEvents
+Result <|-- ResultT
+Result "*" --> "1" Error : Error
+Error "*" --> "1" ErrorType : Type
+
+' Identity
+IdentityUser <|-- ApplicationUser
+IdentityRole <|-- ApplicationRole
+
+' Catalog: üst sınıflar
+AggregateRoot <|-- Category : TId = Guid
+AggregateRoot <|-- Product : TId = Guid
+AggregateRoot <|-- Fabric : TId = Guid
+Entity <|-- ProductVariant : TId = Guid
+Entity <|-- ProductImage : TId = Guid
+Entity <|-- FabricImage : TId = Guid
+
+' Catalog: ilişkiler
+Category "1" <-- "*" Product : CategoryId
+Product "1" *-- "*" ProductVariant : Variants
+Product "1" *-- "*" ProductImage : Images
+Fabric "1" *-- "*" FabricImage : Images
+Category "1" *-- "1" Slug : Slug
+Product "1" *-- "1" Slug : Slug
+Fabric "*" --> "1" StretchLevel : StretchLevel
+Fabric "*" --> "1" ThicknessLevel : ThicknessLevel
+@enduml
