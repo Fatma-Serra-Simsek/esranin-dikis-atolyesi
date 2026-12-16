@@ -63,8 +63,10 @@ internal sealed class ListFabricsQueryHandler(IFabricQueries fabricQueries, ICat
             cancellationToken);
     }
 
+    private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+
     private static string BuildCacheKey(ListFabricsFilter filter) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"catalog:fabrics:list:t={filter.Type?.Trim().ToLowerInvariant() ?? ""}|c={filter.Color?.Trim().ToLowerInvariant() ?? ""}|comp={filter.Composition?.Trim().ToLowerInvariant() ?? ""}|min={filter.MinPrice}|max={filter.MaxPrice}|p={filter.Page}|ps={filter.PageSize}");
+            $"catalog:fabrics:list:t={filter.Type?.Trim().ToLower(TurkishCulture) ?? ""}|c={filter.Color?.Trim().ToLower(TurkishCulture) ?? ""}|comp={filter.Composition?.Trim().ToLower(TurkishCulture) ?? ""}|min={filter.MinPrice}|max={filter.MaxPrice}|p={filter.Page}|ps={filter.PageSize}");
 }
