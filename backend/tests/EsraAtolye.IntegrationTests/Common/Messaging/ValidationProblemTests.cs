@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using EsraAtolye.Api.Common;
 using EsraAtolye.Application.Common.Messaging;
+using EsraAtolye.IntegrationTests.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,11 +25,15 @@ public sealed class ValidationProblemTests(WebApplicationFactory<Program> factor
     [Fact]
     public async Task Invalid_command_returns_400_problem_details_with_turkish_errors()
     {
-        using var client = factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        using var client = factory.WithWebHostBuilder(builder =>
         {
-            services.AddControllers().AddApplicationPart(typeof(TestThingsController).Assembly);
-            services.AddHandlersFromAssemblyForTests();
-        })).CreateClient();
+            builder.DisableCatalogSeed();
+            builder.ConfigureServices(services =>
+            {
+                services.AddControllers().AddApplicationPart(typeof(TestThingsController).Assembly);
+                services.AddHandlersFromAssemblyForTests();
+            });
+        }).CreateClient();
 
         using var response = await client.PostAsJsonAsync("/test-things", new { name = "" });
 

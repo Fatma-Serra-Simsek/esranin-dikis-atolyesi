@@ -1,0 +1,30 @@
+[
+  {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "name": "Elbise",
+    "slug": "elbiseler",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000002",
+    "name": "Bluz ve Gömlek",
+    "slug": "bluz-ve-gomlekler",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000003",
+    "name": "Etek",
+    "slug": "etekler",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "id": "10000000-0000-4000-8000-000000000004",
+    "name": "Pantolon",
+    "slug": "pantolonlar",
+    "sortOrder": 4,
+    "isActive": true
+  }
+]

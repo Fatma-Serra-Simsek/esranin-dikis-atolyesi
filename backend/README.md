@@ -118,3 +118,15 @@ dotnet user-secrets set "Seed:AdminPassword" "<admin-sifre>" --project src/EsraA
 ```
 
 Seed değerleri tanımlı değilse Development açılışında seed atlanır ve uyarı loglanır.
+
+## Örnek katalog verisi (seed) ve yerel görseller
+
+Geliştirme ortamında mağaza ve testlerin gerçekçi veriyle çalışması için başlangıçta örnek katalog verisi (4 kategori, 12 ürün, 20 kumaş ve düz renkli 800×800 WebP yer tutucu görseller) yüklenir. Bu kayıtlar **örnek veridir**; Esra'nın gerçek ürün ve kumaş kataloğu G4 sonrasında atölye panelinden girilecektir.
+
+- **Ne zaman çalışır:** Yalnızca `Seed:Catalog` ayarı `true` olduğunda (`appsettings.Development.json`'da `true`, `appsettings.json`'da ve entegrasyon testlerinde `false`) ve `catalog.categories` tablosu boşken, migration'lardan hemen sonra çalışır. API sonraki açılışlarda mevcut kayıtları çoğaltmaz.
+- **Görsel sunumu:** Seed görselleri `Storage:LocalRoot` klasörüne (varsayılan `src/EsraAtolye.Api/storage`, `.gitignore`'da) kopyalanır ve `/uploads` adresinden sunulur (ör. `http://localhost:5080/uploads/products/keten-yazlik-elbise-1.webp`).
+- **Yerel katalog verisini yeniden yükleme:** Örnek veriyi sıfırdan yeniden yüklemek isterseniz yerel `esra_atolye` veritabanındaki katalog tablolarını kendiniz temizleyip API'yi tekrar başlatabilirsiniz:
+
+```powershell
+docker exec esra-postgres psql -U <kullanici> -d esra_atolye -c "TRUNCATE TABLE catalog.product_images, catalog.product_variants, catalog.products, catalog.categories, catalog.fabric_images, catalog.fabrics;"
+```

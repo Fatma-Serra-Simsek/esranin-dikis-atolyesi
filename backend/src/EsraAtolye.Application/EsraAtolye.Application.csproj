@@ -10,4 +10,8 @@
     <ProjectReference Include="..\EsraAtolye.Domain\EsraAtolye.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="EsraAtolye.UnitTests" />
+  </ItemGroup>
+
 </Project>

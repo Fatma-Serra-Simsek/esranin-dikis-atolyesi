@@ -20,3 +20,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Yerel görsel depolama klasörü (Storage:LocalRoot)
+backend/src/EsraAtolye.Api/storage/

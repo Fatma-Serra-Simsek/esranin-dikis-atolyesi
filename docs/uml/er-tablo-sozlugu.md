@@ -97,6 +97,8 @@ Satıştaki hazır ürünler.
 | `is_active` | `boolean` | Hayır |  | Mağazada görünür mü |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
+**İndeksler:** `ix_products_slug` (benzersiz), `ix_products_category_id_price` (`category_id`, `price`).
+
 ### `product_variants`
 
 Ürünün beden bazlı stok kalemleri.
@@ -136,6 +138,8 @@ Satıştaki hazır ürünler.
 | `price_per_meter` | `numeric(10,2)` | Hayır |  | Metre fiyatı (TL) |
 | `stock_meters` | `numeric(10,2)` | Hayır |  | Stoktaki metre |
 | `is_active` | `boolean` | Hayır |  | Seçilebilir mi |
+
+**İndeksler:** `ix_fabrics_lower_type_lower_color` (`lower(type)`, `lower(color)` ifade indeksi; büyük/küçük harf duyarsız tür ve renk filtreleri için).
 
 ### `fabric_images`
 

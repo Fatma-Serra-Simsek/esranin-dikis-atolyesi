@@ -1,12 +1,15 @@
 using System.Text;
+using EsraAtolye.Api.Common;
 using EsraAtolye.Api.Identity;
 using EsraAtolye.Application;
 using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure;
+using EsraAtolye.Infrastructure.Catalog.Seed;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
@@ -20,7 +23,9 @@ builder.Host.UseSerilog((context, loggerConfiguration) => loggerConfiguration
     .Enrich.FromLogContext()
     .WriteTo.Console());
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options => options.ConfigureTurkishModelBinding())
+    .ConfigureApiBehaviorOptions(options => options.ConfigureTurkishValidationProblemDetails());
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
@@ -76,11 +81,20 @@ if (app.Environment.IsDevelopment())
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     await IdentitySeeder.SeedAsync(app.Services);
+    await CatalogSeeder.SeedAsync(app.Services, app.Environment.ContentRootPath);
 }
+
+var storageRoot = CatalogSeeder.ResolveStorageRoot(app.Configuration, app.Environment.ContentRootPath);
+Directory.CreateDirectory(storageRoot);
 
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 app.UseCors(FrontendCorsPolicy);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(storageRoot),
+    RequestPath = "/uploads"
+});
 app.UseAuthentication();
 app.UseAuthorization();
 
