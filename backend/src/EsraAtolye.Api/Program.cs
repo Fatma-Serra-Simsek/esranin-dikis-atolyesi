@@ -89,12 +89,12 @@ Directory.CreateDirectory(storageRoot);
 
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
+app.UseCors(FrontendCorsPolicy);
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(storageRoot),
     RequestPath = "/uploads"
 });
-app.UseCors(FrontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 
