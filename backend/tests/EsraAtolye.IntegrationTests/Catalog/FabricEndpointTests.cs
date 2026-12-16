@@ -175,13 +175,61 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
         }
     }
 
+    [Fact]
+    public async Task ListFabrics_applies_each_filter_alone_case_insensitively()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var match = CreateFabric("uygun", suffix, $"Şifon-{suffix}", $"Kırmızı-{suffix}", $"%100 pamuk-{suffix}", 100m);
+        var other = CreateFabric("diger", suffix, $"Keten-{suffix}", $"Bej-{suffix}", $"%100 keten-{suffix}", 100m);
+
+        await WithFabricsAsync([match, other], async client =>
+        {
+            string[] queries =
+            [
+                $"type=şifon-{suffix}",
+                $"type=ŞİFON-{suffix}",
+                $"color=kırmızı-{suffix}",
+                $"color=KIRMIZI-{suffix}",
+                $"composition=pamuk-{suffix}",
+                $"composition=PAMUK-{suffix.ToUpperInvariant()}"
+            ];
+
+            foreach (var query in queries)
+            {
+                var ids = await ListIdsAsync(client, $"/api/fabrics?{query}");
+                Assert.True(ids.SequenceEqual([match.Id]), $"Beklenmeyen sonuç: {query}");
+            }
+        });
+    }
+
+    [Fact]
+    public async Task ListFabrics_price_filters_include_boundary_values()
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var type = $"Tur-{suffix}";
+        var low = CreateFabric("a", suffix, type, "Bej", "%100 pamuk", 99.99m);
+        var lowerBound = CreateFabric("b", suffix, type, "Bej", "%100 pamuk", 100m);
+        var upperBound = CreateFabric("c", suffix, type, "Bej", "%100 pamuk", 200m);
+        var high = CreateFabric("d", suffix, type, "Bej", "%100 pamuk", 200.01m);
+
+        await WithFabricsAsync([low, lowerBound, upperBound, high], async client =>
+        {
+            var url = $"/api/fabrics?type={type}";
+
+            Assert.Equal([lowerBound.Id, upperBound.Id, high.Id], await ListIdsAsync(client, $"{url}&minPrice=100"));
+            Assert.Equal([low.Id, lowerBound.Id, upperBound.Id], await ListIdsAsync(client, $"{url}&maxPrice=200"));
+            Assert.Equal([lowerBound.Id, upperBound.Id], await ListIdsAsync(client, $"{url}&minPrice=100&maxPrice=200"));
+        });
+    }
+
     [Theory]
-    [InlineData("/api/fabrics?pageSize=49", "pageSize")]
-    [InlineData("/api/fabrics?page=0", "page")]
-    [InlineData("/api/fabrics?minPrice=400&maxPrice=100", "minPrice")]
-    [InlineData("/api/fabrics?maxPrice=-5", "maxPrice")]
-    [InlineData("/api/fabrics?minPrice=abc", "minPrice")]
-    public async Task ListFabrics_returns_400_with_turkish_errors_for_invalid_query(string url, string expectedField)
+    [InlineData("/api/fabrics?pageSize=49", "pageSize", "Sayfa boyutu 1 ile 48 arasında olmalı.")]
+    [InlineData("/api/fabrics?page=0", "page", "Sayfa numarası 1 veya daha büyük olmalı.")]
+    [InlineData("/api/fabrics?minPrice=400&maxPrice=100", "minPrice", "En düşük fiyat, en yüksek fiyattan büyük olamaz.")]
+    [InlineData("/api/fabrics?maxPrice=-5", "maxPrice", "En yüksek fiyat negatif olamaz.")]
+    [InlineData("/api/fabrics?minPrice=abc", "minPrice", "'abc' değeri 'minPrice' alanı için geçersiz.")]
+    public async Task ListFabrics_returns_400_with_turkish_errors_for_invalid_query(
+        string url, string expectedField, string expectedMessage)
     {
         using var appFactory = CreateFactory();
         using var client = appFactory.CreateClient();
@@ -194,6 +242,44 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var errors = doc.RootElement.GetProperty("errors");
         Assert.True(errors.TryGetProperty(expectedField, out var fieldErrors));
-        Assert.NotEmpty(fieldErrors.EnumerateArray().ToList());
+        Assert.Contains(expectedMessage, fieldErrors.EnumerateArray().Select(e => e.GetString()));
+    }
+
+    private static Fabric CreateFabric(
+        string name, string suffix, string type, string color, string composition, decimal price) =>
+        Fabric.Create(
+            $"{name}-{suffix}", type, color, composition,
+            StretchLevel.None, ThicknessLevel.Thin, null, price, 5m, isActive: true).Value;
+
+    /// <summary>Verilen kayıtları ekler, testi çalıştırır ve yalnızca bu kayıtları siler.</summary>
+    private async Task WithFabricsAsync(Fabric[] fabrics, Func<HttpClient, Task> test)
+    {
+        using var appFactory = CreateFactory();
+        await using var scope = appFactory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await db.Database.MigrateAsync();
+        db.Set<Fabric>().AddRange(fabrics);
+        await db.SaveChangesAsync();
+
+        try
+        {
+            using var client = appFactory.CreateClient();
+            await test(client);
+        }
+        finally
+        {
+            var ids = fabrics.Select(f => f.Id).ToArray();
+            await db.Set<Fabric>().Where(f => ids.Contains(f.Id)).ExecuteDeleteAsync();
+        }
+    }
+
+    private static async Task<List<Guid>> ListIdsAsync(HttpClient client, string url)
+    {
+        using var response = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return doc.RootElement.GetProperty("items").EnumerateArray()
+            .Select(item => item.GetProperty("id").GetGuid())
+            .ToList();
     }
 }

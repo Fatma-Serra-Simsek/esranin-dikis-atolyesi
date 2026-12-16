@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Infrastructure.Catalog.Seed;
 using EsraAtolye.Infrastructure.Common.Persistence;
@@ -64,13 +65,18 @@ public sealed class CatalogSeederTests : IAsyncLifetime
 
         using var client = factory.CreateClient();
 
-        // İlk açılışta 4 kategori, 12 ürün, 20 kumaş yüklenmiş olmalı.
+        // Beklenen sayılar seed dosyalarından okunur; örnek veri değişince test kırılmaz.
+        var expectedCategories = await CountSeedItemsAsync("categories.json");
+        var expectedProducts = await CountSeedItemsAsync("products.json");
+        var expectedFabrics = await CountSeedItemsAsync("fabrics.json");
+
+        // İlk açılışta seed dosyalarındaki bütün kayıtlar yüklenmiş olmalı.
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            Assert.Equal(4, await db.Set<Category>().CountAsync());
-            Assert.Equal(12, await db.Set<Product>().CountAsync());
-            Assert.Equal(20, await db.Set<Fabric>().CountAsync());
+            Assert.Equal(expectedCategories, await db.Set<Category>().CountAsync());
+            Assert.Equal(expectedProducts, await db.Set<Product>().CountAsync());
+            Assert.Equal(expectedFabrics, await db.Set<Fabric>().CountAsync());
 
             var productImages = await db.Set<ProductImage>().Select(i => i.Url).ToListAsync();
             var fabricImages = await db.Set<FabricImage>().Select(i => i.Url).ToListAsync();
@@ -101,9 +107,9 @@ public sealed class CatalogSeederTests : IAsyncLifetime
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            Assert.Equal(4, await db.Set<Category>().CountAsync());
-            Assert.Equal(12, await db.Set<Product>().CountAsync());
-            Assert.Equal(20, await db.Set<Fabric>().CountAsync());
+            Assert.Equal(expectedCategories, await db.Set<Category>().CountAsync());
+            Assert.Equal(expectedProducts, await db.Set<Product>().CountAsync());
+            Assert.Equal(expectedFabrics, await db.Set<Fabric>().CountAsync());
         }
     }
 
@@ -125,5 +131,14 @@ public sealed class CatalogSeederTests : IAsyncLifetime
         Assert.Equal(0, await db.Set<Category>().CountAsync());
         Assert.Equal(0, await db.Set<Product>().CountAsync());
         Assert.Equal(0, await db.Set<Fabric>().CountAsync());
+    }
+
+    private static async Task<int> CountSeedItemsAsync(string fileName)
+    {
+        await using var stream = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Catalog", "Seed", fileName));
+        using var document = await JsonDocument.ParseAsync(stream);
+        var count = document.RootElement.GetArrayLength();
+        Assert.True(count > 0, $"Seed dosyası boş: {fileName}");
+        return count;
     }
 }
