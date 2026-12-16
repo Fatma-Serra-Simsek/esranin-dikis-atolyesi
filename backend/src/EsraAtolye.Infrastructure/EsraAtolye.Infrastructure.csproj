@@ -12,4 +12,9 @@
     <ProjectReference Include="..\EsraAtolye.Application\EsraAtolye.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Catalog\Seed\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Catalog\Seed\images\**\*.webp" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

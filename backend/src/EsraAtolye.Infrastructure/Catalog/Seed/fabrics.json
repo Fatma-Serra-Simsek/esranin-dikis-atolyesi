@@ -1,0 +1,322 @@
+[
+  {
+    "id": "30000000-0000-4000-8000-000000000001",
+    "name": "Doğal Bej Keten",
+    "type": "Keten",
+    "color": "Bej",
+    "composition": "%100 keten",
+    "stretchLevel": "None",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de hassas yıkayın, nemliyken ters ütüleyin.",
+    "pricePerMeter": 320.00,
+    "stockMeters": 42.50,
+    "isActive": true,
+    "images": [
+      { "fileName": "dogal-bej-keten-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000002",
+    "name": "Ekru Ham Keten",
+    "type": "Keten",
+    "color": "Ekru",
+    "composition": "%80 keten, %20 pamuk",
+    "stretchLevel": "None",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de yıkayın, ağartıcı kullanmayın.",
+    "pricePerMeter": 295.00,
+    "stockMeters": 28.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "ekru-ham-keten-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000003",
+    "name": "Beyaz Pamuklu Poplin",
+    "type": "Pamuklu",
+    "color": "Beyaz",
+    "composition": "%100 pamuk",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thin",
+    "careInstructions": "40°C'de yıkayın, orta ısıda ütüleyin.",
+    "pricePerMeter": 185.00,
+    "stockMeters": 65.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "beyaz-pamuklu-poplin-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000004",
+    "name": "Mavi Çizgili Pamuklu",
+    "type": "Pamuklu",
+    "color": "Mavi",
+    "composition": "%97 pamuk, %3 elastan",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Thin",
+    "careInstructions": "30°C'de yıkayın, düşük ısıda ütüleyin.",
+    "pricePerMeter": 210.00,
+    "stockMeters": 34.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "mavi-cizgili-pamuklu-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000005",
+    "name": "Siyah Dökümlü Krep",
+    "type": "Krep",
+    "color": "Siyah",
+    "composition": "%95 polyester, %5 elastan",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de hassas yıkayın, buharlı ütüleyin.",
+    "pricePerMeter": 240.00,
+    "stockMeters": 50.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "siyah-dokumlu-krep-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000006",
+    "name": "Bordo Krep",
+    "type": "Krep",
+    "color": "Bordo",
+    "composition": "%92 polyester, %8 elastan",
+    "stretchLevel": "Medium",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de ters çevirerek yıkayın.",
+    "pricePerMeter": 265.00,
+    "stockMeters": 0.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "bordo-krep-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000007",
+    "name": "Zümrüt Yeşil Saten",
+    "type": "Saten",
+    "color": "Yeşil",
+    "composition": "%100 viskon saten",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thin",
+    "careInstructions": "Kuru temizleme önerilir veya elde soğuk yıkama.",
+    "pricePerMeter": 380.00,
+    "stockMeters": 19.50,
+    "isActive": true,
+    "images": [
+      { "fileName": "zumrut-yesil-saten-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000008",
+    "name": "Kırmızı İpek Görünümlü Saten",
+    "type": "Saten",
+    "color": "Kırmızı",
+    "composition": "%96 polyester, %4 elastan",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Thin",
+    "careInstructions": "Elde soğuk yıkayın, sıkmadan asın.",
+    "pricePerMeter": 345.00,
+    "stockMeters": 22.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "kirmizi-saten-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000009",
+    "name": "Pudra Pembe Şifon",
+    "type": "Şifon",
+    "color": "Pembe",
+    "composition": "%100 polyester şifon",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thin",
+    "careInstructions": "30°C'de yıkama torbasında yıkayın.",
+    "pricePerMeter": 160.00,
+    "stockMeters": 31.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "pudra-pembe-sifon-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000010",
+    "name": "Lacivert İnce Şifon",
+    "type": "Şifon",
+    "color": "Lacivert",
+    "composition": "%100 polyester şifon",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thin",
+    "careInstructions": "Elde soğuk yıkayın, düşük ısıda ütüleyin.",
+    "pricePerMeter": 170.00,
+    "stockMeters": 0.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "lacivert-ince-sifon-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000011",
+    "name": "Desenli Yazlık Viskon",
+    "type": "Viskon",
+    "color": "Desenli",
+    "composition": "%100 viskon",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thin",
+    "careInstructions": "30°C'de yıkayın, çekmeye karşı düşük devirde sıkın.",
+    "pricePerMeter": 225.00,
+    "stockMeters": 48.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "desenli-yazlik-viskon-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000012",
+    "name": "Hardal Sarı Viskon",
+    "type": "Viskon",
+    "color": "Sarı",
+    "composition": "%95 viskon, %5 elastan",
+    "stretchLevel": "Medium",
+    "thicknessLevel": "Thin",
+    "careInstructions": "30°C'de hassas yıkayın.",
+    "pricePerMeter": 215.00,
+    "stockMeters": 27.50,
+    "isActive": true,
+    "images": [
+      { "fileName": "hardal-sari-viskon-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000013",
+    "name": "Mürdüm Mor Kadife",
+    "type": "Kadife",
+    "color": "Mor",
+    "composition": "%90 pamuk, %10 elastan",
+    "stretchLevel": "Medium",
+    "thicknessLevel": "Thick",
+    "careInstructions": "Ters çevirerek 30°C'de yıkayın, direkt ütülemeyin.",
+    "pricePerMeter": 490.00,
+    "stockMeters": 14.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "murdum-mor-kadife-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000014",
+    "name": "Kahverengi Fitilli Kadife",
+    "type": "Kadife",
+    "color": "Kahverengi",
+    "composition": "%98 pamuk, %2 elastan",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Thick",
+    "careInstructions": "30°C'de hassas yıkayın, tersinden buhar verin.",
+    "pricePerMeter": 450.00,
+    "stockMeters": 0.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "kahverengi-fitilli-kadife-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000015",
+    "name": "Koyu Lacivert Denim",
+    "type": "Denim",
+    "color": "Lacivert",
+    "composition": "%98 pamuk, %2 elastan",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Thick",
+    "careInstructions": "30°C'de benzer renklerle yıkayın.",
+    "pricePerMeter": 310.00,
+    "stockMeters": 36.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "koyu-lacivert-denim-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000016",
+    "name": "Açık Mavi İnce Denim",
+    "type": "Denim",
+    "color": "Mavi",
+    "composition": "%100 pamuk",
+    "stretchLevel": "None",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de yıkayın, gölgede kurutun.",
+    "pricePerMeter": 280.00,
+    "stockMeters": 24.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "acik-mavi-ince-denim-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000017",
+    "name": "Gri Süprem Penye",
+    "type": "Penye",
+    "color": "Gri",
+    "composition": "%95 pamuk, %5 elastan",
+    "stretchLevel": "High",
+    "thicknessLevel": "Thin",
+    "careInstructions": "30°C'de yıkayın, kurutma makinesinde kurutmayın.",
+    "pricePerMeter": 135.00,
+    "stockMeters": 70.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "gri-suprem-penye-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000018",
+    "name": "Siyah Esnek Penye",
+    "type": "Penye",
+    "color": "Siyah",
+    "composition": "%92 pamuk, %8 elastan",
+    "stretchLevel": "High",
+    "thicknessLevel": "Medium",
+    "careInstructions": "30°C'de ters çevirerek yıkayın.",
+    "pricePerMeter": 150.00,
+    "stockMeters": 55.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "siyah-esnek-penye-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000019",
+    "name": "Antrasit Gri Yünlü Kaşe",
+    "type": "Yünlü",
+    "color": "Gri",
+    "composition": "%70 yün, %30 polyester",
+    "stretchLevel": "None",
+    "thicknessLevel": "Thick",
+    "careInstructions": "Yalnızca kuru temizleme.",
+    "pricePerMeter": 640.00,
+    "stockMeters": 16.50,
+    "isActive": true,
+    "images": [
+      { "fileName": "antrasit-gri-yunlu-kase-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "30000000-0000-4000-8000-000000000020",
+    "name": "Kamel Bej Yünlü Kumaş",
+    "type": "Yünlü",
+    "color": "Bej",
+    "composition": "%60 yün, %40 viskon",
+    "stretchLevel": "Low",
+    "thicknessLevel": "Thick",
+    "careInstructions": "Kuru temizleme önerilir.",
+    "pricePerMeter": 580.00,
+    "stockMeters": 0.00,
+    "isActive": true,
+    "images": [
+      { "fileName": "kamel-bej-yunlu-kumas-1.webp", "sortOrder": 0 }
+    ]
+  }
+]

@@ -5,6 +5,7 @@ using System.Text.Json;
 using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
+using EsraAtolye.IntegrationTests.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,7 +23,8 @@ public sealed class AuthEndpointTests(WebApplicationFactory<Program> factory)
         {
             ["Jwt:Issuer"] = "EsraAtolye",
             ["Jwt:Audience"] = "EsraAtolye.Client",
-            ["Jwt:SigningKey"] = TestSigningKey
+            ["Jwt:SigningKey"] = TestSigningKey,
+            [TestSettings.CatalogSeedKey] = "false"
         };
 
         if (extraSettings is not null)
