@@ -34,7 +34,7 @@
 | Bedenler | XS, S, M, L, XL, XXL, 36, 38, 40, 42, 44, 46 | Bekliyor |
 | Kumaş türleri | Pamuklu, Keten, Krep, Saten, Şifon, Viskon, Kadife, Denim, Penye, Yünlü | Bekliyor |
 | Renkler | Beyaz, Ekru, Bej, Siyah, Gri, Lacivert, Mavi, Yeşil, Kırmızı, Bordo, Pembe, Sarı, Kahverengi, Mor, Desenli | Bekliyor |
-| Üründe kumaş bilgisi | Ayrı alan yok; yalnızca açıklamada yazılabiliyor (sorun 1) | Bekliyor |
+| Üründe kumaş bilgisi | Ayrı alan yok; yalnızca açıklamada yazılabiliyor | v1.0'a bırakıldı (takım lideri, sorun 1) |
 
 Sabit listeler ön yüz ile seed'de aynı. Değişiklik gerekirse G4 başlamadan ayrı küçük bir PR ile işlenir.
 
@@ -67,20 +67,21 @@ Katalog kısmı karşılaştırıldı: Senaryo 3 (Kumaş incele) ekranlarla, sı
 
 | No | Sorun | Durum |
 | --- | --- | --- |
-| 1 | FR-2.3 (v0.1) ürün detayında kumaş bilgisi istiyor; ürünün veri modelinde, API'de ve ekranında bu alan yok | Açık; Esra ve takım lideri karar verecek |
+| 1 | FR-2.3 (v0.1) ürün detayında kumaş bilgisi istiyor; ürünün veri modelinde, API'de ve ekranında bu alan yok | v1.0'a bırakıldı (2026-12-17, takım lideri). FR-2.3'e not eklendi; v0.1'de alan eklenmeyecek |
 | 2 | `CatalogSeederTests` seed sayılarını sabit bekliyordu | g3-14'te kapatıldı; sayılar seed dosyalarından okunuyor |
-| 3 | Kumaş filtrelerinde "ı/I" tutarsız: `type` ve `color` Türkçe kurala göre, `composition` `ILIKE` ile karşılaştırılıyor. Örneğin "YAPAĞI" araması "yapağı" karışımını bulmuyor | Açık; seed'de etkisi yok. Düzeltme görevini takım lideri açacak |
+| 3 | Kumaş filtrelerinde "ı/I" tutarsız: `type` ve `color` Türkçe kurala göre, `composition` `ILIKE` ile karşılaştırılıyor. Örneğin "YAPAĞI" araması "yapağı" karışımını bulmuyordu | Takım lideri kararıyla bu dalda düzeltildi (ayrı görev açılmadı): `composition` filtresi "ı, I, i, İ" harflerini eşit sayıyor |
 
 Sonraki görevler için notlar:
 
 - Olmayan kayıtta 404 ekranı yaklaşık 1 saniye sonra geliyor; ön yüz 404 yanıtını da bir kez yeniden deniyor (`providers.tsx`, `retry: 1`).
+- v1.0'da ürüne kumaş bilgisi eklenecek (FR-2.3): veri modeli, API sözleşmesi, ürün formu ve ürün detayı birlikte değişir.
 - g10-01'de önbellekli ve önbelleksiz karşılaştırma (NFR-08) ölçülmeli.
 
 ## 6. Açık kalanlar
 
 - [ ] Esra'nın alan ve sabit liste onayı; gerekirse değişiklik PR'ı.
-- [ ] Sorun 1 için karar.
-- [ ] Sorun 3 için düzeltme görevinin açılması.
+- [x] Sorun 1 için karar: v1.0'a bırakıldı.
+- [x] Sorun 3: bu dalda düzeltildi.
 - [ ] Melisa ve Zehra'nın katılımı.
 - [ ] g3-14 ve g3-15 PR'ının birleşmesi.
 - [ ] Plan tablosunda G3 görevleri "Bitti" yapılacak.

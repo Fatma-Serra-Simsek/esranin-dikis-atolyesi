@@ -170,7 +170,7 @@ Sistem dört dış sistemle çalışır.
 | --- | --- | --- | --- |
 | FR-2.1 | Hazır ürünler sayfalı listelenmeli | Ziyaretçi | v0.1 |
 | FR-2.2 | Ürünler kategori, beden ve fiyata göre filtrelenebilmeli | Ziyaretçi | v0.1 |
-| FR-2.3 | Ürün detay sayfası: fotoğraflar, açıklama, kumaş, bedenler, fiyat | Ziyaretçi | v0.1 |
+| FR-2.3 | Ürün detay sayfası: fotoğraflar, açıklama, kumaş (kumaş bilgisi v1.0'da eklenecek), bedenler, fiyat | Ziyaretçi | v0.1 |
 | FR-2.4 | Ürün sayfasında "Kendi ölçüme göre diktir" ile özel tasarıma geçiş | Müşteri | v0.1 |
 | FR-2.5 | Sepete ekleme, sepet güncelleme | Müşteri | v0.1 |
 | FR-2.6 | iyzico ile ödeme ve sipariş oluşturma (v0.1'de sandbox, v1.0'da canlı) | Müşteri | v0.1 |
