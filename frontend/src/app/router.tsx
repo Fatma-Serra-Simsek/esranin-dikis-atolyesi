@@ -3,6 +3,7 @@ import { RequireAuth, RequireRole } from '@/features/identity';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { FabricListPage } from '@/pages/storefront/FabricListPage';
 import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
@@ -21,7 +22,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/urunler', element: <ProductListPage /> },
       { path: '/urunler/:id', element: <ProductDetailPage /> },
-      { path: '/kumaslar', element: <ComingSoonPage title="Kumaşlar" /> },
+      { path: '/kumaslar', element: <FabricListPage /> },
+      { path: '/kumaslar/:id', element: <ComingSoonPage title="Kumaş Detayı" /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
       { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },
       { path: '/giris', element: <LoginPage /> },
