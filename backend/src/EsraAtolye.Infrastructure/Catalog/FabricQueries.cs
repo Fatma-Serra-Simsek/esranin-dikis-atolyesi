@@ -1,3 +1,4 @@
+using System.Globalization;
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Paging;
 using EsraAtolye.Domain.Catalog;
@@ -8,6 +9,8 @@ namespace EsraAtolye.Infrastructure.Catalog;
 
 internal sealed class FabricQueries(AppDbContext dbContext) : IFabricQueries
 {
+    private static readonly CultureInfo TurkishCulture = CultureInfo.GetCultureInfo("tr-TR");
+
     public async Task<PagedResult<FabricSummaryDto>> ListFabricsAsync(
         ListFabricsFilter filter,
         CancellationToken cancellationToken = default)
@@ -18,14 +21,14 @@ internal sealed class FabricQueries(AppDbContext dbContext) : IFabricQueries
 
         if (!string.IsNullOrWhiteSpace(filter.Type))
         {
-            var typeLower = filter.Type.Trim().ToLowerInvariant();
+            var typeLower = filter.Type.Trim().ToLower(TurkishCulture);
             // lower(type) ifadesi CatalogIndexes ifade indeksiyle eşleşir.
             query = query.Where(f => f.Type.ToLower() == typeLower);
         }
 
         if (!string.IsNullOrWhiteSpace(filter.Color))
         {
-            var colorLower = filter.Color.Trim().ToLowerInvariant();
+            var colorLower = filter.Color.Trim().ToLower(TurkishCulture);
             query = query.Where(f => f.Color.ToLower() == colorLower);
         }
 

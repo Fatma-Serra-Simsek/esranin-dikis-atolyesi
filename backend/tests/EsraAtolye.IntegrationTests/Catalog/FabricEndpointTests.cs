@@ -37,6 +37,10 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
             $"B-Mavi-{suffix}", $"Keten-{suffix}", $"Mavi-{suffix}", "%100 keten",
             StretchLevel.None, ThicknessLevel.Thin, null, 450m, 0m, isActive: true).Value;
 
+        var sifonKirmizi = Fabric.Create(
+            $"C-Kirmizi-{suffix}", $"Şifon-{suffix}", $"Kırmızı-{suffix}", "%100 polyester",
+            StretchLevel.None, ThicknessLevel.Thin, null, 200m, 5m, isActive: true).Value;
+
         var passive = Fabric.Create(
             $"Pasif-{suffix}", $"Keten-{suffix}", $"Bej-{suffix}", "%100 pamuk",
             StretchLevel.None, ThicknessLevel.Thin, null, 200m, 10m, isActive: false).Value;
@@ -45,7 +49,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             await db.Database.MigrateAsync();
-            db.Set<Fabric>().AddRange(ketenMaviNoImg, ketenBej, passive);
+            db.Set<Fabric>().AddRange(ketenMaviNoImg, ketenBej, sifonKirmizi, passive);
             await db.SaveChangesAsync();
             scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
@@ -82,12 +86,22 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
                 Assert.Equal(1, doc.RootElement.GetProperty("totalCount").GetInt32());
                 Assert.Equal(ketenBej.Id, doc.RootElement.GetProperty("items")[0].GetProperty("id").GetGuid());
             }
+
+            // Türkçe büyük/küçük harf (I/ı, İ/i, Ş/ş) duyarsız eşleşme
+            using (var res = await client.GetAsync(
+                       $"/api/fabrics?type={Uri.EscapeDataString($"ŞİFON-{suffix}")}&color={Uri.EscapeDataString($"KIRMIZI-{suffix}")}"))
+            {
+                Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+                Assert.Equal(1, doc.RootElement.GetProperty("totalCount").GetInt32());
+                Assert.Equal(sifonKirmizi.Id, doc.RootElement.GetProperty("items")[0].GetProperty("id").GetGuid());
+            }
         }
         finally
         {
             await using var scope = appFactory.Services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var ids = new[] { ketenBej.Id, ketenMaviNoImg.Id, passive.Id };
+            var ids = new[] { ketenBej.Id, ketenMaviNoImg.Id, sifonKirmizi.Id, passive.Id };
             await db.Set<Fabric>().Where(f => ids.Contains(f.Id)).ExecuteDeleteAsync();
             scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
