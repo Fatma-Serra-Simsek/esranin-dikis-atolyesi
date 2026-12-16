@@ -1,4 +1,5 @@
 using System.Text;
+using EsraAtolye.Api.Common;
 using EsraAtolye.Api.Identity;
 using EsraAtolye.Application;
 using EsraAtolye.Application.Identity;
@@ -22,7 +23,9 @@ builder.Host.UseSerilog((context, loggerConfiguration) => loggerConfiguration
     .Enrich.FromLogContext()
     .WriteTo.Console());
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers(options => options.ConfigureTurkishModelBinding())
+    .ConfigureApiBehaviorOptions(options => options.ConfigureTurkishValidationProblemDetails());
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();

@@ -3,3 +3,15 @@
 GET {{EsraAtolye.Api_HostAddress}}/health
 
 ###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/categories
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/products?category=elbiseler&size=M&minPrice=500&maxPrice=2000&sort=priceAsc&page=1&pageSize=24
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/products/20000000-0000-4000-8000-000000000001
+
+###

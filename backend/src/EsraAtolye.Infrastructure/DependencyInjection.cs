@@ -1,5 +1,7 @@
+using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Persistence;
 using EsraAtolye.Application.Identity;
+using EsraAtolye.Infrastructure.Catalog;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -45,6 +47,7 @@ public static class DependencyInjection
 
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

@@ -28,4 +28,7 @@ public static class CatalogErrors
     /// <summary>Kumaşın tür, renk ya da karışım alanı boşsa döner; mesaj alana göre değişir.</summary>
     public static Error MissingFabricDetail(string fieldDisplayName) =>
         Error.Validation("Catalog.MissingFabricDetail", $"{fieldDisplayName} boş olamaz.");
+
+    public static readonly Error ProductNotFound =
+        Error.NotFound("Catalog.ProductNotFound", "Ürün bulunamadı.");
 }
