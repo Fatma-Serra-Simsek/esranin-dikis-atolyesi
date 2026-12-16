@@ -120,6 +120,19 @@ export function FabricListPage() {
             <LoadingState variant="cards" rows={6} label="Kumaşlar yükleniyor" />
           ) : isError ? (
             <ErrorState onRetry={() => void refetch()} />
+          ) : data && items.length === 0 && data.totalCount > 0 ? (
+            <EmptyState
+              title="Bu sayfada kumaş yok."
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setFilters({ page: Math.ceil(data.totalCount / data.pageSize) })}
+                >
+                  Son sayfaya git
+                </Button>
+              }
+            />
           ) : !data || items.length === 0 ? (
             <EmptyState
               title="Bu filtrelere uygun kumaş bulunamadı."

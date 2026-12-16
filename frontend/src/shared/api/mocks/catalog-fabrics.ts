@@ -349,10 +349,11 @@ export const catalogFabricHandlers = [
     if (!fabric) {
       return HttpResponse.json(
         {
-          type: 'Catalog.FabricNotFound',
+          type: 'https://tools.ietf.org/html/rfc9110#section-15.5.5',
           title: 'Kumaş bulunamadı',
           status: 404,
           detail: 'Aradığınız kumaş bulunamadı veya kaldırılmış olabilir.',
+          code: 'Catalog.FabricNotFound',
         },
         { status: 404 },
       );

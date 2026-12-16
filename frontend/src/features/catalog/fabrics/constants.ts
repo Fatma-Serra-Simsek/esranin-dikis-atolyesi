@@ -1,6 +1,6 @@
 export const FABRIC_TYPES = [
-  'Keten',
   'Pamuklu',
+  'Keten',
   'Krep',
   'Saten',
   'Şifon',
@@ -12,19 +12,19 @@ export const FABRIC_TYPES = [
 ] as const;
 
 export const FABRIC_COLORS = [
-  'Bej',
-  'Ekru',
   'Beyaz',
-  'Mavi',
+  'Ekru',
+  'Bej',
   'Siyah',
-  'Bordo',
+  'Gri',
+  'Lacivert',
+  'Mavi',
   'Yeşil',
   'Kırmızı',
+  'Bordo',
   'Pembe',
-  'Lacivert',
-  'Desenli',
   'Sarı',
-  'Mor',
   'Kahverengi',
-  'Gri',
+  'Mor',
+  'Desenli',
 ] as const;
