@@ -375,7 +375,7 @@ public sealed class ProductEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("/api/products?minPrice=500&maxPrice=200", "minPrice", "En düşük fiyat, en yüksek fiyattan büyük olamaz.")]
     [InlineData("/api/products?minPrice=-1", "minPrice", "En düşük fiyat negatif olamaz.")]
     [InlineData("/api/products?sort=unknown", "sort", "Geçersiz sıralama değeri. Kullanılabilir değerler: newest, priceAsc, priceDesc, nameAsc.")]
-    [InlineData("/api/products?page=abc", "page", "'abc' değeri 'page' alanı için geçersiz.")]
+    [InlineData("/api/products?page=abc", "page", "'abc' değeri geçersiz.")]
     public async Task ListProducts_returns_400_with_turkish_errors_for_invalid_query(
         string url, string expectedField, string expectedMessage)
     {

@@ -246,7 +246,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
     [InlineData("/api/fabrics?page=0", "page", "Sayfa numarası 1 veya daha büyük olmalı.")]
     [InlineData("/api/fabrics?minPrice=400&maxPrice=100", "minPrice", "En düşük fiyat, en yüksek fiyattan büyük olamaz.")]
     [InlineData("/api/fabrics?maxPrice=-5", "maxPrice", "En yüksek fiyat negatif olamaz.")]
-    [InlineData("/api/fabrics?minPrice=abc", "minPrice", "'abc' değeri 'minPrice' alanı için geçersiz.")]
+    [InlineData("/api/fabrics?minPrice=abc", "minPrice", "'abc' değeri geçersiz.")]
     public async Task ListFabrics_returns_400_with_turkish_errors_for_invalid_query(
         string url, string expectedField, string expectedMessage)
     {
