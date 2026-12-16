@@ -81,3 +81,76 @@ public sealed record ProductDetailResponse(
             dto.Images.Select(ProductImageResponse.FromDto).ToList(),
             dto.CreatedAt);
 }
+
+public sealed record FabricSummaryResponse(
+    Guid Id,
+    string Name,
+    string Type,
+    string Color,
+    string Composition,
+    string StretchLevel,
+    string ThicknessLevel,
+    decimal PricePerMeter,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ImageUrl,
+    bool InStock)
+{
+    public static FabricSummaryResponse FromDto(FabricSummaryDto dto) =>
+        new(
+            dto.Id,
+            dto.Name,
+            dto.Type,
+            dto.Color,
+            dto.Composition,
+            dto.StretchLevel,
+            dto.ThicknessLevel,
+            dto.PricePerMeter,
+            dto.ImageUrl,
+            dto.InStock);
+}
+
+public sealed record FabricPageResponse(
+    IReadOnlyList<FabricSummaryResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount)
+{
+    public static FabricPageResponse FromDto(PagedResult<FabricSummaryDto> dto) =>
+        new(dto.Items.Select(FabricSummaryResponse.FromDto).ToList(), dto.Page, dto.PageSize, dto.TotalCount);
+}
+
+public sealed record FabricImageResponse(
+    Guid Id,
+    string Url,
+    int SortOrder)
+{
+    public static FabricImageResponse FromDto(FabricImageDto dto) =>
+        new(dto.Id, dto.Url, dto.SortOrder);
+}
+
+public sealed record FabricDetailResponse(
+    Guid Id,
+    string Name,
+    string Type,
+    string Color,
+    string Composition,
+    string StretchLevel,
+    string ThicknessLevel,
+    decimal PricePerMeter,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CareInstructions,
+    decimal StockMeters,
+    IReadOnlyList<FabricImageResponse> Images)
+{
+    public static FabricDetailResponse FromDto(FabricDetailDto dto) =>
+        new(
+            dto.Id,
+            dto.Name,
+            dto.Type,
+            dto.Color,
+            dto.Composition,
+            dto.StretchLevel,
+            dto.ThicknessLevel,
+            dto.PricePerMeter,
+            dto.CareInstructions,
+            dto.StockMeters,
+            dto.Images.Select(FabricImageResponse.FromDto).ToList());
+}

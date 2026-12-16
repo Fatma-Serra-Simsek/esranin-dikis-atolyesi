@@ -1,0 +1,105 @@
+using EsraAtolye.Application.Catalog;
+using EsraAtolye.Application.Common.Paging;
+using EsraAtolye.Domain.Catalog;
+using EsraAtolye.Infrastructure.Common.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace EsraAtolye.Infrastructure.Catalog;
+
+internal sealed class FabricQueries(AppDbContext dbContext) : IFabricQueries
+{
+    public async Task<PagedResult<FabricSummaryDto>> ListFabricsAsync(
+        ListFabricsFilter filter,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Fabric> query = dbContext.Set<Fabric>()
+            .AsNoTracking()
+            .Where(f => f.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(filter.Type))
+        {
+            var typeLower = filter.Type.Trim().ToLowerInvariant();
+            // lower(type) ifadesi CatalogIndexes ifade indeksiyle eşleşir.
+            query = query.Where(f => f.Type.ToLower() == typeLower);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Color))
+        {
+            var colorLower = filter.Color.Trim().ToLowerInvariant();
+            query = query.Where(f => f.Color.ToLower() == colorLower);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Composition))
+        {
+            var escaped = EscapeLike(filter.Composition.Trim());
+            var pattern = $"%{escaped}%";
+            query = query.Where(f => EF.Functions.ILike(f.Composition, pattern, "\\"));
+        }
+
+        if (filter.MinPrice.HasValue)
+        {
+            var minPrice = filter.MinPrice.Value;
+            query = query.Where(f => f.PricePerMeter >= minPrice);
+        }
+
+        if (filter.MaxPrice.HasValue)
+        {
+            var maxPrice = filter.MaxPrice.Value;
+            query = query.Where(f => f.PricePerMeter <= maxPrice);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(f => f.Name)
+            .ThenBy(f => f.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(f => new FabricSummaryDto(
+                f.Id,
+                f.Name,
+                f.Type,
+                f.Color,
+                f.Composition,
+                f.StretchLevel.ToString(),
+                f.ThicknessLevel.ToString(),
+                f.PricePerMeter,
+                f.Images
+                    .OrderBy(i => i.SortOrder)
+                    .ThenBy(i => i.Id)
+                    .Select(i => i.Url)
+                    .FirstOrDefault(),
+                f.StockMeters > 0))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<FabricSummaryDto>(items, filter.Page, filter.PageSize, totalCount);
+    }
+
+    public async Task<FabricDetailDto?> GetFabricAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await dbContext.Set<Fabric>()
+            .AsNoTracking()
+            .Where(f => f.Id == id && f.IsActive)
+            .Select(f => new FabricDetailDto(
+                f.Id,
+                f.Name,
+                f.Type,
+                f.Color,
+                f.Composition,
+                f.StretchLevel.ToString(),
+                f.ThicknessLevel.ToString(),
+                f.PricePerMeter,
+                f.CareInstructions,
+                f.StockMeters,
+                f.Images
+                    .OrderBy(i => i.SortOrder)
+                    .ThenBy(i => i.Id)
+                    .Select(i => new FabricImageDto(i.Id, i.Url, i.SortOrder))
+                    .ToList()))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    private static string EscapeLike(string input) =>
+        input
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal);
+}

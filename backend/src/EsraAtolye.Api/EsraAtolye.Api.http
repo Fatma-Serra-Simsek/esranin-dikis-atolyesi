@@ -15,3 +15,11 @@ GET {{EsraAtolye.Api_HostAddress}}/api/products?category=elbiseler&size=M&minPri
 GET {{EsraAtolye.Api_HostAddress}}/api/products/20000000-0000-4000-8000-000000000001
 
 ###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/fabrics?type=Keten&color=Bej&composition=keten&minPrice=100&maxPrice=500&page=1&pageSize=24
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/fabrics/30000000-0000-4000-8000-000000000001
+
+###

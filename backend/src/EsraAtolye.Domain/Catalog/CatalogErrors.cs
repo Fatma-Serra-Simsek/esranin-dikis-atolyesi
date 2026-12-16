@@ -31,4 +31,7 @@ public static class CatalogErrors
 
     public static readonly Error ProductNotFound =
         Error.NotFound("Catalog.ProductNotFound", "Ürün bulunamadı.");
+
+    public static readonly Error FabricNotFound =
+        Error.NotFound("Catalog.FabricNotFound", "Kumaş bulunamadı.");
 }
