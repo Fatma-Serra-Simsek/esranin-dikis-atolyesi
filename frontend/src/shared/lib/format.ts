@@ -6,3 +6,9 @@ const priceFormatter = new Intl.NumberFormat('tr-TR', {
 export function formatPrice(amount: number): string {
   return `${priceFormatter.format(amount)} TL`;
 }
+
+const numberFormatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+
+export function formatNumber(value: number): string {
+  return numberFormatter.format(value);
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { STRETCH_LEVEL_LABELS, THICKNESS_LEVEL_LABELS } from '@/features/catalog/fabrics';
 import { useGetFabric } from '@/shared/api/generated/catalog/catalog';
-import { formatPrice } from '@/shared/lib/format';
+import { formatNumber, formatPrice } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -13,12 +13,15 @@ import { LoadingState } from '@/shared/ui/LoadingState';
 export function FabricDetailPage() {
   const { id = '' } = useParams();
   const { data: fabric, isLoading, isError, error, refetch } = useGetFabric(id);
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [imageSelection, setImageSelection] = useState<{ fabricId: string; index: number }>();
 
   useEffect(() => {
-    if (fabric?.name) {
-      document.title = fabric.name;
-    }
+    if (!fabric?.name) return;
+    const previousTitle = document.title;
+    document.title = fabric.name;
+    return () => {
+      document.title = previousTitle;
+    };
   }, [fabric?.name]);
 
   if (isLoading) {
@@ -49,6 +52,7 @@ export function FabricDetailPage() {
   }
 
   const sortedImages = [...fabric.images].sort((a, b) => a.sortOrder - b.sortOrder);
+  const selectedIndex = imageSelection?.fabricId === fabric.id ? imageSelection.index : 0;
   const activeImage = sortedImages[selectedIndex] ?? sortedImages[0];
   const inStock = fabric.stockMeters > 0;
 
@@ -58,7 +62,7 @@ export function FabricDetailPage() {
     { label: 'Karışım', value: fabric.composition },
     { label: 'Esneme', value: STRETCH_LEVEL_LABELS[fabric.stretchLevel] },
     { label: 'Kalınlık', value: THICKNESS_LEVEL_LABELS[fabric.thicknessLevel] },
-    { label: 'Stok', value: inStock ? `${fabric.stockMeters} metre` : 'Tükendi' },
+    { label: 'Stok', value: inStock ? `${formatNumber(fabric.stockMeters)} metre` : 'Tükendi' },
   ];
 
   return (
@@ -86,7 +90,7 @@ export function FabricDetailPage() {
                 <button
                   key={image.id}
                   type="button"
-                  onClick={() => setSelectedIndex(index)}
+                  onClick={() => setImageSelection({ fabricId: fabric.id, index })}
                   aria-label={`${fabric.name} görsel ${index + 1}`}
                   aria-pressed={index === selectedIndex}
                   className={cn(
