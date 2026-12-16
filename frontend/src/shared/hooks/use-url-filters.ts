@@ -15,7 +15,7 @@ export function useUrlFilters<T extends FilterValues>(defaults: T) {
         result[key] = defaults[key];
       } else if (typeof defaults[key] === 'number') {
         const parsed = Number(raw);
-        result[key] = Number.isFinite(parsed) && parsed > 0 ? parsed : defaults[key];
+        result[key] = Number.isFinite(parsed) && parsed >= 0 ? parsed : defaults[key];
       } else {
         result[key] = raw;
       }

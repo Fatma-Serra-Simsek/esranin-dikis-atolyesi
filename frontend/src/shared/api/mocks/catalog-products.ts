@@ -319,10 +319,11 @@ export const catalogProductHandlers = [
     if (!product) {
       return HttpResponse.json(
         {
-          type: 'Catalog.ProductNotFound',
+          type: 'https://tools.ietf.org/html/rfc9110#section-15.5.5',
           title: 'Ürün bulunamadı',
           status: 404,
           detail: 'Aradığınız ürün bulunamadı veya kaldırılmış olabilir.',
+          code: 'Catalog.ProductNotFound',
         },
         { status: 404 },
       );

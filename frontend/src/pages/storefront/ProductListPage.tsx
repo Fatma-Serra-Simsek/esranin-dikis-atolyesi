@@ -7,7 +7,7 @@ import {
   type ProductFilterValues,
 } from '@/features/catalog/products';
 import { useListProducts } from '@/shared/api/generated/catalog/catalog';
-import type { ListProductsSort, ProductSummary } from '@/shared/api/generated/model';
+import { ListProductsSort, type ProductSummary } from '@/shared/api/generated/model';
 import { useUrlFilters } from '@/shared/hooks/use-url-filters';
 import { Button } from '@/shared/ui/button';
 import { EmptyState } from '@/shared/ui/EmptyState';
@@ -25,6 +25,7 @@ import {
 } from '@/shared/ui/sheet';
 
 const PAGE_SIZE = 24;
+const SORT_VALUES: readonly string[] = Object.values(ListProductsSort);
 
 const DEFAULT_FILTERS = {
   category: undefined as string | undefined,
@@ -38,13 +39,14 @@ const DEFAULT_FILTERS = {
 export function ProductListPage() {
   const { filters, setFilters, resetFilters } = useUrlFilters(DEFAULT_FILTERS);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const sort: ListProductsSort = SORT_VALUES.includes(filters.sort) ? filters.sort : 'newest';
 
   const { data, isLoading, isError, refetch } = useListProducts({
     category: filters.category,
     size: filters.size,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
-    sort: filters.sort,
+    sort,
     page: filters.page,
     pageSize: PAGE_SIZE,
   });
@@ -104,7 +106,7 @@ export function ProductListPage() {
           <div className="flex items-center gap-2">
             <span className="hidden text-sm text-muted-foreground sm:inline">Sırala:</span>
             <Select
-              value={filters.sort}
+              value={sort}
               onValueChange={(value) => setFilters({ sort: value as ListProductsSort })}
             >
               <SelectTrigger aria-label="Sıralama" className="w-40">
@@ -142,6 +144,19 @@ export function ProductListPage() {
             <LoadingState variant="cards" rows={8} label="Ürünler yükleniyor" />
           ) : isError ? (
             <ErrorState onRetry={() => void refetch()} />
+          ) : data && items.length === 0 && data.totalCount > 0 ? (
+            <EmptyState
+              title="Bu sayfada ürün yok."
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setFilters({ page: Math.ceil(data.totalCount / data.pageSize) })}
+                >
+                  Son sayfaya git
+                </Button>
+              }
+            />
           ) : !data || items.length === 0 ? (
             <EmptyState
               title="Bu filtrelere uygun ürün bulunamadı."
