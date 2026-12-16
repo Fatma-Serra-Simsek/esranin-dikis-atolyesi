@@ -48,7 +48,7 @@ Sabit listeler ön yüz ile seed'de aynı. Değişiklik gerekirse G4 başlamadan
 | GitHub secret scanning | Uyarı 0 |
 | Yeni dosyalar | Modül haritasına uygun (ADR-013) |
 | Backend (yerel) | `dotnet build` 0 uyarı; 125 birim ve 7 mimari test geçti |
-| Entegrasyon testleri | Sonuç PR'daki CI çalışmasından alınır |
+| Entegrasyon testleri | 84 test CI'da geçti (PR #24) |
 | Ön yüz (yerel) | `lint`, `typecheck`, `format:check`, `build` hatasız |
 | API sözleşmesi | Geçerli (6 uyarı) |
 | k6 ilk ölçümü | Hedef sağlandı: p95 1,59 ms, hata %0. Yanıtlar önbellekten geldi; ayrıntı [performans.md](../raporlar/performans.md) |
