@@ -5,14 +5,15 @@ namespace EsraAtolye.Application.Catalog;
 
 public sealed record ListCategoriesQuery : IQuery<Result<IReadOnlyList<CategoryDto>>>;
 
-internal sealed class ListCategoriesQueryHandler(IProductQueries productQueries)
+internal sealed class ListCategoriesQueryHandler(IProductQueries productQueries, ICatalogCache catalogCache)
     : IQueryHandler<ListCategoriesQuery, Result<IReadOnlyList<CategoryDto>>>
 {
-    public async Task<Result<IReadOnlyList<CategoryDto>>> Handle(
+    public Task<Result<IReadOnlyList<CategoryDto>>> Handle(
         ListCategoriesQuery query,
-        CancellationToken cancellationToken)
-    {
-        var categories = await productQueries.ListCategoriesAsync(cancellationToken);
-        return Result.Success(categories);
-    }
+        CancellationToken cancellationToken) =>
+        catalogCache.GetOrCreateAsync(
+            "catalog:categories:list",
+            CatalogCacheArea.Products,
+            async () => Result.Success(await productQueries.ListCategoriesAsync(cancellationToken)),
+            cancellationToken);
 }

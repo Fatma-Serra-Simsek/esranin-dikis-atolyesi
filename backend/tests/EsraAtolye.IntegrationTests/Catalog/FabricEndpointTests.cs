@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using EsraAtolye.Application.Catalog;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.IntegrationTests.Common;
@@ -46,6 +47,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
             await db.Database.MigrateAsync();
             db.Set<Fabric>().AddRange(ketenMaviNoImg, ketenBej, passive);
             await db.SaveChangesAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
 
         try
@@ -87,6 +89,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var ids = new[] { ketenBej.Id, ketenMaviNoImg.Id, passive.Id };
             await db.Set<Fabric>().Where(f => ids.Contains(f.Id)).ExecuteDeleteAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
     }
 
@@ -112,6 +115,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
             await db.Database.MigrateAsync();
             db.Set<Fabric>().AddRange(active, passive);
             await db.SaveChangesAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
 
         try
@@ -153,6 +157,7 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var ids = new[] { active.Id, passive.Id };
             await db.Set<Fabric>().Where(f => ids.Contains(f.Id)).ExecuteDeleteAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateFabrics();
         }
     }
 

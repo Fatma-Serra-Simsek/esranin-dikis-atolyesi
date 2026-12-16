@@ -185,12 +185,12 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_products");
 
-                    b.HasIndex("CategoryId")
-                        .HasDatabaseName("ix_products_category_id");
-
                     b.HasIndex("Slug")
                         .IsUnique()
                         .HasDatabaseName("ix_products_slug");
+
+                    b.HasIndex("CategoryId", "Price")
+                        .HasDatabaseName("ix_products_category_id_price");
 
                     b.ToTable("products", "catalog");
                 });

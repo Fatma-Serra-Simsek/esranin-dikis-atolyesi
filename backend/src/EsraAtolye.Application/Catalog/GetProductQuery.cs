@@ -6,16 +6,21 @@ namespace EsraAtolye.Application.Catalog;
 
 public sealed record GetProductQuery(Guid Id) : IQuery<Result<ProductDetailDto>>;
 
-internal sealed class GetProductQueryHandler(IProductQueries productQueries)
+internal sealed class GetProductQueryHandler(IProductQueries productQueries, ICatalogCache catalogCache)
     : IQueryHandler<GetProductQuery, Result<ProductDetailDto>>
 {
-    public async Task<Result<ProductDetailDto>> Handle(
+    public Task<Result<ProductDetailDto>> Handle(
         GetProductQuery query,
-        CancellationToken cancellationToken)
-    {
-        var product = await productQueries.GetProductAsync(query.Id, cancellationToken);
-        return product is null
-            ? Result.Failure<ProductDetailDto>(CatalogErrors.ProductNotFound)
-            : Result.Success(product);
-    }
+        CancellationToken cancellationToken) =>
+        catalogCache.GetOrCreateAsync(
+            $"catalog:products:detail:{query.Id:N}",
+            CatalogCacheArea.Products,
+            async () =>
+            {
+                var product = await productQueries.GetProductAsync(query.Id, cancellationToken);
+                return product is null
+                    ? Result.Failure<ProductDetailDto>(CatalogErrors.ProductNotFound)
+                    : Result.Success(product);
+            },
+            cancellationToken);
 }

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using EsraAtolye.Application.Catalog;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.IntegrationTests.Common;
@@ -35,6 +36,7 @@ public sealed class CategoryEndpointTests(WebApplicationFactory<Program> factory
             await db.Database.MigrateAsync();
             db.Set<Category>().AddRange(catB, catA, catPassive);
             await db.SaveChangesAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
 
         try
@@ -65,6 +67,7 @@ public sealed class CategoryEndpointTests(WebApplicationFactory<Program> factory
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var ids = new[] { catA.Id, catB.Id, catPassive.Id };
             await db.Set<Category>().Where(c => ids.Contains(c.Id)).ExecuteDeleteAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
     }
 }

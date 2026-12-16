@@ -45,7 +45,9 @@ public static class DependencyInjection
         .AddRoles<ApplicationRole>()
         .AddEntityFrameworkStores<AppDbContext>();
 
+        services.AddMemoryCache();
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ICatalogCache, CatalogCache>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped<IFabricQueries, FabricQueries>();

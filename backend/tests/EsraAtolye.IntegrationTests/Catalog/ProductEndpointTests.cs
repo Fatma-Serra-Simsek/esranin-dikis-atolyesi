@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using EsraAtolye.Application.Catalog;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.IntegrationTests.Common;
@@ -53,6 +54,7 @@ public sealed class ProductEndpointTests(WebApplicationFactory<Program> factory)
             db.Set<Category>().AddRange(activeCat, passiveCat);
             db.Set<Product>().AddRange(cheap, expensiveNoImg, passiveProduct, inPassiveCat);
             await db.SaveChangesAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
 
         try
@@ -105,6 +107,7 @@ public sealed class ProductEndpointTests(WebApplicationFactory<Program> factory)
             var catIds = new[] { activeCat.Id, passiveCat.Id };
             await db.Set<Product>().Where(p => productIds.Contains(p.Id)).ExecuteDeleteAsync();
             await db.Set<Category>().Where(c => catIds.Contains(c.Id)).ExecuteDeleteAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
     }
 
@@ -133,6 +136,7 @@ public sealed class ProductEndpointTests(WebApplicationFactory<Program> factory)
             db.Set<Category>().Add(category);
             db.Set<Product>().AddRange(product, passive);
             await db.SaveChangesAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
 
         try
@@ -186,6 +190,7 @@ public sealed class ProductEndpointTests(WebApplicationFactory<Program> factory)
             var productIds = new[] { product.Id, passive.Id };
             await db.Set<Product>().Where(p => productIds.Contains(p.Id)).ExecuteDeleteAsync();
             await db.Set<Category>().Where(c => c.Id == category.Id).ExecuteDeleteAsync();
+            scope.ServiceProvider.GetRequiredService<ICatalogCache>().InvalidateProducts();
         }
     }
 

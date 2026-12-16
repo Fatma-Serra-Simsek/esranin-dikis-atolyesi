@@ -1,3 +1,4 @@
+using System.Globalization;
 using EsraAtolye.Application.Common.Messaging;
 using EsraAtolye.Application.Common.Paging;
 using EsraAtolye.Domain.Common;
@@ -58,23 +59,33 @@ public sealed class ListProductsQueryValidator : AbstractValidator<ListProductsQ
     }
 }
 
-internal sealed class ListProductsQueryHandler(IProductQueries productQueries)
+internal sealed class ListProductsQueryHandler(IProductQueries productQueries, ICatalogCache catalogCache)
     : IQueryHandler<ListProductsQuery, Result<PagedResult<ProductSummaryDto>>>
 {
-    public async Task<Result<PagedResult<ProductSummaryDto>>> Handle(
+    public Task<Result<PagedResult<ProductSummaryDto>>> Handle(
         ListProductsQuery query,
         CancellationToken cancellationToken)
     {
+        var sort = string.IsNullOrEmpty(query.Sort) ? ProductSortOptions.Newest : query.Sort;
         var filter = new ListProductsFilter(
             query.Category,
             query.Size,
             query.MinPrice,
             query.MaxPrice,
-            string.IsNullOrEmpty(query.Sort) ? ProductSortOptions.Newest : query.Sort,
+            sort,
             query.Page,
             query.PageSize);
 
-        var page = await productQueries.ListProductsAsync(filter, cancellationToken);
-        return Result.Success(page);
+        var key = BuildCacheKey(filter);
+        return catalogCache.GetOrCreateAsync(
+            key,
+            CatalogCacheArea.Products,
+            async () => Result.Success(await productQueries.ListProductsAsync(filter, cancellationToken)),
+            cancellationToken);
     }
+
+    private static string BuildCacheKey(ListProductsFilter filter) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"catalog:products:list:c={filter.Category?.Trim().ToLowerInvariant() ?? ""}|s={filter.Size?.Trim().ToUpperInvariant() ?? ""}|min={filter.MinPrice}|max={filter.MaxPrice}|sort={filter.Sort}|p={filter.Page}|ps={filter.PageSize}");
 }

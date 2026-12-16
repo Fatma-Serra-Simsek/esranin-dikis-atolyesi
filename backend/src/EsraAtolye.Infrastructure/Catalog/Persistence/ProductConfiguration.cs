@@ -28,6 +28,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Ignore(p => p.IsInStock);
 
         builder.HasIndex(p => p.Slug).IsUnique();
+        builder.HasIndex(p => new { p.CategoryId, p.Price });
 
         builder.HasOne<Category>()
             .WithMany()

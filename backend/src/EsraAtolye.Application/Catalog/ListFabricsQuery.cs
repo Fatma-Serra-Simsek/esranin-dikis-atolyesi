@@ -1,3 +1,4 @@
+using System.Globalization;
 using EsraAtolye.Application.Common.Messaging;
 using EsraAtolye.Application.Common.Paging;
 using EsraAtolye.Domain.Common;
@@ -38,10 +39,10 @@ public sealed class ListFabricsQueryValidator : AbstractValidator<ListFabricsQue
     }
 }
 
-internal sealed class ListFabricsQueryHandler(IFabricQueries fabricQueries)
+internal sealed class ListFabricsQueryHandler(IFabricQueries fabricQueries, ICatalogCache catalogCache)
     : IQueryHandler<ListFabricsQuery, Result<PagedResult<FabricSummaryDto>>>
 {
-    public async Task<Result<PagedResult<FabricSummaryDto>>> Handle(
+    public Task<Result<PagedResult<FabricSummaryDto>>> Handle(
         ListFabricsQuery query,
         CancellationToken cancellationToken)
     {
@@ -54,7 +55,16 @@ internal sealed class ListFabricsQueryHandler(IFabricQueries fabricQueries)
             query.Page,
             query.PageSize);
 
-        var page = await fabricQueries.ListFabricsAsync(filter, cancellationToken);
-        return Result.Success(page);
+        var key = BuildCacheKey(filter);
+        return catalogCache.GetOrCreateAsync(
+            key,
+            CatalogCacheArea.Fabrics,
+            async () => Result.Success(await fabricQueries.ListFabricsAsync(filter, cancellationToken)),
+            cancellationToken);
     }
+
+    private static string BuildCacheKey(ListFabricsFilter filter) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"catalog:fabrics:list:t={filter.Type?.Trim().ToLowerInvariant() ?? ""}|c={filter.Color?.Trim().ToLowerInvariant() ?? ""}|comp={filter.Composition?.Trim().ToLowerInvariant() ?? ""}|min={filter.MinPrice}|max={filter.MaxPrice}|p={filter.Page}|ps={filter.PageSize}");
 }
