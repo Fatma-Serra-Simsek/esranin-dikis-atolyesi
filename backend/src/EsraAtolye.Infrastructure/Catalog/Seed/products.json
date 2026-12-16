@@ -1,0 +1,235 @@
+[
+  {
+    "id": "20000000-0000-4000-8000-000000000001",
+    "categoryId": "10000000-0000-4000-8000-000000000001",
+    "name": "Keten Yazlık Elbise",
+    "slug": "keten-yazlik-elbise",
+    "description": "Nefes alan keten kumaştan, rahat kesimli yazlık elbise (örnek ürün).",
+    "price": 1249.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-01T10:00:00Z",
+    "variants": [
+      { "size": "S", "stockQuantity": 4 },
+      { "size": "M", "stockQuantity": 6 },
+      { "size": "L", "stockQuantity": 0 }
+    ],
+    "images": [
+      { "fileName": "keten-yazlik-elbise-1.webp", "sortOrder": 0 },
+      { "fileName": "keten-yazlik-elbise-2.webp", "sortOrder": 1 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000002",
+    "categoryId": "10000000-0000-4000-8000-000000000001",
+    "name": "Krep Midi Elbise",
+    "slug": "krep-midi-elbise",
+    "description": "Dökümlü krep kumaştan, belden oturtmalı midi boy elbise (örnek ürün).",
+    "price": 1599.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-02T10:00:00Z",
+    "variants": [
+      { "size": "XS", "stockQuantity": 2 },
+      { "size": "S", "stockQuantity": 3 },
+      { "size": "M", "stockQuantity": 5 },
+      { "size": "XL", "stockQuantity": 1 }
+    ],
+    "images": [
+      { "fileName": "krep-midi-elbise-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000003",
+    "categoryId": "10000000-0000-4000-8000-000000000001",
+    "name": "Saten Davet Elbisesi",
+    "slug": "saten-davet-elbisesi",
+    "description": "Parlak dokulu saten kumaştan, zarif yaka detaylı uzun elbise (örnek ürün).",
+    "price": 1899.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-03T10:00:00Z",
+    "variants": [
+      { "size": "S", "stockQuantity": 0 },
+      { "size": "M", "stockQuantity": 0 }
+    ],
+    "images": [
+      { "fileName": "saten-davet-elbisesi-1.webp", "sortOrder": 0 },
+      { "fileName": "saten-davet-elbisesi-2.webp", "sortOrder": 1 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000004",
+    "categoryId": "10000000-0000-4000-8000-000000000002",
+    "name": "Poplin Gömlek",
+    "slug": "poplin-gomlek",
+    "description": "Klasik yakalı, günlük kullanıma uygun pamuklu poplin gömlek (örnek ürün).",
+    "price": 699.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-04T10:00:00Z",
+    "variants": [
+      { "size": "S", "stockQuantity": 5 },
+      { "size": "M", "stockQuantity": 7 },
+      { "size": "L", "stockQuantity": 4 }
+    ],
+    "images": [
+      { "fileName": "poplin-gomlek-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000005",
+    "categoryId": "10000000-0000-4000-8000-000000000002",
+    "name": "Keten Düğmeli Gömlek",
+    "slug": "keten-dugmeli-gomlek",
+    "description": "Doğal dokulu, bol kesimli keten gömlek (örnek ürün).",
+    "price": 749.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-05T10:00:00Z",
+    "variants": [
+      { "size": "M", "stockQuantity": 3 },
+      { "size": "L", "stockQuantity": 2 },
+      { "size": "XL", "stockQuantity": 0 }
+    ],
+    "images": [
+      { "fileName": "keten-dugmeli-gomlek-1.webp", "sortOrder": 0 },
+      { "fileName": "keten-dugmeli-gomlek-2.webp", "sortOrder": 1 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000006",
+    "categoryId": "10000000-0000-4000-8000-000000000002",
+    "name": "Şifon Fırfırlı Bluz",
+    "slug": "sifon-firfirli-bluz",
+    "description": "Hafif şifon kumaştan, manşetli ve yumuşak dökümlü bluz (örnek ürün).",
+    "price": 549.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-06T10:00:00Z",
+    "variants": [
+      { "size": "XS", "stockQuantity": 4 },
+      { "size": "S", "stockQuantity": 6 },
+      { "size": "M", "stockQuantity": 2 }
+    ],
+    "images": [
+      { "fileName": "sifon-firfirli-bluz-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000007",
+    "categoryId": "10000000-0000-4000-8000-000000000003",
+    "name": "Pileli Midi Etek",
+    "slug": "pileli-midi-etek",
+    "description": "Yüksek belli, hareketli pile detaylarına sahip midi etek (örnek ürün).",
+    "price": 849.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-07T10:00:00Z",
+    "variants": [
+      { "size": "36", "stockQuantity": 3 },
+      { "size": "38", "stockQuantity": 5 },
+      { "size": "40", "stockQuantity": 2 }
+    ],
+    "images": [
+      { "fileName": "pileli-midi-etek-1.webp", "sortOrder": 0 },
+      { "fileName": "pileli-midi-etek-2.webp", "sortOrder": 1 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000008",
+    "categoryId": "10000000-0000-4000-8000-000000000003",
+    "name": "Kalem Etek",
+    "slug": "kalem-etek",
+    "description": "Ofis ve günlük şıklık için astarlı, düz kesim kalem etek (örnek ürün).",
+    "price": 779.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-08T10:00:00Z",
+    "variants": [
+      { "size": "36", "stockQuantity": 0 },
+      { "size": "38", "stockQuantity": 4 },
+      { "size": "42", "stockQuantity": 2 }
+    ],
+    "images": [
+      { "fileName": "kalem-etek-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000009",
+    "categoryId": "10000000-0000-4000-8000-000000000003",
+    "name": "Kloş Viskon Etek",
+    "slug": "klos-viskon-etek",
+    "description": "Yumuşak viskon dokulu, geniş kloş kesimli günlük etek (örnek ürün).",
+    "price": 799.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-09T10:00:00Z",
+    "variants": [
+      { "size": "S", "stockQuantity": 3 },
+      { "size": "M", "stockQuantity": 4 },
+      { "size": "L", "stockQuantity": 1 }
+    ],
+    "images": [
+      { "fileName": "klos-viskon-etek-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000010",
+    "categoryId": "10000000-0000-4000-8000-000000000004",
+    "name": "Yüksek Bel Kumaş Pantolon",
+    "slug": "yuksek-bel-kumas-pantolon",
+    "description": "Ütü izli, cepli ve rahat kalıplı yüksek bel pantolon (örnek ürün).",
+    "price": 1099.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-10T10:00:00Z",
+    "variants": [
+      { "size": "38", "stockQuantity": 5 },
+      { "size": "40", "stockQuantity": 4 },
+      { "size": "44", "stockQuantity": 2 }
+    ],
+    "images": [
+      { "fileName": "yuksek-bel-kumas-pantolon-1.webp", "sortOrder": 0 },
+      { "fileName": "yuksek-bel-kumas-pantolon-2.webp", "sortOrder": 1 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000011",
+    "categoryId": "10000000-0000-4000-8000-000000000004",
+    "name": "Geniş Paça Keten Pantolon",
+    "slug": "genis-paca-keten-pantolon",
+    "description": "Belden bağlamalı, hafif ve dökümlü geniş paça keten pantolon (örnek ürün).",
+    "price": 989.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-11T10:00:00Z",
+    "variants": [
+      { "size": "M", "stockQuantity": 3 },
+      { "size": "L", "stockQuantity": 3 },
+      { "size": "XXL", "stockQuantity": 1 }
+    ],
+    "images": [
+      { "fileName": "genis-paca-keten-pantolon-1.webp", "sortOrder": 0 }
+    ]
+  },
+  {
+    "id": "20000000-0000-4000-8000-000000000012",
+    "categoryId": "10000000-0000-4000-8000-000000000004",
+    "name": "Pileli Yünlü Pantolon",
+    "slug": "pileli-yunlu-pantolon",
+    "description": "Serin mevsimler için yün karışımlı, önü pileli klasik pantolon (örnek ürün).",
+    "price": 1349.90,
+    "garmentTemplateId": null,
+    "isActive": true,
+    "createdAt": "2026-12-12T10:00:00Z",
+    "variants": [
+      { "size": "40", "stockQuantity": 0 },
+      { "size": "42", "stockQuantity": 0 },
+      { "size": "46", "stockQuantity": 0 }
+    ],
+    "images": [
+      { "fileName": "pileli-yunlu-pantolon-1.webp", "sortOrder": 0 }
+    ]
+  }
+]

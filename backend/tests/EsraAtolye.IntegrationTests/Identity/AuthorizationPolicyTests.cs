@@ -5,6 +5,7 @@ using System.Text.Json;
 using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
+using EsraAtolye.IntegrationTests.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -39,6 +40,7 @@ public sealed class AuthorizationFixture : IAsyncLifetime
         .WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
+            builder.DisableCatalogSeed();
             builder.UseSetting("Jwt:Issuer", "EsraAtolye");
             builder.UseSetting("Jwt:Audience", "EsraAtolye.Client");
             builder.UseSetting("Jwt:SigningKey", TestSigningKey);

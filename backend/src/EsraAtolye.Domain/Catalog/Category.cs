@@ -24,7 +24,7 @@ public sealed class Category : AggregateRoot<Guid>
 
     public bool IsActive { get; private set; }
 
-    public static Result<Category> Create(string? name, string? slug, int sortOrder, bool isActive = true)
+    public static Result<Category> Create(string? name, string? slug, int sortOrder, bool isActive = true, Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -37,6 +37,7 @@ public sealed class Category : AggregateRoot<Guid>
             return Result.Failure<Category>(slugResult.Error);
         }
 
-        return Result.Success(new Category(Guid.NewGuid(), name.Trim(), slugResult.Value, sortOrder, isActive));
+        var entityId = id.HasValue ? Guard.AgainstNullOrEmpty(id.Value) : Guid.NewGuid();
+        return Result.Success(new Category(entityId, name.Trim(), slugResult.Value, sortOrder, isActive));
     }
 }

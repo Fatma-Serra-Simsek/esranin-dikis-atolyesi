@@ -64,7 +64,8 @@ public sealed class Product : AggregateRoot<Guid>
         decimal price,
         Guid? garmentTemplateId,
         DateTimeOffset createdAt,
-        bool isActive = true)
+        bool isActive = true,
+        Guid? id = null)
     {
         Guard.AgainstNullOrEmpty(categoryId);
 
@@ -84,10 +85,11 @@ public sealed class Product : AggregateRoot<Guid>
             return Result.Failure<Product>(CatalogErrors.InvalidPrice);
         }
 
+        var entityId = id.HasValue ? Guard.AgainstNullOrEmpty(id.Value) : Guid.NewGuid();
         var normalizedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 
         return Result.Success(new Product(
-            Guid.NewGuid(),
+            entityId,
             categoryId,
             name.Trim(),
             slugResult.Value,

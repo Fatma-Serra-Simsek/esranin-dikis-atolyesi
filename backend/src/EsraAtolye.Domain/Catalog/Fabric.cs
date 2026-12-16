@@ -70,7 +70,8 @@ public sealed class Fabric : AggregateRoot<Guid>
         string? careInstructions,
         decimal pricePerMeter,
         decimal stockMeters,
-        bool isActive = true)
+        bool isActive = true,
+        Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -102,10 +103,11 @@ public sealed class Fabric : AggregateRoot<Guid>
             return Result.Failure<Fabric>(CatalogErrors.NegativeStock);
         }
 
+        var entityId = id.HasValue ? Guard.AgainstNullOrEmpty(id.Value) : Guid.NewGuid();
         var normalizedCare = string.IsNullOrWhiteSpace(careInstructions) ? null : careInstructions.Trim();
 
         return Result.Success(new Fabric(
-            Guid.NewGuid(),
+            entityId,
             name.Trim(),
             type.Trim(),
             color.Trim(),
