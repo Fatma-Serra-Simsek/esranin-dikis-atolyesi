@@ -3,10 +3,14 @@ import { RequireAuth, RequireRole } from '@/features/identity';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
+import { FabricListPage } from '@/pages/storefront/FabricListPage';
 import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
+import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
 import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
 import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
@@ -17,8 +21,10 @@ export const router = createBrowserRouter([
     element: <StorefrontLayout />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/urunler', element: <ComingSoonPage title="Mağaza" /> },
-      { path: '/kumaslar', element: <ComingSoonPage title="Kumaşlar" /> },
+      { path: '/urunler', element: <ProductListPage /> },
+      { path: '/urunler/:id', element: <ProductDetailPage /> },
+      { path: '/kumaslar', element: <FabricListPage /> },
+      { path: '/kumaslar/:id', element: <FabricDetailPage /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
       { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },
       { path: '/giris', element: <LoginPage /> },
