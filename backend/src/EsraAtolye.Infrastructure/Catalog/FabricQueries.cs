@@ -34,9 +34,11 @@ internal sealed class FabricQueries(AppDbContext dbContext) : IFabricQueries
 
         if (!string.IsNullOrWhiteSpace(filter.Composition))
         {
-            var escaped = EscapeLike(filter.Composition.Trim());
+            // ILIKE "ı" ile "I", "i" ile "İ" harflerini eşleştirmeyebilir; iki tarafta da hepsi "i" sayılır.
+            var escaped = EscapeLike(filter.Composition.Trim().Replace('ı', 'i').Replace('İ', 'i'));
             var pattern = $"%{escaped}%";
-            query = query.Where(f => EF.Functions.ILike(f.Composition, pattern, "\\"));
+            query = query.Where(f => EF.Functions.ILike(
+                f.Composition.Replace("ı", "i").Replace("İ", "i"), pattern, "\\"));
         }
 
         if (filter.MinPrice.HasValue)

@@ -202,6 +202,25 @@ public sealed class FabricEndpointTests(WebApplicationFactory<Program> factory)
         });
     }
 
+    [Theory]
+    [InlineData("%100 yapağı", "YAPAĞI")]
+    [InlineData("%100 YAPAĞI", "yapağı")]
+    [InlineData("%100 viskon", "VİSKON")]
+    [InlineData("%100 viskon", "VISKON")]
+    [InlineData("%100 AKRİLİK", "akrilik")]
+    public async Task ListFabrics_composition_filter_matches_turkish_i_letters(string composition, string search)
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var type = $"Tur-{suffix}";
+        var match = CreateFabric("uygun", suffix, type, "Bej", composition, 100m);
+        var other = CreateFabric("diger", suffix, type, "Bej", "%100 pamuk", 100m);
+
+        await WithFabricsAsync([match, other], async client =>
+            Assert.Equal(
+                [match.Id],
+                await ListIdsAsync(client, $"/api/fabrics?type={type}&composition={Uri.EscapeDataString(search)}")));
+    }
+
     [Fact]
     public async Task ListFabrics_price_filters_include_boundary_values()
     {
