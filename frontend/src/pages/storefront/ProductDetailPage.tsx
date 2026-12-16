@@ -13,12 +13,15 @@ export function ProductDetailPage() {
   const { id = '' } = useParams();
   const { data: product, isLoading, isError, error, refetch } = useGetProduct(id);
   const { data: categories = [] } = useListCategories();
-  const [selectedSize, setSelectedSize] = useState<string | undefined>();
+  const [selection, setSelection] = useState<{ productId: string; size: string } | undefined>();
 
   useEffect(() => {
-    if (product?.name) {
-      document.title = product.name;
-    }
+    if (!product?.name) return;
+    const previousTitle = document.title;
+    document.title = product.name;
+    return () => {
+      document.title = previousTitle;
+    };
   }, [product?.name]);
 
   if (isLoading) {
@@ -51,11 +54,14 @@ export function ProductDetailPage() {
   const category = categories.find((item) => item.id === product.categoryId);
   const availableVariants = product.variants.filter((variant) => variant.stockQuantity > 0);
   const hasAnyStock = availableVariants.length > 0;
-  const activeSize =
-    selectedSize && availableVariants.some((variant) => variant.size === selectedSize)
-      ? selectedSize
-      : availableVariants[0]?.size;
-  const activeVariant = product.variants.find((variant) => variant.size === activeSize);
+  // Beden kendiliğinden seçilmez; müşteri seçer (g5-08: seçilmeden "Lütfen beden seçin.").
+  const selectedSize = selection?.productId === product.id ? selection.size : undefined;
+  const activeVariant = availableVariants.find((variant) => variant.size === selectedSize);
+  const stockText = !hasAnyStock
+    ? 'Tükendi'
+    : activeVariant
+      ? `Stokta var (${activeVariant.size}: ${activeVariant.stockQuantity} adet)`
+      : 'Stok durumunu görmek için beden seçin.';
 
   return (
     <div className="space-y-6">
@@ -74,7 +80,7 @@ export function ProductDetailPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <ProductGallery images={product.images} productName={product.name} />
+        <ProductGallery key={product.id} images={product.images} productName={product.name} />
 
         <div className="space-y-6">
           <div className="space-y-2">
@@ -91,15 +97,11 @@ export function ProductDetailPage() {
 
           <SizeSelector
             variants={product.variants}
-            selectedSize={activeSize}
-            onSelect={setSelectedSize}
+            selectedSize={activeVariant?.size}
+            onSelect={(size) => setSelection({ productId: product.id, size })}
           />
 
-          <p className="text-sm text-muted-foreground">
-            {hasAnyStock && activeVariant
-              ? `Stokta var (${activeVariant.size}: ${activeVariant.stockQuantity} adet)`
-              : 'Tükendi'}
-          </p>
+          <p className="text-sm text-muted-foreground">{stockText}</p>
 
           <div className="flex flex-col gap-3">
             <Button type="button" disabled title="Yakında" className="w-full">
