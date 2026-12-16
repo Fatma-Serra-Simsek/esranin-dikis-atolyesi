@@ -7,6 +7,7 @@ import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
 import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
@@ -19,7 +20,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: '/urunler', element: <ProductListPage /> },
-      { path: '/urunler/:id', element: <ComingSoonPage title="Ürün Detayı" /> },
+      { path: '/urunler/:id', element: <ProductDetailPage /> },
       { path: '/kumaslar', element: <ComingSoonPage title="Kumaşlar" /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
       { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },

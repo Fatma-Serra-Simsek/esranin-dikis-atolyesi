@@ -5,3 +5,5 @@ export {
   type ProductFiltersProps,
   type ProductFilterValues,
 } from './ProductFilters';
+export { ProductGallery, type ProductGalleryProps } from './ProductGallery';
+export { SizeSelector, type SizeSelectorProps } from './SizeSelector';
