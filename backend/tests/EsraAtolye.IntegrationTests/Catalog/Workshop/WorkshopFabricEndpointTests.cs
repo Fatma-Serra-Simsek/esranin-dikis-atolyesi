@@ -123,7 +123,7 @@ public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture
                 Assert.Equal(HttpStatusCode.NoContent, statusRes.StatusCode);
             }
 
-            // 4. Panel listesinde pasif olarak görünür
+            // 4. Panel listesinde isActive=false ile görünür, isActive=true ile görünmez
             using (var listRes = await client.GetAsync($"/api/workshop/fabrics?search={suffix}&isActive=false"))
             {
                 Assert.Equal(HttpStatusCode.OK, listRes.StatusCode);
@@ -131,6 +131,13 @@ public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture
                 var item = Assert.Single(doc.RootElement.GetProperty("items").EnumerateArray());
                 Assert.Equal(fabricId, item.GetProperty("id").GetGuid());
                 Assert.False(item.GetProperty("isActive").GetBoolean());
+            }
+
+            using (var activeListRes = await client.GetAsync($"/api/workshop/fabrics?search={suffix}&isActive=true"))
+            {
+                Assert.Equal(HttpStatusCode.OK, activeListRes.StatusCode);
+                using var doc = JsonDocument.Parse(await activeListRes.Content.ReadAsStringAsync());
+                Assert.Empty(doc.RootElement.GetProperty("items").EnumerateArray());
             }
         }
         finally
@@ -171,10 +178,10 @@ public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         var errors = doc.RootElement.GetProperty("errors");
-        Assert.True(errors.TryGetProperty("stretchLevel", out _));
-        Assert.True(errors.TryGetProperty("thicknessLevel", out _));
-        Assert.True(errors.TryGetProperty("pricePerMeter", out _));
-        Assert.True(errors.TryGetProperty("stockMeters", out _));
+        Assert.Contains(errors.GetProperty("stretchLevel").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+        Assert.Contains(errors.GetProperty("thicknessLevel").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+        Assert.Contains(errors.GetProperty("pricePerMeter").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+        Assert.Contains(errors.GetProperty("stockMeters").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
         Assert.Contains("Görsel bulunamadı; yeniden yükleyin.", errors.GetProperty("imageUrls").EnumerateArray().Select(e => e.GetString()));
     }
 
@@ -211,22 +218,34 @@ public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture
     }
 
     [Fact]
-    public async Task WorkshopFabric_endpoints_return_404_for_missing_id_and_403_for_customer()
+    public async Task WorkshopFabric_put_and_patch_return_404_for_missing_id()
     {
         using var appFactory = CreateFactory();
         using var client = appFactory.CreateClient();
-
-        // Customer → 403
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Customer));
-        using (var customerRes = await client.GetAsync("/api/workshop/fabrics"))
-        {
-            Assert.Equal(HttpStatusCode.Forbidden, customerRes.StatusCode);
-        }
-
-        // Workshop + olmayan id → 404
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+        // Olmayan id ile PUT → 404
+        using (var putRes = await client.PutAsJsonAsync($"/api/workshop/fabrics/{Guid.NewGuid()}", new
+               {
+                   name = "Olmayan Kumaş",
+                   type = "Keten",
+                   color = "Bej",
+                   composition = "%100 keten",
+                   stretchLevel = "None",
+                   thicknessLevel = "Medium",
+                   careInstructions = (string?)null,
+                   pricePerMeter = 300m,
+                   stockMeters = 5m,
+                   imageUrls = Array.Empty<string>()
+               }))
+        {
+            Assert.Equal(HttpStatusCode.NotFound, putRes.StatusCode);
+            using var doc = JsonDocument.Parse(await putRes.Content.ReadAsStringAsync());
+            Assert.Equal("Catalog.FabricNotFound", doc.RootElement.GetProperty("code").GetString());
+        }
+
+        // Olmayan id ile PATCH → 404
         using (var statusRes = await client.PatchAsJsonAsync(
                    $"/api/workshop/fabrics/{Guid.NewGuid()}/status",
                    new { isActive = false }))

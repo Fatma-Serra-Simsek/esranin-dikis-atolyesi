@@ -38,16 +38,22 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
             builder.UseSetting("Jwt:SigningKey", "test-only-signing-key-at-least-32-bytes-long");
         });
 
-    [Fact]
-    public async Task Upload_valid_png_returns_201_and_uploaded_webp_is_served()
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg, "urun.jpg", "image/jpeg")]
+    [InlineData(SKEncodedImageFormat.Png, "urun.png", "image/png")]
+    [InlineData(SKEncodedImageFormat.Webp, "urun.webp", "image/webp")]
+    public async Task Upload_valid_image_formats_return_201_and_uploaded_webp_is_served(
+        SKEncodedImageFormat format,
+        string fileName,
+        string contentType)
     {
         using var appFactory = CreateFactory();
         using var client = appFactory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
 
-        var pngBytes = CreatePng(64, 64);
-        using var form = BuildMultipart(pngBytes, "urun.png", "image/png", "Product");
+        var imageBytes = CreateImage(64, 64, format);
+        using var form = BuildMultipart(imageBytes, fileName, contentType, "Product");
 
         using var uploadResponse = await client.PostAsync("/api/workshop/uploads", form);
 
@@ -62,6 +68,76 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         using var getResponse = await client.GetAsync(url);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         Assert.Equal("image/webp", getResponse.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Upload_exif_orientation_6_sample_applies_orientation_and_strips_exif()
+    {
+        using var appFactory = CreateFactory();
+        using var client = appFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+        var samplePath = Path.Combine(
+            AppContext.BaseDirectory,
+            "Catalog",
+            "Workshop",
+            "TestData",
+            "exif-orientation-6.jpg");
+        var sampleBytes = await File.ReadAllBytesAsync(samplePath);
+        using var form = BuildMultipart(sampleBytes, "ornek-exif.jpg", "image/jpeg", "Product");
+
+        using var uploadResponse = await client.PostAsync("/api/workshop/uploads", form);
+
+        Assert.Equal(HttpStatusCode.Created, uploadResponse.StatusCode);
+        using var doc = JsonDocument.Parse(await uploadResponse.Content.ReadAsStringAsync());
+        var url = doc.RootElement.GetProperty("url").GetString()!;
+
+        using var getResponse = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        var webpBytes = await getResponse.Content.ReadAsByteArrayAsync();
+
+        // 80x40 yatay JPEG + EXIF Orientation=6 → 40x80 dikey WebP olmalı.
+        using var codec = SKCodec.Create(new MemoryStream(webpBytes));
+        Assert.NotNull(codec);
+        Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
+        Assert.Equal(40, codec.Info.Width);
+        Assert.Equal(80, codec.Info.Height);
+        Assert.Equal(SKEncodedOrigin.TopLeft, codec.EncodedOrigin);
+
+        var ascii = Encoding.ASCII.GetString(webpBytes);
+        Assert.DoesNotContain("EXIF", ascii, StringComparison.Ordinal);
+        Assert.DoesNotContain("SyntheticCam", ascii, StringComparison.Ordinal);
+        Assert.DoesNotContain("EsraAtolyeTest", ascii, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Upload_2000px_wide_image_resizes_to_1600px()
+    {
+        using var appFactory = CreateFactory();
+        using var client = appFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+        var largePng = CreateImage(2000, 1000, SKEncodedImageFormat.Png);
+        using var form = BuildMultipart(largePng, "genis.png", "image/png", "Fabric");
+
+        using var uploadResponse = await client.PostAsync("/api/workshop/uploads", form);
+
+        Assert.Equal(HttpStatusCode.Created, uploadResponse.StatusCode);
+        using var doc = JsonDocument.Parse(await uploadResponse.Content.ReadAsStringAsync());
+        var url = doc.RootElement.GetProperty("url").GetString()!;
+        Assert.StartsWith("/uploads/fabrics/", url, StringComparison.Ordinal);
+
+        using var getResponse = await client.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        var webpBytes = await getResponse.Content.ReadAsByteArrayAsync();
+
+        using var codec = SKCodec.Create(new MemoryStream(webpBytes));
+        Assert.NotNull(codec);
+        Assert.Equal(SKEncodedImageFormat.Webp, codec.EncodedFormat);
+        Assert.Equal(1600, codec.Info.Width);
+        Assert.Equal(800, codec.Info.Height);
     }
 
     [Fact]
@@ -91,8 +167,8 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
 
-        var over5Mb = new byte[(5 * 1024 * 1024) + 1024];
-        using var form = BuildMultipart(over5Mb, "buyuk.png", "image/png", "Product");
+        var fiveAndHalfMb = new byte[(5 * 1024 * 1024) + (512 * 1024)];
+        using var form = BuildMultipart(fiveAndHalfMb, "buyuk.png", "image/png", "Product");
 
         using var response = await client.PostAsync("/api/workshop/uploads", form);
 
@@ -110,8 +186,8 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
 
-        var over6Mb = new byte[(6 * 1024 * 1024) + 64 * 1024];
-        using var form = BuildMultipart(over6Mb, "cok-buyuk.png", "image/png", "Product");
+        var sevenMb = new byte[7 * 1024 * 1024];
+        using var form = BuildMultipart(sevenMb, "cok-buyuk.png", "image/png", "Product");
 
         using var response = await client.PostAsync("/api/workshop/uploads", form);
 
@@ -119,43 +195,32 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
     }
 
     [Fact]
-    public async Task Upload_returns_400_for_missing_file_or_invalid_target()
+    public async Task Upload_returns_400_for_missing_file_or_empty_or_invalid_target()
     {
         using var appFactory = CreateFactory();
         using var client = appFactory.CreateClient();
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
 
-        using var form = new MultipartFormDataContent();
-        form.Add(new StringContent("Other"), "target");
-
-        using var response = await client.PostAsync("/api/workshop/uploads", form);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-        var errors = doc.RootElement.GetProperty("errors");
-        Assert.True(errors.TryGetProperty("file", out _));
-        Assert.True(errors.TryGetProperty("target", out _));
-    }
-
-    [Fact]
-    public async Task Upload_returns_403_for_customer_and_401_without_token()
-    {
-        using var appFactory = CreateFactory();
-        using var client = appFactory.CreateClient();
-
-        using (var anonForm = BuildMultipart(CreatePng(16, 16), "a.png", "image/png", "Product"))
-        using (var anonRes = await client.PostAsync("/api/workshop/uploads", anonForm))
+        using (var invalidForm = new MultipartFormDataContent())
         {
-            Assert.Equal(HttpStatusCode.Unauthorized, anonRes.StatusCode);
+            invalidForm.Add(new StringContent("Other"), "target");
+            using var response = await client.PostAsync("/api/workshop/uploads", invalidForm);
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            var errors = doc.RootElement.GetProperty("errors");
+            Assert.True(errors.TryGetProperty("file", out _));
+            Assert.True(errors.TryGetProperty("target", out _));
         }
 
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Customer));
-        using (var customerForm = BuildMultipart(CreatePng(16, 16), "a.png", "image/png", "Product"))
-        using (var customerRes = await client.PostAsync("/api/workshop/uploads", customerForm))
+        using (var emptyTargetForm = BuildMultipart(CreateImage(16, 16, SKEncodedImageFormat.Png), "a.png", "image/png", ""))
+        using (var emptyTargetRes = await client.PostAsync("/api/workshop/uploads", emptyTargetForm))
         {
-            Assert.Equal(HttpStatusCode.Forbidden, customerRes.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, emptyTargetRes.StatusCode);
+            using var doc = JsonDocument.Parse(await emptyTargetRes.Content.ReadAsStringAsync());
+            var errors = doc.RootElement.GetProperty("errors");
+            Assert.True(errors.TryGetProperty("target", out _));
         }
     }
 
@@ -169,13 +234,13 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         return form;
     }
 
-    private static byte[] CreatePng(int width, int height)
+    private static byte[] CreateImage(int width, int height, SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(width, height);
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Coral);
         using var image = SKImage.FromBitmap(bitmap);
-        using var data = image.Encode(SKEncodedImageFormat.Png, 90);
+        using var data = image.Encode(format, 90);
         return data.ToArray();
     }
 }

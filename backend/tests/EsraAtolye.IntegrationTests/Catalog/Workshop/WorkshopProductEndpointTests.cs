@@ -299,7 +299,7 @@ public sealed class WorkshopProductEndpointTests(AuthorizationFixture authFixtur
                 Assert.Equal(HttpStatusCode.NoContent, statusRes.StatusCode);
             }
 
-            // Panel listesinde isActive=false ve search ile görünmeli
+            // Panel listesinde pasif kategorideki ürün isActive=false ile görünmeli, isActive=true ile görünmemeli.
             using (var listRes = await client.GetAsync($"/api/workshop/products?search={suffix}&isActive=false"))
             {
                 Assert.Equal(HttpStatusCode.OK, listRes.StatusCode);
@@ -307,6 +307,22 @@ public sealed class WorkshopProductEndpointTests(AuthorizationFixture authFixtur
                 var item = Assert.Single(doc.RootElement.GetProperty("items").EnumerateArray());
                 Assert.Equal(productId, item.GetProperty("id").GetGuid());
                 Assert.False(item.GetProperty("isActive").GetBoolean());
+            }
+
+            using (var activeListRes = await client.GetAsync($"/api/workshop/products?search={suffix}&isActive=true"))
+            {
+                Assert.Equal(HttpStatusCode.OK, activeListRes.StatusCode);
+                using var doc = JsonDocument.Parse(await activeListRes.Content.ReadAsStringAsync());
+                Assert.Empty(doc.RootElement.GetProperty("items").EnumerateArray());
+            }
+
+            // isActive verilmezse pasif kategorideki pasif ürün de listede görünür.
+            using (var allListRes = await client.GetAsync($"/api/workshop/products?search={suffix}"))
+            {
+                Assert.Equal(HttpStatusCode.OK, allListRes.StatusCode);
+                using var doc = JsonDocument.Parse(await allListRes.Content.ReadAsStringAsync());
+                var item = Assert.Single(doc.RootElement.GetProperty("items").EnumerateArray());
+                Assert.Equal(productId, item.GetProperty("id").GetGuid());
             }
         }
         finally
@@ -347,8 +363,84 @@ public sealed class WorkshopProductEndpointTests(AuthorizationFixture authFixtur
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         var errors = doc.RootElement.GetProperty("errors");
         Assert.Contains("Kategori bulunamadı.", errors.GetProperty("categoryId").EnumerateArray().Select(e => e.GetString()));
-        Assert.True(errors.TryGetProperty("price", out _));
+        Assert.Contains("Fiyat 0'dan büyük olmalıdır.", errors.GetProperty("price").EnumerateArray().Select(e => e.GetString()));
         Assert.Contains("Görsel bulunamadı; yeniden yükleyin.", errors.GetProperty("imageUrls").EnumerateArray().Select(e => e.GetString()));
+    }
+
+    [Fact]
+    public async Task CreateProduct_returns_400_with_turkish_errors_for_blank_name_missing_or_duplicate_sizes_negative_stock_and_missing_image()
+    {
+        using var appFactory = CreateFactory();
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var category = Category.Create($"DogrulamaKat-{suffix}", $"dogrulama-kat-{suffix}", 1, isActive: true).Value;
+
+        await using (var scope = appFactory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.MigrateAsync();
+            db.Set<Category>().Add(category);
+            await db.SaveChangesAsync();
+        }
+
+        try
+        {
+            using var client = appFactory.CreateClient();
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+            // 1. Boş ad, bedensiz ürün, products/ altında diskte olmayan görsel
+            using (var res = await client.PostAsJsonAsync("/api/workshop/products", new
+                   {
+                       categoryId = category.Id,
+                       name = "   ",
+                       description = (string?)null,
+                       price = 250m,
+                       garmentTemplateId = (Guid?)null,
+                       variants = Array.Empty<object>(),
+                       imageUrls = new[] { "/uploads/products/olmayan-gorsel.webp" }
+                   }))
+            {
+                Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+                var errors = doc.RootElement.GetProperty("errors");
+                Assert.Contains(errors.GetProperty("name").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+                Assert.Contains(errors.GetProperty("variants").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+                Assert.Contains("Görsel bulunamadı; yeniden yükleyin.", errors.GetProperty("imageUrls").EnumerateArray().Select(e => e.GetString()));
+            }
+
+            // 2. Tekrarlanan beden ve negatif stok
+            using (var res = await client.PostAsJsonAsync("/api/workshop/products", new
+                   {
+                       categoryId = category.Id,
+                       name = "Geçerli Ad",
+                       description = (string?)null,
+                       price = 250m,
+                       garmentTemplateId = (Guid?)null,
+                       variants = new[]
+                       {
+                           new { size = "M", stockQuantity = -1 },
+                           new { size = "m", stockQuantity = 2 }
+                       },
+                       imageUrls = Array.Empty<string>()
+                   }))
+            {
+                Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+                using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+                var errors = doc.RootElement.GetProperty("errors");
+                Assert.Contains(errors.GetProperty("variants").EnumerateArray().Select(e => e.GetString()), m => !string.IsNullOrWhiteSpace(m));
+                Assert.Contains(
+                    errors.EnumerateObject()
+                        .Where(p => p.Name.StartsWith("variants", StringComparison.OrdinalIgnoreCase))
+                        .SelectMany(p => p.Value.EnumerateArray().Select(e => e.GetString())),
+                    m => m is not null && m.Contains("negatif", StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        finally
+        {
+            await using var scope = appFactory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Set<Category>().Where(c => c.Id == category.Id).ExecuteDeleteAsync();
+        }
     }
 
     [Fact]
@@ -382,29 +474,58 @@ public sealed class WorkshopProductEndpointTests(AuthorizationFixture authFixtur
     }
 
     [Fact]
-    public async Task WorkshopProduct_endpoints_return_404_for_missing_id_and_403_for_customer()
+    public async Task WorkshopProduct_put_and_patch_return_404_for_missing_id()
     {
         using var appFactory = CreateFactory();
-        using var client = appFactory.CreateClient();
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var category = Category.Create($"Kat404-{suffix}", $"kat404-{suffix}", 1, isActive: true).Value;
 
-        // Customer → 403
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Customer));
-        using (var customerRes = await client.GetAsync("/api/workshop/products"))
+        await using (var scope = appFactory.Services.CreateAsyncScope())
         {
-            Assert.Equal(HttpStatusCode.Forbidden, customerRes.StatusCode);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Database.MigrateAsync();
+            db.Set<Category>().Add(category);
+            await db.SaveChangesAsync();
         }
 
-        // Workshop + olmayan id → 404
-        client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
-        using (var statusRes = await client.PatchAsJsonAsync(
-                   $"/api/workshop/products/{Guid.NewGuid()}/status",
-                   new { isActive = false }))
+        try
         {
-            Assert.Equal(HttpStatusCode.NotFound, statusRes.StatusCode);
-            using var doc = JsonDocument.Parse(await statusRes.Content.ReadAsStringAsync());
-            Assert.Equal("Catalog.ProductNotFound", doc.RootElement.GetProperty("code").GetString());
+            using var client = appFactory.CreateClient();
+            client.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+            // Olmayan id ile PUT → 404
+            using (var putRes = await client.PutAsJsonAsync($"/api/workshop/products/{Guid.NewGuid()}", new
+                   {
+                       categoryId = category.Id,
+                       name = "Olmayan Ürün",
+                       description = (string?)null,
+                       price = 300m,
+                       garmentTemplateId = (Guid?)null,
+                       variants = new[] { new { size = "M", stockQuantity = 1 } },
+                       imageUrls = Array.Empty<string>()
+                   }))
+            {
+                Assert.Equal(HttpStatusCode.NotFound, putRes.StatusCode);
+                using var doc = JsonDocument.Parse(await putRes.Content.ReadAsStringAsync());
+                Assert.Equal("Catalog.ProductNotFound", doc.RootElement.GetProperty("code").GetString());
+            }
+
+            // Olmayan id ile PATCH → 404
+            using (var statusRes = await client.PatchAsJsonAsync(
+                       $"/api/workshop/products/{Guid.NewGuid()}/status",
+                       new { isActive = false }))
+            {
+                Assert.Equal(HttpStatusCode.NotFound, statusRes.StatusCode);
+                using var doc = JsonDocument.Parse(await statusRes.Content.ReadAsStringAsync());
+                Assert.Equal("Catalog.ProductNotFound", doc.RootElement.GetProperty("code").GetString());
+            }
+        }
+        finally
+        {
+            await using var scope = appFactory.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Set<Category>().Where(c => c.Id == category.Id).ExecuteDeleteAsync();
         }
     }
 }

@@ -64,9 +64,9 @@ public sealed class WorkshopAuthorizationTests(AuthorizationFixture authFixture)
         var data = new TheoryData<string, string>();
         foreach (var role in new[] { Roles.Workshop, Roles.Admin })
         {
-            foreach (var row in NineEndpoints)
+            foreach (var endpoint in NineEndpoints)
             {
-                data.Add(role, (string)row[0]);
+                data.Add(role, endpoint);
             }
         }
 
@@ -112,7 +112,7 @@ public sealed class WorkshopAuthorizationTests(AuthorizationFixture authFixture)
             category.Id, $"Yetki Ürün {suffix}", $"yetki-urun-{suffix}", null, 500m, null, DateTimeOffset.UtcNow, true).Value;
         product.AddVariant("M", 5);
         var fabric = Fabric.Create(
-            $"Yetki Kumaş {suffix}", "Keten", "Bej", "%100 keten", StretchLevel.None, ThicknessLevel.Medium, 250m, null, 10m, true).Value;
+            $"Yetki Kumaş {suffix}", "Keten", "Bej", "%100 keten", StretchLevel.None, ThicknessLevel.Medium, null, 250m, 10m, true).Value;
 
         var createdProductIds = new List<Guid>();
         var createdFabricIds = new List<Guid>();
