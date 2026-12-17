@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace EsraAtolye.IntegrationTests.Catalog;
+namespace EsraAtolye.IntegrationTests.Catalog.Workshop;
 
 /// <summary>
 /// Esra panelindeki ürün ve kumaş değişikliklerinin mağaza önbelleğini hemen temizlediğini,

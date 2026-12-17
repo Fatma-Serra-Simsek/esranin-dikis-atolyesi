@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace EsraAtolye.IntegrationTests.Catalog;
+namespace EsraAtolye.IntegrationTests.Catalog.Workshop;
 
 public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture)
     : IClassFixture<AuthorizationFixture>, IDisposable

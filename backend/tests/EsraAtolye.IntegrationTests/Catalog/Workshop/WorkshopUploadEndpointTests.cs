@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using SkiaSharp;
 
-namespace EsraAtolye.IntegrationTests.Catalog;
+namespace EsraAtolye.IntegrationTests.Catalog.Workshop;
 
 public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture)
     : IClassFixture<AuthorizationFixture>, IDisposable
