@@ -158,6 +158,8 @@ export function ProductForm({
       imageUrls: values.imageUrls,
     };
 
+    let statusFailed = false;
+
     try {
       let saved: WorkshopProduct;
       if (product) {
@@ -167,15 +169,25 @@ export function ProductForm({
       }
 
       if (saved.isActive !== values.isActive) {
-        await statusMutation.mutateAsync({
-          id: saved.id,
-          data: { isActive: values.isActive },
-        });
-        saved = { ...saved, isActive: values.isActive };
+        try {
+          await statusMutation.mutateAsync({
+            id: saved.id,
+            data: { isActive: values.isActive },
+          });
+          saved = { ...saved, isActive: values.isActive };
+        } catch {
+          // Kayıt yapıldı; yalnızca durum değişmedi. Form kaydedilen kayda geçer ki
+          // yeniden kaydetmek ikinci bir kayıt oluşturmasın.
+          statusFailed = true;
+        }
       }
 
       await invalidateCatalogQueries(queryClient);
-      toast.success('Ürün kaydedildi.');
+      if (statusFailed) {
+        toast.error('Ürün kaydedildi ama durumu değiştirilemedi. Durumu yeniden seçip kaydedin.');
+      } else {
+        toast.success('Ürün kaydedildi.');
+      }
       reset(toDefaultValues(saved));
       onSaved(saved);
     } catch (error) {

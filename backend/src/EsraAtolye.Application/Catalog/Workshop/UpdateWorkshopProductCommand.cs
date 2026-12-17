@@ -25,7 +25,7 @@ public sealed class UpdateWorkshopProductCommandValidator : AbstractValidator<Up
         RuleFor(x => x.CategoryId)
             .NotEmpty().WithMessage("Kategori seçilmelidir.")
             .MustAsync(async (categoryId, ct) => await productQueries.CategoryExistsAsync(categoryId, ct))
-            .When(x => x.CategoryId != Guid.Empty)
+            .When(x => x.CategoryId != Guid.Empty, ApplyConditionTo.CurrentValidator)
             .WithMessage("Kategori bulunamadı.");
 
         RuleFor(x => x.Name)
@@ -66,7 +66,7 @@ public sealed class UpdateWorkshopProductCommandValidator : AbstractValidator<Up
             .WithMessage($"En fazla {WorkshopProductValidationRules.MaxImages} görsel eklenebilir.")
             .MustAsync(async (urls, ct) =>
                 await WorkshopProductValidationRules.AllProductImagesExistAsync(urls, fileStorage, ct))
-            .When(x => x.ImageUrls is { Count: > 0 and <= WorkshopProductValidationRules.MaxImages })
+            .When(x => x.ImageUrls is { Count: > 0 and <= WorkshopProductValidationRules.MaxImages }, ApplyConditionTo.CurrentValidator)
             .WithMessage("Görsel bulunamadı; yeniden yükleyin.");
     }
 }

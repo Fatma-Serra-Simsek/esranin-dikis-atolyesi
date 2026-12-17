@@ -83,6 +83,74 @@ public sealed class SkiaSharpImageProcessorTests
         Assert.Equal(CatalogErrors.InvalidImage.Code, result.Error.Code);
     }
 
+    [Fact]
+    public async Task ProcessAsync_rejects_images_above_40_megapixels_without_decoding()
+    {
+        // Yalnızca başlığı 9000×5000 (45 MP) olan küçük bir PNG; çözülseydi yaklaşık 180 MB bellek isterdi.
+        await using var stream = new MemoryStream(CreatePngHeaderOnly(9000, 5000));
+
+        var result = await _processor.ProcessAsync(stream);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(CatalogErrors.ImageResolutionTooHigh.Code, result.Error.Code);
+    }
+
+    /// <summary>Geçerli imza, IHDR, boş IDAT ve IEND parçalarından oluşan, piksel verisi taşımayan PNG.</summary>
+    private static byte[] CreatePngHeaderOnly(int width, int height)
+    {
+        using var output = new MemoryStream();
+        output.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+
+        var ihdr = new byte[13];
+        WriteBigEndian(ihdr, 0, (uint)width);
+        WriteBigEndian(ihdr, 4, (uint)height);
+        ihdr[8] = 8; // bit derinliği
+        ihdr[9] = 2; // RGB
+        WritePngChunk(output, "IHDR", ihdr);
+        WritePngChunk(output, "IDAT", [0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
+        WritePngChunk(output, "IEND", []);
+        return output.ToArray();
+    }
+
+    private static void WritePngChunk(Stream output, string type, byte[] data)
+    {
+        var length = new byte[4];
+        WriteBigEndian(length, 0, (uint)data.Length);
+        output.Write(length);
+
+        var typeAndData = new byte[4 + data.Length];
+        Encoding.ASCII.GetBytes(type).CopyTo(typeAndData, 0);
+        data.CopyTo(typeAndData, 4);
+        output.Write(typeAndData);
+
+        var crc = new byte[4];
+        WriteBigEndian(crc, 0, Crc32(typeAndData));
+        output.Write(crc);
+    }
+
+    private static void WriteBigEndian(byte[] buffer, int offset, uint value)
+    {
+        buffer[offset] = (byte)(value >> 24);
+        buffer[offset + 1] = (byte)(value >> 16);
+        buffer[offset + 2] = (byte)(value >> 8);
+        buffer[offset + 3] = (byte)value;
+    }
+
+    private static uint Crc32(byte[] data)
+    {
+        var crc = 0xFFFFFFFFu;
+        foreach (var b in data)
+        {
+            crc ^= b;
+            for (var i = 0; i < 8; i++)
+            {
+                crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+            }
+        }
+
+        return ~crc;
+    }
+
     private static byte[] CreateSampleImage(int width, int height, SKEncodedImageFormat format)
     {
         using var bitmap = new SKBitmap(width, height);

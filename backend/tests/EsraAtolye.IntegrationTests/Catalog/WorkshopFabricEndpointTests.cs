@@ -179,6 +179,38 @@ public sealed class WorkshopFabricEndpointTests(AuthorizationFixture authFixture
     }
 
     [Fact]
+    public async Task CreateFabric_returns_400_for_more_than_four_images()
+    {
+        using var appFactory = CreateFactory();
+        var images = Enumerable.Range(1, 5)
+            .Select(i => CreateStoredImage("fabrics", $"kumas-{i}.webp"))
+            .ToArray();
+
+        using var client = appFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+        using var res = await client.PostAsJsonAsync("/api/workshop/fabrics", new
+        {
+            name = "Fazla Görselli Kumaş",
+            type = "Keten",
+            color = "Bej",
+            composition = "%100 keten",
+            stretchLevel = "Low",
+            thicknessLevel = "Medium",
+            careInstructions = (string?)null,
+            pricePerMeter = 320m,
+            stockMeters = 10m,
+            imageUrls = images
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        var errors = doc.RootElement.GetProperty("errors");
+        Assert.Contains("En fazla 4 görsel eklenebilir.", errors.GetProperty("imageUrls").EnumerateArray().Select(e => e.GetString()));
+    }
+
+    [Fact]
     public async Task WorkshopFabric_endpoints_return_404_for_missing_id_and_403_for_customer()
     {
         using var appFactory = CreateFactory();

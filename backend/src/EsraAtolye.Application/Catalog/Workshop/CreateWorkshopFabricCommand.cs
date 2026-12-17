@@ -76,7 +76,7 @@ public sealed class CreateWorkshopFabricCommandValidator : AbstractValidator<Cre
             .WithMessage($"En fazla {WorkshopFabricValidationRules.MaxImages} görsel eklenebilir.")
             .MustAsync(async (urls, ct) =>
                 await WorkshopFabricValidationRules.AllFabricImagesExistAsync(urls, fileStorage, ct))
-            .When(x => x.ImageUrls is { Count: > 0 and <= WorkshopFabricValidationRules.MaxImages })
+            .When(x => x.ImageUrls is { Count: > 0 and <= WorkshopFabricValidationRules.MaxImages }, ApplyConditionTo.CurrentValidator)
             .WithMessage("Görsel bulunamadı; yeniden yükleyin.");
     }
 }

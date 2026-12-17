@@ -3,7 +3,10 @@ namespace EsraAtolye.Application.Common.Storage;
 /// <summary>Yüklenen görseller için dosya depolama arayüzü (Adapter deseni).</summary>
 public interface IFileStorage
 {
-    /// <summary>Dosyayı belirtilen klasöre kaydeder ve genel erişim adresini (/uploads/...) döner.</summary>
+    /// <summary>
+    /// Dosyayı belirtilen klasöre kaydeder ve genel erişim adresini (/uploads/...) döner.
+    /// Dosya adı sunucuda üretilir; <paramref name="fileName"/> yalnızca bilgi amaçlıdır ve yola katılmaz.
+    /// </summary>
     Task<string> SaveAsync(
         string folder,
         string fileName,

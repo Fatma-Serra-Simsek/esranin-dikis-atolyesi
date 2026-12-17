@@ -41,6 +41,9 @@ public static class CatalogErrors
     public static readonly Error InvalidImage =
         Error.Validation("Catalog.InvalidImage", "Yalnızca JPEG, PNG ya da WebP görsel yüklenebilir.");
 
+    public static readonly Error ImageResolutionTooHigh =
+        Error.Validation("Catalog.ImageResolutionTooHigh", "Görselin çözünürlüğü çok yüksek; en fazla 40 megapiksel olabilir.");
+
     public static readonly Error SlugAlreadyExists =
         Error.Conflict("Catalog.SlugAlreadyExists", "Bu kısa ad başka bir üründe kullanılıyor.");
 }

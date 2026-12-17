@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Loader2, Trash2, Upload, X } from 'lucide-react';
 import { useUploadWorkshopImage } from '@/shared/api/generated/catalog/catalog';
 import { isApiError } from '@/shared/api/http';
@@ -71,6 +71,18 @@ export function ImageUploader({
   const [limitNotice, setLimitNotice] = useState<string | null>(null);
   const uploadMutation = useUploadWorkshopImage();
 
+  // Yükleme sürerken görsel kaldırılabilir ya da sırası değişebilir; yükleme bitince
+  // açılıştaki kopya yerine her zaman en güncel liste kullanılır.
+  const latestValueRef = useRef(value);
+  useLayoutEffect(() => {
+    latestValueRef.current = value;
+  }, [value]);
+
+  function commit(next: string[]): void {
+    latestValueRef.current = next;
+    onChange(next);
+  }
+
   const uploadingCount = pendingItems.filter((item) => item.status === 'uploading').length;
   const remainingSlots = Math.max(0, max - value.length - uploadingCount);
 
@@ -86,8 +98,7 @@ export function ImageUploader({
       inputRef.current.value = '';
     }
 
-    let currentUrls = [...value];
-    let slotsLeft = Math.max(0, max - currentUrls.length - uploadingCount);
+    let slotsLeft = Math.max(0, max - latestValueRef.current.length - uploadingCount);
 
     for (const file of files) {
       const clientError = validateFileClientSide(file);
@@ -116,8 +127,7 @@ export function ImageUploader({
         const response = await uploadMutation.mutateAsync({
           data: { file, target },
         });
-        currentUrls = [...currentUrls, response.url];
-        onChange(currentUrls);
+        commit([...latestValueRef.current, response.url]);
         setPendingItems((prev) => prev.filter((item) => item.id !== itemId));
       } catch (error) {
         slotsLeft += 1;
@@ -133,19 +143,20 @@ export function ImageUploader({
   }
 
   function moveImage(index: number, direction: -1 | 1): void {
+    const current = latestValueRef.current;
     const targetIndex = index + direction;
-    if (targetIndex < 0 || targetIndex >= value.length) {
+    if (targetIndex < 0 || targetIndex >= current.length) {
       return;
     }
-    const next = [...value];
+    const next = [...current];
     const [moved] = next.splice(index, 1);
     next.splice(targetIndex, 0, moved);
-    onChange(next);
+    commit(next);
   }
 
   function removeImage(index: number): void {
     setLimitNotice(null);
-    onChange(value.filter((_, idx) => idx !== index));
+    commit(latestValueRef.current.filter((_, idx) => idx !== index));
   }
 
   function dismissError(id: string): void {

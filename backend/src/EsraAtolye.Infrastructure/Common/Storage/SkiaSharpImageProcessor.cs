@@ -11,6 +11,9 @@ public sealed class SkiaSharpImageProcessor : IImageProcessor
     public const int MaxDimension = 1600;
     public const int WebpQuality = 80;
 
+    /// <summary>Çözülmeden önce reddedilen en büyük piksel sayısı (40 megapiksel; bellek koruması).</summary>
+    public const long MaxPixels = 40_000_000;
+
     public async Task<Result<byte[]>> ProcessAsync(Stream content, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -27,6 +30,17 @@ public sealed class SkiaSharpImageProcessor : IImageProcessor
         if (codec is null || !IsSupportedFormat(codec.EncodedFormat))
         {
             return Result.Failure<byte[]>(CatalogErrors.InvalidImage);
+        }
+
+        var info = codec.Info;
+        if (info.Width <= 0 || info.Height <= 0)
+        {
+            return Result.Failure<byte[]>(CatalogErrors.InvalidImage);
+        }
+
+        if ((long)info.Width * info.Height > MaxPixels)
+        {
+            return Result.Failure<byte[]>(CatalogErrors.ImageResolutionTooHigh);
         }
 
         var origin = codec.EncodedOrigin;

@@ -42,14 +42,15 @@ public sealed class LocalFileStorage : IFileStorage
         ArgumentNullException.ThrowIfNull(content);
 
         ValidateFolder(folder);
-        ValidateFileName(fileName);
 
+        // İstemcinin dosya adı (fileName) kullanılmaz; adres sunucuda Guid ile üretilir.
+        // Bu yüzden "../a.jpg" gibi adlar hata değildir, yok sayılır.
         var generatedFileName = $"{Guid.NewGuid():N}.webp";
         var targetDirectory = Path.GetFullPath(Path.Combine(_rootPath, folder));
         EnsureInsideRoot(targetDirectory, nameof(folder));
 
         var fullPath = Path.GetFullPath(Path.Combine(targetDirectory, generatedFileName));
-        EnsureInsideRoot(fullPath, nameof(fileName));
+        EnsureInsideRoot(fullPath, nameof(folder));
 
         Directory.CreateDirectory(targetDirectory);
 
@@ -99,22 +100,6 @@ public sealed class LocalFileStorage : IFileStorage
         if (string.IsNullOrWhiteSpace(folder) || !AllowedFolders.Contains(folder))
         {
             throw new ArgumentException("Klasör yalnızca 'products' veya 'fabrics' olabilir.", nameof(folder));
-        }
-    }
-
-    private static void ValidateFileName(string fileName)
-    {
-        if (string.IsNullOrWhiteSpace(fileName))
-        {
-            return;
-        }
-
-        if (fileName.Contains("..", StringComparison.Ordinal)
-            || fileName.Contains('/')
-            || fileName.Contains('\\')
-            || Path.IsPathRooted(fileName))
-        {
-            throw new ArgumentException("Dosya adı kök dışına çıkan yol içeremez.", nameof(fileName));
         }
     }
 

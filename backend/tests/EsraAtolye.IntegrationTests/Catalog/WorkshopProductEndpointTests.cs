@@ -352,6 +352,36 @@ public sealed class WorkshopProductEndpointTests(AuthorizationFixture authFixtur
     }
 
     [Fact]
+    public async Task CreateProduct_returns_400_for_empty_category_and_more_than_eight_images()
+    {
+        using var appFactory = CreateFactory();
+        var images = Enumerable.Range(1, 9)
+            .Select(i => CreateStoredImage("products", $"gorsel-{i}.webp"))
+            .ToArray();
+
+        using var client = appFactory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", authFixture.TokenFor(Roles.Workshop));
+
+        using var res = await client.PostAsJsonAsync("/api/workshop/products", new
+        {
+            categoryId = Guid.Empty,
+            name = "Test Ürün",
+            description = (string?)null,
+            price = 100m,
+            garmentTemplateId = (Guid?)null,
+            variants = new[] { new { size = "M", stockQuantity = 1 } },
+            imageUrls = images
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        var errors = doc.RootElement.GetProperty("errors");
+        Assert.Contains("Kategori seçilmelidir.", errors.GetProperty("categoryId").EnumerateArray().Select(e => e.GetString()));
+        Assert.Contains("En fazla 8 görsel eklenebilir.", errors.GetProperty("imageUrls").EnumerateArray().Select(e => e.GetString()));
+    }
+
+    [Fact]
     public async Task WorkshopProduct_endpoints_return_404_for_missing_id_and_403_for_customer()
     {
         using var appFactory = CreateFactory();

@@ -50,12 +50,19 @@ public sealed class LocalFileStorageTests : IDisposable
     [InlineData("../evil.webp")]
     [InlineData("..\\evil.webp")]
     [InlineData("sub/evil.webp")]
-    public async Task SaveAsync_rejects_traversal_file_name(string fileName)
+    [InlineData("C:\\fakepath\\evil.jpg")]
+    public async Task SaveAsync_ignores_client_file_name_and_stays_inside_root(string fileName)
     {
         var storage = new LocalFileStorage(_tempRoot);
         await using var content = new MemoryStream([1, 2, 3]);
 
-        await Assert.ThrowsAsync<ArgumentException>(() => storage.SaveAsync("products", fileName, content));
+        var url = await storage.SaveAsync("products", fileName, content);
+
+        Assert.Matches("^/uploads/products/[0-9a-f]{32}\\.webp$", url);
+        Assert.True(await storage.ExistsAsync(url));
+        var savedFiles = Directory.GetFiles(_tempRoot, "*", SearchOption.AllDirectories);
+        Assert.Single(savedFiles);
+        Assert.StartsWith(Path.Combine(Path.GetFullPath(_tempRoot), "products"), savedFiles[0], StringComparison.Ordinal);
     }
 
     [Theory]

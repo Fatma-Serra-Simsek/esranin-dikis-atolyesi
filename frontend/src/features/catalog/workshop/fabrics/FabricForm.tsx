@@ -175,6 +175,8 @@ export function FabricForm({
       imageUrls: values.imageUrls,
     };
 
+    let statusFailed = false;
+
     try {
       let saved: WorkshopFabric;
       if (fabric) {
@@ -184,15 +186,25 @@ export function FabricForm({
       }
 
       if (saved.isActive !== values.isActive) {
-        await statusMutation.mutateAsync({
-          id: saved.id,
-          data: { isActive: values.isActive },
-        });
-        saved = { ...saved, isActive: values.isActive };
+        try {
+          await statusMutation.mutateAsync({
+            id: saved.id,
+            data: { isActive: values.isActive },
+          });
+          saved = { ...saved, isActive: values.isActive };
+        } catch {
+          // Kayıt yapıldı; yalnızca durum değişmedi. Form kaydedilen kayda geçer ki
+          // yeniden kaydetmek ikinci bir kayıt oluşturmasın.
+          statusFailed = true;
+        }
       }
 
       await invalidateCatalogQueries(queryClient);
-      toast.success('Kumaş kaydedildi.');
+      if (statusFailed) {
+        toast.error('Kumaş kaydedildi ama durumu değiştirilemedi. Durumu yeniden seçip kaydedin.');
+      } else {
+        toast.success('Kumaş kaydedildi.');
+      }
       reset(toDefaultValues(saved));
       onSaved(saved);
     } catch (error) {
