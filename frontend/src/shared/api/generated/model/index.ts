@@ -76,6 +76,7 @@ export * from './orderSummary';
 export * from './pagedResult';
 export * from './pageParameter';
 export * from './pageSizeParameter';
+export * from './payloadTooLargeResponse';
 export * from './paymentInitResponse';
 export * from './problemDetails';
 export * from './problemDetailsErrors';

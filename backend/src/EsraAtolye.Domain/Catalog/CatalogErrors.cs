@@ -34,4 +34,13 @@ public static class CatalogErrors
 
     public static readonly Error FabricNotFound =
         Error.NotFound("Catalog.FabricNotFound", "Kumaş bulunamadı.");
+
+    public static readonly Error ImageTooLarge =
+        Error.Validation("Catalog.ImageTooLarge", "Görsel en fazla 5 MB olabilir.");
+
+    public static readonly Error InvalidImage =
+        Error.Validation("Catalog.InvalidImage", "Yalnızca JPEG, PNG ya da WebP görsel yüklenebilir.");
+
+    public static readonly Error SlugAlreadyExists =
+        Error.Conflict("Catalog.SlugAlreadyExists", "Bu kısa ad başka bir üründe kullanılıyor.");
 }

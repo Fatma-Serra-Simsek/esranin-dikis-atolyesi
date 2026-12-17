@@ -54,7 +54,7 @@ public static class ResultExtensions
         problem.Type = type;
         problem.Title = title;
         problem.Status = status;
-        problem.Detail = error.Type == ErrorType.Validation || string.IsNullOrWhiteSpace(error.Message)
+        problem.Detail = error is ValidationError || string.IsNullOrWhiteSpace(error.Message)
             ? defaultDetail
             : error.Message;
         problem.Extensions["code"] = error.Code;
