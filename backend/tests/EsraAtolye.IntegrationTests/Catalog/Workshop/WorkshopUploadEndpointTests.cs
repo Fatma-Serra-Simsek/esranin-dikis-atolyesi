@@ -105,6 +105,14 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         Assert.Equal(80, codec.Info.Height);
         Assert.Equal(SKEncodedOrigin.TopLeft, codec.EncodedOrigin);
 
+        // Örneğin üst yarısı mercan, alt yarısı mavi. Saat yönünde 90° (yön 6) döndürülünce
+        // üst kenar sağa gelir: sağ yarı mercan, sol yarı mavi olmalı. Ters yöne (yön 8)
+        // döndürülseydi renkler yer değiştirirdi; boyut kontrolü bunu yakalayamaz.
+        using var bitmap = SKBitmap.Decode(webpBytes);
+        Assert.NotNull(bitmap);
+        AssertColorNear(new SKColor(255, 127, 80), bitmap.GetPixel(30, 40), "sağ yarı (mercan)");
+        AssertColorNear(new SKColor(70, 130, 180), bitmap.GetPixel(10, 40), "sol yarı (mavi)");
+
         var ascii = Encoding.ASCII.GetString(webpBytes);
         Assert.DoesNotContain("EXIF", ascii, StringComparison.Ordinal);
         Assert.DoesNotContain("SyntheticCam", ascii, StringComparison.Ordinal);
@@ -232,6 +240,16 @@ public sealed class WorkshopUploadEndpointTests(AuthorizationFixture authFixture
         form.Add(fileContent, "file", fileName);
         form.Add(new StringContent(target), "target");
         return form;
+    }
+
+    private static void AssertColorNear(SKColor expected, SKColor actual, string where)
+    {
+        // JPEG ve WebP kaybı için kanal başına ±30 tolerans.
+        const int tolerance = 30;
+        var near = Math.Abs(expected.Red - actual.Red) <= tolerance
+            && Math.Abs(expected.Green - actual.Green) <= tolerance
+            && Math.Abs(expected.Blue - actual.Blue) <= tolerance;
+        Assert.True(near, $"{where}: {expected} bekleniyordu, {actual} bulundu.");
     }
 
     private static byte[] CreateImage(int width, int height, SKEncodedImageFormat format)
