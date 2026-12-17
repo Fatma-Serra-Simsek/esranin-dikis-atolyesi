@@ -17,7 +17,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace EsraAtolye.IntegrationTests.Catalog;
+namespace EsraAtolye.IntegrationTests.Catalog.Workshop;
 
 /// <summary>
 /// Esra panelindeki ürün ve kumaş değişikliklerinin mağaza önbelleğini hemen temizlediğini,
@@ -119,6 +119,16 @@ public sealed class WorkshopCatalogCacheInvalidationTests(AuthorizationFixture a
             {
                 Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
             }
+
+            // Yeniden aktif yapılan ürün önbelleğe rağmen mağaza listesine ve detaya hemen geri döner.
+            using (var res = await client.PatchAsJsonAsync(
+                       $"/api/workshop/products/{productId}/status",
+                       new { isActive = true }))
+            {
+                Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+            }
+
+            await AssertProductAsync(client, listUrl, detailUrl, $"Yeni Ad {suffix}", 250m);
         }
         finally
         {
@@ -193,6 +203,16 @@ public sealed class WorkshopCatalogCacheInvalidationTests(AuthorizationFixture a
             {
                 Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
             }
+
+            // Yeniden aktif yapılan kumaş önbelleğe rağmen mağaza listesine ve detaya hemen geri döner.
+            using (var res = await client.PatchAsJsonAsync(
+                       $"/api/workshop/fabrics/{fabricId}/status",
+                       new { isActive = true }))
+            {
+                Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+            }
+
+            await AssertFabricAsync(client, listUrl, detailUrl, $"Yeni Kumas {suffix}", 250m);
         }
         finally
         {

@@ -20,4 +20,10 @@
     <ProjectReference Include="..\..\src\EsraAtolye.Api\EsraAtolye.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Catalog\Workshop\TestData\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
