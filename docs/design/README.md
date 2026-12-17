@@ -16,7 +16,8 @@ Ayrıntılar ve kontrast oranları `00-Tasarim-sistemi.png`'dedir. Metin ve zemi
 | --- | --- | --- |
 | `--primary` | `#B8456E` | Ana butonlar, fiyat ve bağlantı vurgusu (beyaz yazıyla 5,1:1) |
 | `--primary-hover` | `#9A3A5D` | Ana buton üzerine gelindi |
-| `--secondary` | `#F6DCE4` | Pudra: vitrin, sepet rozeti (üzerinde `#3E5646` 6,2:1) |
+| `--secondary` | `#F6DCE4` | Pudra: vitrin, sepet rozeti, ikincil buton (üzerinde `#3E5646` 6,2:1) |
+| `--secondary-hover` | `#EFC7D3` | İkincil buton üzerine gelindi (üzerinde `#3E5646` 5,2:1) |
 | `--accent` | `#E4EDE5` | Açık adaçayı: bilgi rozetleri ve şeritleri (üzerinde `#3E5646` 6,6:1) |
 | `--secondary-foreground`, `--accent-foreground` | `#3E5646` | Pudra ve adaçayı zeminlerdeki yazı |
 | `--success` | `#4A6652` | Adaçayı: başarı, stokta (beyaz yazıyla 6,3:1) |
@@ -27,8 +28,12 @@ Ayrıntılar ve kontrast oranları `00-Tasarim-sistemi.png`'dedir. Metin ve zemi
 | `--muted` | `#F3EFE9` | Yumuşak yüzey |
 | `--sidebar` | `#FAF7F5` | Panel yan menü |
 | `--border`, `--input` | `#EADFE2` | Kenarlık ve giriş alanları |
-| `--warning` | `#9A5B04` | Uyarı |
-| `--destructive` | `#B42318` | Hata ve tehlike |
+| `--warning` | `#9A5B04` | Uyarı (beyaz yazıyla 5,4:1) |
+| `--destructive` | `#B42318` | Hata ve tehlike (beyaz yazıyla 6,5:1) |
+| `--destructive-hover` | `#911B12` | Tehlike butonu üzerine gelindi |
+
+- v0.1'de koyu tema tasarlanmadı; bu tabloda yalnızca açık temanın değerleri vardır (`index.css`'teki `.dark` bloğu için değer yok).
+- `--primary-hover`, `--secondary-hover`, `--destructive-hover` ve `--warning` şu an `index.css`'te tanımlı değildir.
 
 ## Ekran listesi
 
