@@ -178,4 +178,22 @@ public sealed class ProductTests
 
         Assert.True(product.IsInStock);
     }
+
+    [Fact]
+    public void DecreaseStock_reduces_quantity_and_rejects_insufficient_or_non_positive()
+    {
+        var product = NewProduct();
+        var variant = product.AddVariant("M", 3).Value;
+
+        Assert.True(variant.DecreaseStock(2).IsSuccess);
+        Assert.Equal(1, variant.StockQuantity);
+
+        var insufficient = variant.DecreaseStock(2);
+        Assert.True(insufficient.IsFailure);
+        Assert.Equal(CatalogErrors.InsufficientStock, insufficient.Error);
+        Assert.Equal(1, variant.StockQuantity);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => variant.DecreaseStock(0));
+        Assert.Equal(1, variant.StockQuantity);
+    }
 }

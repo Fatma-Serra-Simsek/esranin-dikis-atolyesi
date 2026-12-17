@@ -46,4 +46,7 @@ public static class CatalogErrors
 
     public static readonly Error SlugAlreadyExists =
         Error.Conflict("Catalog.SlugAlreadyExists", "Bu kısa ad başka bir üründe kullanılıyor.");
+
+    public static readonly Error InsufficientStock =
+        Error.Conflict("Catalog.InsufficientStock", "Ürün stoğu yetersiz.");
 }
