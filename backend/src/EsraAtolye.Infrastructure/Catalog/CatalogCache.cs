@@ -45,9 +45,17 @@ public sealed class CatalogCache(IMemoryCache memoryCache, ILogger<CatalogCache>
         return result;
     }
 
-    public void InvalidateProducts() => ResetTokenSource(ref _productsTokenSource);
+    public void InvalidateProducts()
+    {
+        ResetTokenSource(ref _productsTokenSource);
+        logger.LogInformation("Katalog önbelleği temizlendi: {Alan}", CatalogCacheArea.Products);
+    }
 
-    public void InvalidateFabrics() => ResetTokenSource(ref _fabricsTokenSource);
+    public void InvalidateFabrics()
+    {
+        ResetTokenSource(ref _fabricsTokenSource);
+        logger.LogInformation("Katalog önbelleği temizlendi: {Alan}", CatalogCacheArea.Fabrics);
+    }
 
     public void Dispose()
     {

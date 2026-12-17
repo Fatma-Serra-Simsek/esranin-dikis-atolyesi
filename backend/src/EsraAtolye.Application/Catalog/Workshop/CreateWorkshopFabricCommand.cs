@@ -83,7 +83,8 @@ public sealed class CreateWorkshopFabricCommandValidator : AbstractValidator<Cre
 
 internal sealed class CreateWorkshopFabricCommandHandler(
     IRepository<Fabric, Guid> fabricRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<CreateWorkshopFabricCommand, Result<WorkshopFabricDto>>
+    IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache) : ICommandHandler<CreateWorkshopFabricCommand, Result<WorkshopFabricDto>>
 {
     public async Task<Result<WorkshopFabricDto>> Handle(
         CreateWorkshopFabricCommand command,
@@ -119,6 +120,7 @@ internal sealed class CreateWorkshopFabricCommandHandler(
 
         fabricRepository.Add(fabric);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateFabrics();
 
         return Result.Success(WorkshopFabricValidationRules.ToWorkshopDto(fabric));
     }

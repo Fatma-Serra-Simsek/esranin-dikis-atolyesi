@@ -84,7 +84,8 @@ public sealed class UpdateWorkshopFabricCommandValidator : AbstractValidator<Upd
 
 internal sealed class UpdateWorkshopFabricCommandHandler(
     IRepository<Fabric, Guid> fabricRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<UpdateWorkshopFabricCommand, Result<WorkshopFabricDto>>
+    IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache) : ICommandHandler<UpdateWorkshopFabricCommand, Result<WorkshopFabricDto>>
 {
     public async Task<Result<WorkshopFabricDto>> Handle(
         UpdateWorkshopFabricCommand command,
@@ -122,6 +123,7 @@ internal sealed class UpdateWorkshopFabricCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateFabrics();
 
         return Result.Success(WorkshopFabricValidationRules.ToWorkshopDto(fabric));
     }

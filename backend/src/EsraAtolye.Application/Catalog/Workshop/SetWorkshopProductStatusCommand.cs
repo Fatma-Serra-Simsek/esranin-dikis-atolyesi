@@ -9,7 +9,8 @@ public sealed record SetWorkshopProductStatusCommand(Guid Id, bool IsActive) : I
 
 internal sealed class SetWorkshopProductStatusCommandHandler(
     IRepository<Product, Guid> productRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<SetWorkshopProductStatusCommand, Result>
+    IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache) : ICommandHandler<SetWorkshopProductStatusCommand, Result>
 {
     public async Task<Result> Handle(
         SetWorkshopProductStatusCommand command,
@@ -28,6 +29,7 @@ internal sealed class SetWorkshopProductStatusCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateProducts();
         return Result.Success();
     }
 }

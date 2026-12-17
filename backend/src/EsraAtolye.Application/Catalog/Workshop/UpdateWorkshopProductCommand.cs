@@ -74,7 +74,8 @@ public sealed class UpdateWorkshopProductCommandValidator : AbstractValidator<Up
 internal sealed class UpdateWorkshopProductCommandHandler(
     IRepository<Product, Guid> productRepository,
     IProductQueries productQueries,
-    IUnitOfWork unitOfWork) : ICommandHandler<UpdateWorkshopProductCommand, Result<WorkshopProductDto>>
+    IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache) : ICommandHandler<UpdateWorkshopProductCommand, Result<WorkshopProductDto>>
 {
     public async Task<Result<WorkshopProductDto>> Handle(
         UpdateWorkshopProductCommand command,
@@ -129,6 +130,7 @@ internal sealed class UpdateWorkshopProductCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateProducts();
 
         return Result.Success(WorkshopProductValidationRules.ToWorkshopDto(product));
     }
