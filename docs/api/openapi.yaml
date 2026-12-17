@@ -1149,6 +1149,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
   /api/workshop/quote-requests:
     get:
       tags:
@@ -1990,6 +1992,18 @@ components:
             title: Çakışma
             status: 409
             detail: Bu işlem kaydın mevcut durumunda yapılamaz.
+            traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+    PayloadTooLarge:
+      description: İstek gövdesi izin verilen sınırı aşıyor.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://tools.ietf.org/html/rfc9110#section-15.5.14
+            title: İstek boyutu çok büyük
+            status: 413
+            detail: Gönderilen istek izin verilen boyut sınırını aşıyor.
             traceId: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
   schemas:
     Money:

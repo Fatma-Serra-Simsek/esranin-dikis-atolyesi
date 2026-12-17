@@ -11,6 +11,12 @@ public sealed record ListFabricsFilter(
     int Page,
     int PageSize);
 
+public sealed record ListWorkshopFabricsFilter(
+    string? Search,
+    bool? IsActive,
+    int Page,
+    int PageSize);
+
 public interface IFabricQueries
 {
     Task<PagedResult<FabricSummaryDto>> ListFabricsAsync(
@@ -18,4 +24,8 @@ public interface IFabricQueries
         CancellationToken cancellationToken = default);
 
     Task<FabricDetailDto?> GetFabricAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<PagedResult<WorkshopFabricDto>> ListWorkshopFabricsAsync(
+        ListWorkshopFabricsFilter filter,
+        CancellationToken cancellationToken = default);
 }

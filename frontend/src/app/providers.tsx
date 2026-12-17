@@ -1,12 +1,21 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SessionProvider } from '@/features/identity';
+import { isApiError } from '@/shared/api/http';
 import { Toaster } from '@/shared/ui/sonner';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: (failureCount, error) => {
+        if (failureCount >= 1) {
+          return false;
+        }
+        if (isApiError(error) && error.status >= 400 && error.status < 500) {
+          return false;
+        }
+        return true;
+      },
       refetchOnWindowFocus: false,
     },
   },

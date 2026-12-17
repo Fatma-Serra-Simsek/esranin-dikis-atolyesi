@@ -1,4 +1,3 @@
-using System.Globalization;
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Paging;
 using EsraAtolye.Domain.Catalog;
@@ -9,16 +8,6 @@ namespace EsraAtolye.Infrastructure.Catalog;
 
 internal sealed class ProductQueries(AppDbContext dbContext) : IProductQueries
 {
-    private static readonly Dictionary<string, int> StandardSizeOrder = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["XS"] = 0,
-        ["S"] = 1,
-        ["M"] = 2,
-        ["L"] = 3,
-        ["XL"] = 4,
-        ["XXL"] = 5
-    };
-
     public async Task<IReadOnlyList<CategoryDto>> ListCategoriesAsync(CancellationToken cancellationToken = default) =>
         await dbContext.Set<Category>()
             .AsNoTracking()
@@ -135,7 +124,7 @@ internal sealed class ProductQueries(AppDbContext dbContext) : IProductQueries
             return null;
         }
 
-        var sortedVariants = SortVariants(raw.Variants);
+        var sortedVariants = ProductVariantOrdering.Sort(raw.Variants);
 
         return new ProductDetailDto(
             raw.Id,
@@ -150,43 +139,107 @@ internal sealed class ProductQueries(AppDbContext dbContext) : IProductQueries
             raw.CreatedAt);
     }
 
-    private static List<ProductVariantDto> SortVariants(List<ProductVariantDto> variants)
+    public async Task<PagedResult<WorkshopProductDto>> ListWorkshopProductsAsync(
+        ListWorkshopProductsFilter filter,
+        CancellationToken cancellationToken = default)
     {
-        variants.Sort(static (left, right) =>
+        IQueryable<Product> query = dbContext.Set<Product>().AsNoTracking();
+
+        if (filter.IsActive.HasValue)
         {
-            var leftKey = GetSizeSortKey(left.Size);
-            var rightKey = GetSizeSortKey(right.Size);
-
-            var groupCompare = leftKey.Group.CompareTo(rightKey.Group);
-            if (groupCompare != 0)
-            {
-                return groupCompare;
-            }
-
-            var orderCompare = leftKey.Order.CompareTo(rightKey.Order);
-            if (orderCompare != 0)
-            {
-                return orderCompare;
-            }
-
-            return StringComparer.OrdinalIgnoreCase.Compare(left.Size, right.Size);
-        });
-
-        return variants;
-    }
-
-    private static (int Group, int Order) GetSizeSortKey(string size)
-    {
-        if (StandardSizeOrder.TryGetValue(size, out var standardIndex))
-        {
-            return (0, standardIndex);
+            var isActive = filter.IsActive.Value;
+            query = query.Where(p => p.IsActive == isActive);
         }
 
-        if (int.TryParse(size, NumberStyles.None, CultureInfo.InvariantCulture, out var numericSize))
+        if (!string.IsNullOrWhiteSpace(filter.Search))
         {
-            return (1, numericSize);
+            var trimmed = filter.Search.Trim();
+            var normalizedTurkish = EscapeLike(trimmed.Replace('ı', 'i').Replace('İ', 'i'));
+            var namePattern = $"%{normalizedTurkish}%";
+            var slugPattern = $"%{EscapeLike(trimmed.ToLowerInvariant())}%";
+
+            query = query.Where(p =>
+                EF.Functions.ILike(p.Name.Replace("ı", "i").Replace("İ", "i"), namePattern, "\\")
+                || EF.Functions.ILike((string)(object)p.Slug, slugPattern, "\\"));
         }
 
-        return (2, 0);
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var rawItems = await query
+            .OrderByDescending(p => p.CreatedAt)
+            .ThenBy(p => p.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(p => new
+            {
+                p.Id,
+                p.CategoryId,
+                p.Name,
+                Slug = p.Slug.Value,
+                p.Description,
+                p.Price,
+                p.GarmentTemplateId,
+                p.CreatedAt,
+                p.IsActive,
+                Variants = p.Variants
+                    .Select(v => new ProductVariantDto(v.Id, v.Size, v.StockQuantity))
+                    .ToList(),
+                Images = p.Images
+                    .OrderBy(i => i.SortOrder)
+                    .ThenBy(i => i.Id)
+                    .Select(i => new ProductImageDto(i.Id, i.Url, i.SortOrder))
+                    .ToList()
+            })
+            .ToListAsync(cancellationToken);
+
+        var items = rawItems
+            .Select(raw => new WorkshopProductDto(
+                raw.Id,
+                raw.CategoryId,
+                raw.Name,
+                raw.Slug,
+                raw.Description,
+                raw.Price,
+                raw.GarmentTemplateId,
+                ProductVariantOrdering.Sort(raw.Variants),
+                raw.Images,
+                raw.CreatedAt,
+                raw.IsActive))
+            .ToList();
+
+        return new PagedResult<WorkshopProductDto>(items, filter.Page, filter.PageSize, totalCount);
     }
+
+    public Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default) =>
+        dbContext.Set<Category>()
+            .AsNoTracking()
+            .AnyAsync(c => c.Id == categoryId, cancellationToken);
+
+    public Task<bool> SlugExistsAsync(
+        string slug,
+        Guid? excludeProductId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var slugResult = Slug.Create(slug);
+        if (slugResult.IsFailure)
+        {
+            return Task.FromResult(false);
+        }
+
+        var value = slugResult.Value;
+        var query = dbContext.Set<Product>().AsNoTracking().Where(p => p.Slug == value);
+        if (excludeProductId.HasValue)
+        {
+            var excludeId = excludeProductId.Value;
+            query = query.Where(p => p.Id != excludeId);
+        }
+
+        return query.AnyAsync(cancellationToken);
+    }
+
+    private static string EscapeLike(string input) =>
+        input
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("%", "\\%", StringComparison.Ordinal)
+            .Replace("_", "\\_", StringComparison.Ordinal);
 }

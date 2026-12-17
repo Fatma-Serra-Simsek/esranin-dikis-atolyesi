@@ -1,8 +1,11 @@
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Persistence;
+using EsraAtolye.Application.Common.Storage;
 using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure.Catalog;
+using EsraAtolye.Infrastructure.Catalog.Seed;
 using EsraAtolye.Infrastructure.Common.Persistence;
+using EsraAtolye.Infrastructure.Common.Storage;
 using EsraAtolye.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +16,10 @@ namespace EsraAtolye.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string? contentRootPath = null)
     {
         services.AddDbContext<AppDbContext>(options =>
         {
@@ -45,9 +51,14 @@ public static class DependencyInjection
         .AddRoles<ApplicationRole>()
         .AddEntityFrameworkStores<AppDbContext>();
 
+        var resolvedContentRoot = contentRootPath ?? Directory.GetCurrentDirectory();
+
         services.AddMemoryCache();
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ICatalogCache, CatalogCache>();
+        services.AddSingleton<IFileStorage>(sp => new LocalFileStorage(
+            CatalogSeeder.ResolveStorageRoot(sp.GetRequiredService<IConfiguration>(), resolvedContentRoot)));
+        services.AddSingleton<IImageProcessor, SkiaSharpImageProcessor>();
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped<IFabricQueries, FabricQueries>();

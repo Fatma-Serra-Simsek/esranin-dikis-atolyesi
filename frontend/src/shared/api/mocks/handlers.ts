@@ -1,6 +1,7 @@
 import { authHandlers } from './authHandlers';
 import { catalogFabricHandlers } from './catalog-fabrics';
 import { catalogProductHandlers } from './catalog-products';
+import { workshopUploadHandlers } from './workshop-uploads';
 import {
   getAdministrationMock,
   getAssistantMock,
@@ -15,6 +16,7 @@ import {
 
 export const handlers = [
   ...authHandlers,
+  ...workshopUploadHandlers,
   ...catalogProductHandlers,
   ...catalogFabricHandlers,
   ...getIdentityMock(),

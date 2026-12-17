@@ -36,6 +36,7 @@ import type {
   ListWorkshopFabricsParams,
   ListWorkshopProductsParams,
   NotFoundResponse,
+  PayloadTooLargeResponse,
   ProductDetail,
   ProductPage,
   ProductUpsertRequest,
@@ -1672,7 +1673,9 @@ export const uploadWorkshopImage = async (
 export const getUploadWorkshopImageMutationKey = () => ['uploadWorkshopImage'] as const;
 
 export const getUploadWorkshopImageMutationOptions = <
-  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse>,
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | PayloadTooLargeResponse
+  >,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1712,7 +1715,7 @@ export type UploadWorkshopImageMutationResult = NonNullable<
 >;
 export type UploadWorkshopImageMutationBody = UploadWorkshopImageBody;
 export type UploadWorkshopImageMutationError = ErrorType<
-  BadRequestResponse | UnauthorizedResponse | ForbiddenResponse
+  BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | PayloadTooLargeResponse
 >;
 export type UploadWorkshopImageMutationVariables = { data: UploadWorkshopImageBody };
 
@@ -1723,7 +1726,9 @@ export type UploadWorkshopImageMutationVariables = { data: UploadWorkshopImageBo
  * @summary Ürün veya kumaş görseli yükler
  */
 export const useUploadWorkshopImage = <
-  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse>,
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | PayloadTooLargeResponse
+  >,
   TContext = unknown,
 >(
   options?: {

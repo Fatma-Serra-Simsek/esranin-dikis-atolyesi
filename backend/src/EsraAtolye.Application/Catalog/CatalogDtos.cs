@@ -38,6 +38,19 @@ public sealed record ProductDetailDto(
     IReadOnlyList<ProductImageDto> Images,
     DateTimeOffset CreatedAt);
 
+public sealed record WorkshopProductDto(
+    Guid Id,
+    Guid CategoryId,
+    string Name,
+    string Slug,
+    string? Description,
+    decimal Price,
+    Guid? GarmentTemplateId,
+    IReadOnlyList<ProductVariantDto> Variants,
+    IReadOnlyList<ProductImageDto> Images,
+    DateTimeOffset CreatedAt,
+    bool IsActive);
+
 public sealed record FabricSummaryDto(
     Guid Id,
     string Name,
@@ -67,3 +80,17 @@ public sealed record FabricDetailDto(
     string? CareInstructions,
     decimal StockMeters,
     IReadOnlyList<FabricImageDto> Images);
+
+public sealed record WorkshopFabricDto(
+    Guid Id,
+    string Name,
+    string Type,
+    string Color,
+    string Composition,
+    string StretchLevel,
+    string ThicknessLevel,
+    decimal PricePerMeter,
+    string? CareInstructions,
+    decimal StockMeters,
+    IReadOnlyList<FabricImageDto> Images,
+    bool IsActive);

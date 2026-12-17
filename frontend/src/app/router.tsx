@@ -13,6 +13,8 @@ import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
 import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
+import { FabricsPage } from '@/pages/workshop/FabricsPage';
+import { ProductsPage } from '@/pages/workshop/ProductsPage';
 import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
 import { WorkshopLayout } from '@/pages/workshop/WorkshopLayout';
 
@@ -44,7 +46,13 @@ export const router = createBrowserRouter([
         <WorkshopLayout />
       </RequireRole>
     ),
-    children: [{ index: true, element: <WorkshopHomePage /> }],
+    children: [
+      { index: true, element: <WorkshopHomePage /> },
+      { path: 'urunler', element: <ProductsPage /> },
+      { path: 'kumaslar', element: <FabricsPage /> },
+      { path: 'teklifler', element: <ComingSoonPage title="Teklifler" /> },
+      { path: 'siparisler', element: <ComingSoonPage title="Siparişler" /> },
+    ],
   },
   {
     path: '/admin',

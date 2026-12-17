@@ -1,26 +1,40 @@
-import { useSession } from '@/features/identity';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
+
+const SUMMARY_CARDS = [
+  { title: 'Bekleyen teklif', value: '—' },
+  { title: 'Hazırlanacak siparişler', value: '—' },
+  { title: 'Düşük stok: ürün', value: '—' },
+  { title: 'Düşük stok: kumaş', value: '—' },
+] as const;
 
 export function WorkshopHomePage() {
-  const { user } = useSession();
+  useEffect(() => {
+    document.title = 'Özet · Esra paneli';
+  }, []);
 
   return (
-    <section className="max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Esra paneli</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Hoş geldiniz{user ? `, ${user.fullName}` : ''}</CardTitle>
-          <CardDescription>
-            Atölye yönetim ekranları (özet, ürünler, kumaşlar, teklifler ve siparişler) sonraki
-            adımlarda bu panele eklenecektir.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Bu alan yalnızca Workshop ve Admin rollerine açıktır.
-          </p>
-        </CardContent>
-      </Card>
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Özet</h1>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {SUMMARY_CARDS.map((card) => (
+          <Card key={card.title}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {card.title}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-semibold tracking-tight">{card.value}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <p className="text-sm text-muted-foreground">Özet bilgileri yakında</p>
     </section>
   );
 }

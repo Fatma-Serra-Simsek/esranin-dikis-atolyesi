@@ -1,5 +1,6 @@
 using EsraAtolye.Api.Common;
 using EsraAtolye.Application.Common.Messaging;
+using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Domain.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -51,6 +52,31 @@ public sealed class ResultExtensionsTests
         var (_, problem) = Map(new Error("Identity.Test", "Bu e-posta zaten kayıtlı.", type));
 
         Assert.Equal("Bu e-posta zaten kayıtlı.", problem.Detail);
+    }
+
+    [Fact]
+    public void ToProblem_uses_error_message_as_detail_for_single_validation_error()
+    {
+        var (result, problem) = Map(CatalogErrors.ImageTooLarge);
+
+        Assert.Equal(StatusCodes.Status400BadRequest, result.StatusCode);
+        Assert.Equal("Doğrulama hatası", problem.Title);
+        Assert.Equal(CatalogErrors.ImageTooLarge.Message, problem.Detail);
+        Assert.Equal("Catalog.ImageTooLarge", problem.Extensions["code"]);
+    }
+
+    [Fact]
+    public void ToProblem_keeps_default_detail_for_ValidationError()
+    {
+        var error = new ValidationError(new Dictionary<string, string[]>
+        {
+            ["File"] = ["Görsel dosyası zorunludur."]
+        });
+
+        var (result, problem) = Map(error);
+
+        Assert.Equal(StatusCodes.Status400BadRequest, result.StatusCode);
+        Assert.Equal("Gönderilen bilgilerde hata var.", problem.Detail);
     }
 
     [Fact]
