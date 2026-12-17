@@ -74,6 +74,7 @@ internal sealed class CreateWorkshopProductCommandHandler(
     IRepository<Product, Guid> productRepository,
     IProductQueries productQueries,
     IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache,
     TimeProvider timeProvider) : ICommandHandler<CreateWorkshopProductCommand, Result<WorkshopProductDto>>
 {
     public async Task<Result<WorkshopProductDto>> Handle(
@@ -117,6 +118,7 @@ internal sealed class CreateWorkshopProductCommandHandler(
 
         productRepository.Add(product);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateProducts();
 
         return Result.Success(WorkshopProductValidationRules.ToWorkshopDto(product));
     }

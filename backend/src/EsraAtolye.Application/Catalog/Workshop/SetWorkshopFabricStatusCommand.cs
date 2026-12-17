@@ -9,7 +9,8 @@ public sealed record SetWorkshopFabricStatusCommand(Guid Id, bool IsActive) : IC
 
 internal sealed class SetWorkshopFabricStatusCommandHandler(
     IRepository<Fabric, Guid> fabricRepository,
-    IUnitOfWork unitOfWork) : ICommandHandler<SetWorkshopFabricStatusCommand, Result>
+    IUnitOfWork unitOfWork,
+    ICatalogCache catalogCache) : ICommandHandler<SetWorkshopFabricStatusCommand, Result>
 {
     public async Task<Result> Handle(
         SetWorkshopFabricStatusCommand command,
@@ -28,6 +29,7 @@ internal sealed class SetWorkshopFabricStatusCommandHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        catalogCache.InvalidateFabrics();
         return Result.Success();
     }
 }
