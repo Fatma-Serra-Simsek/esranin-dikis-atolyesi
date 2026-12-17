@@ -20,4 +20,9 @@ public sealed class ProductVariant : Entity<Guid>
     public string Size { get; private set; } = string.Empty;
 
     public int StockQuantity { get; private set; }
+
+    internal void UpdateStock(int stockQuantity)
+    {
+        StockQuantity = stockQuantity;
+    }
 }

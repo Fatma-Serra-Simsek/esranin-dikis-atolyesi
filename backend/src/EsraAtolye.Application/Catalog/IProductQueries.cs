@@ -11,6 +11,12 @@ public sealed record ListProductsFilter(
     int Page,
     int PageSize);
 
+public sealed record ListWorkshopProductsFilter(
+    string? Search,
+    bool? IsActive,
+    int Page,
+    int PageSize);
+
 public interface IProductQueries
 {
     Task<IReadOnlyList<CategoryDto>> ListCategoriesAsync(CancellationToken cancellationToken = default);
@@ -20,4 +26,15 @@ public interface IProductQueries
         CancellationToken cancellationToken = default);
 
     Task<ProductDetailDto?> GetProductAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<PagedResult<WorkshopProductDto>> ListWorkshopProductsAsync(
+        ListWorkshopProductsFilter filter,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default);
+
+    Task<bool> SlugExistsAsync(
+        string slug,
+        Guid? excludeProductId = null,
+        CancellationToken cancellationToken = default);
 }
