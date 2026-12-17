@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from 'msw';
@@ -14,7 +14,6 @@ import type {
   CustomOrderDetail,
   CustomOrderPage,
   GarmentTemplate,
-  PaymentInitResponse,
   Quote,
   TemplateOptions,
   UpdateCustomOrderStatusRequest,
@@ -32,7 +31,6 @@ import {
   getListCustomOrdersResponseMock,
   getListDesignTemplatesResponseMock,
   getListWorkshopQuoteRequestsResponseMock,
-  getPayCustomOrderResponseMock,
   getRejectCustomOrderQuoteResponseMock,
   getUpdateWorkshopCustomOrderStatusResponseMock,
 } from './tailoring.faker';
@@ -45,7 +43,6 @@ export {
   getGetCustomOrderResponseMock,
   getApproveCustomOrderQuoteResponseMock,
   getRejectCustomOrderQuoteResponseMock,
-  getPayCustomOrderResponseMock,
   getListWorkshopQuoteRequestsResponseMock,
   getGetWorkshopCustomOrderResponseMock,
   getCreateWorkshopQuoteResponseMock,
@@ -218,30 +215,6 @@ export const getRejectCustomOrderQuoteMockHandler = (
   );
 };
 
-export const getPayCustomOrderMockHandler = (
-  overrideResponse?:
-    | PaymentInitResponse
-    | ((
-        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-      ) => Promise<PaymentInitResponse> | PaymentInitResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post<{ id: string }>(
-    '*/api/custom-orders/:id/pay',
-    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getPayCustomOrderResponseMock(),
-        { status: 201 },
-      );
-    },
-    options,
-  );
-};
-
 export const getListWorkshopQuoteRequestsMockHandler = (
   overrideResponse?:
     | WorkshopCustomOrderPage
@@ -347,7 +320,6 @@ export const getTailoringMock = () => [
   getGetCustomOrderMockHandler(),
   getApproveCustomOrderQuoteMockHandler(),
   getRejectCustomOrderQuoteMockHandler(),
-  getPayCustomOrderMockHandler(),
   getListWorkshopQuoteRequestsMockHandler(),
   getGetWorkshopCustomOrderMockHandler(),
   getCreateWorkshopQuoteMockHandler(),

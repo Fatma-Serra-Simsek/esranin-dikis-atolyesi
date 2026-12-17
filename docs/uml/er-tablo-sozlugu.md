@@ -21,7 +21,7 @@ Bu sözlük [`er.puml`](er.puml) diyagramıyla birlikte güncellenir. Diyagramı
 | Catalog | `categories`, `products`, `product_variants`, `product_images`, `fabrics`, `fabric_images` |
 | Cart | `carts`, `cart_items` |
 | Ordering | `addresses`, `orders`, `order_items` |
-| Payments | `payments` |
+| Payments | `payments`, `payment_items` |
 | Tailoring | `garment_templates`, `template_options`, `template_measurements`, `custom_designs`, `custom_design_selections`, `custom_orders`, `quotes`, `custom_order_status_history` |
 | Measurement | `measurement_profiles`, `measurement_values` |
 | Administration | `site_settings`, `audit_logs` |
@@ -167,15 +167,19 @@ Sepet. Üye sepeti user_id ile, misafir sepeti guest_token ile bulunur; ikisinde
 | `guest_token` | `text` | Evet | UQ | Misafir sepeti anahtarı (X-Guest-Token başlığı); benzersiz |
 | `updated_at` | `timestamptz` | Hayır |  | Son değişiklik zamanı |
 
+**İndeksler:** `ix_carts_guest_token` (benzersiz), `ix_carts_user_id` (`user_id IS NOT NULL` koşuluyla kısmi benzersiz; bir üyenin en fazla bir sepeti olur).
+
 ### `cart_items`
 
-Sepetteki ürün kalemleri.
+Sepetteki ürün ve özel dikim kalemleri. `product_variant_id` ve `custom_order_id` sütunlarından tam olarak biri doludur (`CHECK`).
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `cart_id` | `uuid` | Hayır | FK | carts.id |
-| `product_variant_id` | `uuid` | Hayır | FK (modül dışı) | Catalog.product_variants.id |
+| `kind` | `text` | Hayır |  | Satır türü (`Product`, `CustomOrder`) |
+| `product_variant_id` | `uuid` | Evet | FK (modül dışı) | Catalog.product_variants.id; `kind = Product` iken dolu |
+| `custom_order_id` | `uuid` | Evet | FK (modül dışı) | Tailoring.custom_orders.id; `kind = CustomOrder` iken dolu |
 | `quantity` | `int` | Hayır |  | Adet |
 
 ## Ordering
@@ -208,24 +212,30 @@ Hazır ürün siparişleri. Adres, sipariş anındaki haliyle kopyalanır.
 | `order_no` | `text` | Hayır | UQ | Müşteriye gösterilen sipariş numarası; benzersiz |
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `status` | `text` | Hayır |  | Durum: PendingPayment, Paid, Preparing, Shipped, Delivered; son durum Cancelled |
+| `shipping_mode` | `text` | Hayır |  | Gönderim türü (`Together`, `Separate`) |
 | `subtotal` | `numeric(10,2)` | Hayır |  | Ara toplam |
 | `shipping_fee` | `numeric(10,2)` | Hayır |  | Kargo ücreti |
 | `total` | `numeric(10,2)` | Hayır |  | Genel toplam |
 | `shipping_address` | `jsonb` | Hayır |  | Teslimat adresinin sipariş anındaki kopyası (snapshot) |
 | `tracking_no` | `text` | Evet |  | Kargo takip numarası |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
+| `paid_at` | `timestamptz` | Evet |  | Ödeme alınma zamanı (`listOrders` yalnızca dolu olanları döner) |
+
+**İndeksler:** `ix_orders_order_no` (benzersiz), `ix_orders_user_id_created_at` (`user_id`, `created_at`).
 
 ### `order_items`
 
-Sipariş kalemleri. Ürün adı, beden ve fiyat sipariş anındaki haliyle kopyalanır.
+Sipariş kalemleri. Ürün/model adı, beden ve fiyat sipariş anındaki haliyle kopyalanır. `product_variant_id` ve `custom_order_id` sütunlarından tam olarak biri doludur (`CHECK`).
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
 | `order_id` | `uuid` | Hayır | FK | orders.id |
-| `product_variant_id` | `uuid` | Hayır | FK (modül dışı) | Catalog.product_variants.id |
-| `product_name` | `text` | Hayır |  | Ürün adı (snapshot) |
-| `size` | `text` | Hayır |  | Beden (snapshot) |
+| `kind` | `text` | Hayır |  | Satır türü (`Product`, `CustomOrder`) |
+| `product_variant_id` | `uuid` | Evet | FK (modül dışı) | Catalog.product_variants.id; `kind = Product` iken dolu |
+| `custom_order_id` | `uuid` | Evet | FK (modül dışı) | Tailoring.custom_orders.id; `kind = CustomOrder` iken dolu |
+| `product_name` | `text` | Hayır |  | Ürün adı; özel dikim satırında model adı (snapshot) |
+| `size` | `text` | Evet |  | Beden (snapshot); özel dikim satırında boş |
 | `unit_price` | `numeric(10,2)` | Hayır |  | Birim fiyat (snapshot) |
 | `quantity` | `int` | Hayır |  | Adet |
 
@@ -235,18 +245,31 @@ iyzico ödemeleri.
 
 ### `payments`
 
-Ödeme kayıtları. Hazır ürün siparişi ya da özel sipariş için açılır; order_id ve custom_order_id'den tam olarak biri dolu olur.
+Ödeme kayıtları. Tüm ödemeler (hazır ürün ve sepete eklenen özel dikim) `orders` üzerinden alınır.
 
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
-| `order_id` | `uuid` | Evet | FK (modül dışı) | Ordering.orders.id |
-| `custom_order_id` | `uuid` | Evet | FK (modül dışı) | Tailoring.custom_orders.id |
-| `provider` | `text` | Hayır |  | Ödeme sağlayıcı (iyzico) |
+| `order_id` | `uuid` | Hayır | FK (modül dışı) | Ordering.orders.id |
+| `provider` | `text` | Hayır |  | Ödeme sağlayıcı (iyzico, Fake) |
 | `provider_payment_id` | `text` | Evet |  | Sağlayıcıdaki ödeme kimliği |
 | `amount` | `numeric(10,2)` | Hayır |  | Tutar |
-| `status` | `text` | Hayır |  | Durum (Pending, Succeeded, Failed) |
+| `status` | `text` | Hayır |  | Durum (Pending, Succeeded, Failed, Refunded, PartiallyRefunded) |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
+
+### `payment_items`
+
+Ödemedeki kalemler ve sağlayıcı işlem numaraları (kısmi iade takibi için).
+
+| Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
+| --- | --- | --- | --- | --- |
+| `id` | `uuid` | Hayır | PK | Birincil anahtar |
+| `payment_id` | `uuid` | Hayır | FK | payments.id |
+| `item_type` | `text` | Hayır |  | Kalem türü (`OrderItem`, `Shipping`) |
+| `item_ref` | `text` | Hayır |  | İlgili sipariş kalemi kimliği veya kargo anahtarı |
+| `amount` | `numeric(10,2)` | Hayır |  | Kalem tutarı |
+| `transaction_id` | `text` | Evet |  | Sağlayıcıdaki kalem işlem numarası (`paymentTransactionId`) |
+| `refunded_at` | `timestamptz` | Evet |  | Kalem iade zamanı |
 
 ## Tailoring
 

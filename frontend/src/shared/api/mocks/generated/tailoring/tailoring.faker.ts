@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { faker } from '@faker-js/faker';
 
@@ -11,7 +11,6 @@ import type {
   CustomOrderDetail,
   CustomOrderPage,
   GarmentTemplate,
-  PaymentInitResponse,
   Quote,
   TemplateOptions,
   WorkshopCustomOrderDetail,
@@ -279,17 +278,6 @@ export const getRejectCustomOrderQuoteResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
-  ...overrideResponse,
-});
-
-export const getPayCustomOrderResponseMock = (
-  overrideResponse: Partial<Extract<PaymentInitResponse, object>> = {},
-): PaymentInitResponse => ({
-  orderId: 'd9a0e1f2-0009-4c3d-8e7f-90abcdef1234',
-  customOrderId: null,
-  paymentId: 'a8d9b0c1-0018-4f2a-9b6c-234567890123',
-  amount: 1339.9,
-  checkoutFormContent: '<script type="text/javascript">/* iyzico ödeme formu */</script>',
   ...overrideResponse,
 });
 

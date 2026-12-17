@@ -3,9 +3,12 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
+import type { ShippingMode } from './shippingMode';
 
 export interface CheckoutRequest {
   addressId: string;
+  /** Gönderim seçeneği; boş veya null bırakılırsa Together kabul edilir. */
+  shippingMode?: ShippingMode | null;
 }

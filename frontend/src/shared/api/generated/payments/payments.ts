@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation } from '@tanstack/react-query';
 import type {
@@ -60,7 +60,7 @@ export const getHandleIyzicoCallbackUrl = () => {
 };
 
 /**
- * iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Hazır ürün siparişinde ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
+ * iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş Paid durumuna geçer. Ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
  * @summary iyzico ödeme sonucunu işler
  */
 export const handleIyzicoCallback = async (
@@ -124,7 +124,7 @@ export type HandleIyzicoCallbackMutationError = ErrorType<void | BadRequestRespo
 export type HandleIyzicoCallbackMutationVariables = { data: HandleIyzicoCallbackBody };
 
 /**
- * iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Hazır ürün siparişinde ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
+ * iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş Paid durumuna geçer. Ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
  * @summary iyzico ödeme sonucunu işler
  */
 export const useHandleIyzicoCallback = <

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { faker } from '@faker-js/faker';
 
@@ -61,7 +61,6 @@ export const getCheckoutResponseMock = (
   overrideResponse: Partial<Extract<PaymentInitResponse, object>> = {},
 ): PaymentInitResponse => ({
   orderId: 'd9a0e1f2-0009-4c3d-8e7f-90abcdef1234',
-  customOrderId: null,
   paymentId: 'a8d9b0c1-0018-4f2a-9b6c-234567890123',
   amount: 1339.9,
   checkoutFormContent: '<script type="text/javascript">/* iyzico ödeme formu */</script>',
@@ -101,8 +100,11 @@ export const getGetOrderResponseMock = (
   id: 'd9a0e1f2-0009-4c3d-8e7f-90abcdef1234',
   orderNo: 'ES-2026-000123',
   status: 'Paid',
+  shippingMode: 'Together',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productName: 'Keten Yazlık Elbise',
     size: 'M',
     unitPrice: 1249.9,
@@ -160,8 +162,11 @@ export const getUpdateWorkshopOrderStatusResponseMock = (
   id: 'd9a0e1f2-0009-4c3d-8e7f-90abcdef1234',
   orderNo: 'ES-2026-000123',
   status: 'Paid',
+  shippingMode: 'Together',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productName: 'Keten Yazlık Elbise',
     size: 'M',
     unitPrice: 1249.9,

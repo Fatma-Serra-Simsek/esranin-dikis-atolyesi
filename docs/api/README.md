@@ -1,6 +1,6 @@
 # API sözleşmesi
 
-[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.1.2). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
+[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.2.0). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
 
 ## Görüntüleme
 
@@ -69,3 +69,17 @@ Sözleşme ile ekran taslakları arasındaki uyuşmazlıklar için takım lideri
 | 2026-12-07 | Takım lideri | Ret nedeni (`RejectQuoteRequest`) ve durum notu (`note`) çıkarıldı; ER'de karşılıkları yoktu. |
 | 2026-12-07 | Takım lideri | Ürün formu (15): `slug` isteğe bağlı, boşsa sunucu addan üretir. Şablon alanı (`garmentTemplateId`) forma eklenir. Kategoride (21) değişiklik yok. |
 | 2026-12-07 | Takım lideri | Kullanılmayan `PaymentStatus` şeması silindi; ödeme sonucu yönlendirme adresindeki `status` ile bildirilir. |
+
+## Sürüm 0.2.0 değişiklikleri (17 Aralık kararı, g5-00)
+
+Özel dikim satırlarının sepet ve sipariş üzerinden ödenebilmesi ve iki gönderim seçeneğinin (`Together`, `Separate`) desteklenmesi için yapılan değişiklikler:
+
+| Tür | Değişiklik |
+| --- | --- |
+| Eklendi | `CartItemKind` (`Product`, `CustomOrder`), `ShippingMode` (`Together`, `Separate`), `ShippingOption` (`mode`, `shippingFee`, `total`) ve `AddCustomOrderToCartRequest` şemaları. |
+| Değişti (kırıcı) | `CartItem`: `kind` ve `customOrderId` eklendi; `productVariantId`, `productId`, `customOrderId` ve `size` null olabilir türde tanımlandı (`productName` özel dikim satırında model adı). |
+| Değişti | `Cart`: `shippingOptions` dizisi eklendi; `shippingFee` ve `total`, `Together` seçeneğinin değerleridir. |
+| Değişti | `CheckoutRequest`: isteğe bağlı/null olabilir `shippingMode` eklendi (boşsa `Together`); `/api/checkout` açıklamasına gönderim başına kargo kuralı eklendi. |
+| Değişti (kırıcı) | `OrderItem`: `kind` ve `customOrderId` eklendi; `productVariantId` ve `size` null olabilir. `OrderDetail`'e `shippingMode` eklendi. |
+| Eklendi | `POST /api/cart/custom-orders` (`addCustomOrderToCart`, G7'de yazılır). |
+| Kaldırıldı (kırıcı) | `POST /api/custom-orders/{id}/pay` (`payCustomOrder`) ve `PaymentInitResponse.customOrderId` kaldırıldı; `PaymentInitResponse.orderId` zorunlu ve null olamaz. `approveCustomOrderQuote` açıklamasına "Onaylanan teklif sepete eklenerek ödenir" notu eklendi. |
