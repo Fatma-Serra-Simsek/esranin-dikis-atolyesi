@@ -12,6 +12,9 @@ public class AppDbContext(DbContextOptions options) : IdentityDbContext<Applicat
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        modelBuilder.HasSequence<long>("order_no_seq", "ordering")
+            .StartsAt(1)
+            .IncrementsBy(1);
 
         // Domain olayları bellekte tutulur, veritabanına yazılmaz.
         foreach (var entityType in modelBuilder.Model.GetEntityTypes().ToList())
