@@ -131,4 +131,94 @@ public sealed class Fabric : AggregateRoot<Guid>
         _images.Add(image);
         return Result.Success(image);
     }
+
+    public Result Update(
+        string? name,
+        string? type,
+        string? color,
+        string? composition,
+        StretchLevel stretchLevel,
+        ThicknessLevel thicknessLevel,
+        string? careInstructions,
+        decimal pricePerMeter,
+        decimal stockMeters)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return Result.Failure(CatalogErrors.InvalidName);
+        }
+
+        if (string.IsNullOrWhiteSpace(type))
+        {
+            return Result.Failure(CatalogErrors.MissingFabricDetail("Kumaş türü"));
+        }
+
+        if (string.IsNullOrWhiteSpace(color))
+        {
+            return Result.Failure(CatalogErrors.MissingFabricDetail("Kumaş rengi"));
+        }
+
+        if (string.IsNullOrWhiteSpace(composition))
+        {
+            return Result.Failure(CatalogErrors.MissingFabricDetail("Kumaş karışımı"));
+        }
+
+        if (pricePerMeter < 0)
+        {
+            return Result.Failure(CatalogErrors.InvalidPrice);
+        }
+
+        if (stockMeters < 0)
+        {
+            return Result.Failure(CatalogErrors.NegativeStock);
+        }
+
+        Name = name.Trim();
+        Type = type.Trim();
+        Color = color.Trim();
+        Composition = composition.Trim();
+        StretchLevel = stretchLevel;
+        ThicknessLevel = thicknessLevel;
+        CareInstructions = string.IsNullOrWhiteSpace(careInstructions) ? null : careInstructions.Trim();
+        PricePerMeter = pricePerMeter;
+        StockMeters = stockMeters;
+        return Result.Success();
+    }
+
+    /// <summary>Görselleri istekteki sırayla yeniden yazar.</summary>
+    public Result SetImages(IEnumerable<string> urls)
+    {
+        ArgumentNullException.ThrowIfNull(urls);
+
+        var trimmedUrls = new List<string>();
+        foreach (var url in urls)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return Result.Failure(CatalogErrors.InvalidImageUrl);
+            }
+
+            trimmedUrls.Add(url.Trim());
+        }
+
+        _images.Clear();
+        for (var i = 0; i < trimmedUrls.Count; i++)
+        {
+            _images.Add(new FabricImage(Guid.NewGuid(), Id, trimmedUrls[i], i));
+        }
+
+        return Result.Success();
+    }
+
+    public Result Activate()
+    {
+        IsActive = true;
+        return Result.Success();
+    }
+
+    public Result Deactivate()
+    {
+        IsActive = false;
+        return Result.Success();
+    }
 }

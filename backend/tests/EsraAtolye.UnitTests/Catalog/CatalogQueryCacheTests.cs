@@ -161,6 +161,20 @@ public sealed class CatalogQueryCacheTests
             return Task.FromResult<ProductDetailDto?>(new ProductDetailDto(
                 id, Guid.NewGuid(), "Elbise", "elbise", null, 100m, null, [], [], DateTimeOffset.UtcNow));
         }
+
+        public Task<PagedResult<WorkshopProductDto>> ListWorkshopProductsAsync(
+            ListWorkshopProductsFilter filter,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PagedResult<WorkshopProductDto>([], filter.Page, filter.PageSize, 0));
+
+        public Task<bool> CategoryExistsAsync(Guid categoryId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
+
+        public Task<bool> SlugExistsAsync(
+            string slug,
+            Guid? excludeProductId = null,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
     }
 
     private sealed class StubFabricQueries : IFabricQueries
@@ -188,5 +202,10 @@ public sealed class CatalogQueryCacheTests
             return Task.FromResult<FabricDetailDto?>(new FabricDetailDto(
                 id, "Keten", "Keten", "Bej", "%100 keten", "None", "Medium", 300m, null, 10m, []));
         }
+
+        public Task<PagedResult<WorkshopFabricDto>> ListWorkshopFabricsAsync(
+            ListWorkshopFabricsFilter filter,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PagedResult<WorkshopFabricDto>([], filter.Page, filter.PageSize, 0));
     }
 }

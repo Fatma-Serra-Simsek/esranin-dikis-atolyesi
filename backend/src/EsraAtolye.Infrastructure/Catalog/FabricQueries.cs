@@ -102,6 +102,55 @@ internal sealed class FabricQueries(AppDbContext dbContext) : IFabricQueries
                     .ToList()))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<PagedResult<WorkshopFabricDto>> ListWorkshopFabricsAsync(
+        ListWorkshopFabricsFilter filter,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Fabric> query = dbContext.Set<Fabric>().AsNoTracking();
+
+        if (filter.IsActive.HasValue)
+        {
+            var isActive = filter.IsActive.Value;
+            query = query.Where(f => f.IsActive == isActive);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var escaped = EscapeLike(filter.Search.Trim().Replace('ı', 'i').Replace('İ', 'i'));
+            var pattern = $"%{escaped}%";
+            query = query.Where(f => EF.Functions.ILike(
+                f.Name.Replace("ı", "i").Replace("İ", "i"), pattern, "\\"));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderBy(f => f.Name)
+            .ThenBy(f => f.Id)
+            .Skip((filter.Page - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .Select(f => new WorkshopFabricDto(
+                f.Id,
+                f.Name,
+                f.Type,
+                f.Color,
+                f.Composition,
+                f.StretchLevel.ToString(),
+                f.ThicknessLevel.ToString(),
+                f.PricePerMeter,
+                f.CareInstructions,
+                f.StockMeters,
+                f.Images
+                    .OrderBy(i => i.SortOrder)
+                    .ThenBy(i => i.Id)
+                    .Select(i => new FabricImageDto(i.Id, i.Url, i.SortOrder))
+                    .ToList(),
+                f.IsActive))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<WorkshopFabricDto>(items, filter.Page, filter.PageSize, totalCount);
+    }
+
     private static string EscapeLike(string input) =>
         input
             .Replace("\\", "\\\\", StringComparison.Ordinal)

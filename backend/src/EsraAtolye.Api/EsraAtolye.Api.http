@@ -23,3 +23,127 @@ GET {{EsraAtolye.Api_HostAddress}}/api/fabrics?type=Keten&color=Bej&composition=
 GET {{EsraAtolye.Api_HostAddress}}/api/fabrics/30000000-0000-4000-8000-000000000001
 
 ###
+
+@workshopToken = <WORKSHOP_JWT_TOKEN>
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/uploads
+Authorization: Bearer {{workshopToken}}
+Content-Type: multipart/form-data; boundary=WorkshopUploadBoundary
+
+--WorkshopUploadBoundary
+Content-Disposition: form-data; name="target"
+
+Product
+--WorkshopUploadBoundary
+Content-Disposition: form-data; name="file"; filename="ornek.jpg"
+Content-Type: image/jpeg
+
+< ./ornek.jpg
+--WorkshopUploadBoundary--
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/products?page=1&pageSize=20
+Authorization: Bearer {{workshopToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/products
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "categoryId": "10000000-0000-4000-8000-000000000001",
+  "name": "Çiçekli Şile Bezi Gömlek",
+  "description": "%100 pamuk şile bezi gömlek.",
+  "price": 1249.90,
+  "garmentTemplateId": null,
+  "variants": [
+    { "size": "S", "stockQuantity": 3 },
+    { "size": "M", "stockQuantity": 5 }
+  ],
+  "imageUrls": []
+}
+
+###
+
+PUT {{EsraAtolye.Api_HostAddress}}/api/workshop/products/20000000-0000-4000-8000-000000000001
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "categoryId": "10000000-0000-4000-8000-000000000001",
+  "name": "Güncellenmiş Ürün",
+  "description": "Güncellenmiş açıklama.",
+  "price": 1350.00,
+  "garmentTemplateId": null,
+  "variants": [
+    { "size": "M", "stockQuantity": 8 }
+  ],
+  "imageUrls": []
+}
+
+###
+
+PATCH {{EsraAtolye.Api_HostAddress}}/api/workshop/products/20000000-0000-4000-8000-000000000001/status
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/fabrics?page=1&pageSize=20
+Authorization: Bearer {{workshopToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/fabrics
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "name": "Doğal Bej Keten",
+  "type": "Keten",
+  "color": "Bej",
+  "composition": "%100 keten",
+  "stretchLevel": "None",
+  "thicknessLevel": "Medium",
+  "careInstructions": "30°C'de yıkayın.",
+  "pricePerMeter": 320.00,
+  "stockMeters": 18.50,
+  "imageUrls": []
+}
+
+###
+
+PUT {{EsraAtolye.Api_HostAddress}}/api/workshop/fabrics/30000000-0000-4000-8000-000000000001
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "name": "Doğal Bej Keten (Güncel)",
+  "type": "Keten",
+  "color": "Bej",
+  "composition": "%100 keten",
+  "stretchLevel": "Low",
+  "thicknessLevel": "Medium",
+  "careInstructions": "30°C'de yıkayın, ters ütüleyin.",
+  "pricePerMeter": 340.00,
+  "stockMeters": 12.25,
+  "imageUrls": []
+}
+
+###
+
+PATCH {{EsraAtolye.Api_HostAddress}}/api/workshop/fabrics/30000000-0000-4000-8000-000000000001/status
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+###
