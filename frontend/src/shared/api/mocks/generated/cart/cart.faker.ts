@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { faker } from '@faker-js/faker';
 
@@ -15,7 +15,9 @@ export const getGetCartResponseMock = (
   id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
     productName: 'Keten Yazlık Elbise',
     size: 'M',
@@ -28,6 +30,10 @@ export const getGetCartResponseMock = (
   subtotal: 1249.9,
   shippingFee: 90,
   total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
   updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });
@@ -38,7 +44,9 @@ export const getAddCartItemResponseMock = (
   id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
     productName: 'Keten Yazlık Elbise',
     size: 'M',
@@ -51,6 +59,10 @@ export const getAddCartItemResponseMock = (
   subtotal: 1249.9,
   shippingFee: 90,
   total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
   updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });
@@ -61,7 +73,9 @@ export const getUpdateCartItemResponseMock = (
   id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
     productName: 'Keten Yazlık Elbise',
     size: 'M',
@@ -74,6 +88,10 @@ export const getUpdateCartItemResponseMock = (
   subtotal: 1249.9,
   shippingFee: 90,
   total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
   updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });
@@ -84,7 +102,9 @@ export const getRemoveCartItemResponseMock = (
   id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
     productName: 'Keten Yazlık Elbise',
     size: 'M',
@@ -97,6 +117,39 @@ export const getRemoveCartItemResponseMock = (
   subtotal: 1249.9,
   shippingFee: 90,
   total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
+  updatedAt: '2026-12-06T10:15:00Z',
+  ...overrideResponse,
+});
+
+export const getAddCustomOrderToCartResponseMock = (
+  overrideResponse: Partial<Extract<Cart, object>> = {},
+): Cart => ({
+  id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
+  items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
+    id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
+    productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
+    productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
+    productName: 'Keten Yazlık Elbise',
+    size: 'M',
+    imageUrl: '/uploads/products/keten-elbise-1.jpg',
+    unitPrice: 1249.9,
+    quantity: 1,
+    lineTotal: 1249.9,
+  })),
+  itemCount: 1,
+  subtotal: 1249.9,
+  shippingFee: 90,
+  total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
   updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });
@@ -107,7 +160,9 @@ export const getMergeCartResponseMock = (
   id: 'a6d7b8c9-0006-4f0a-9b4c-67890abcdef1',
   items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(() => ({
     id: 'b7e8c9d0-0007-4a1b-8c5d-7890abcdef12',
+    kind: 'Product',
     productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+    customOrderId: null,
     productId: 'c2f3d4e5-0002-4b6c-9d0e-234567890abc',
     productName: 'Keten Yazlık Elbise',
     size: 'M',
@@ -120,6 +175,10 @@ export const getMergeCartResponseMock = (
   subtotal: 1249.9,
   shippingFee: 90,
   total: 1339.9,
+  shippingOptions: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({ mode: 'Together', shippingFee: 90, total: 1339.9 })),
   updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });

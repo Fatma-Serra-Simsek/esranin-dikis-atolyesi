@@ -3,15 +3,21 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from 'msw';
 
-import type { AddCartItemRequest, Cart, UpdateCartItemRequest } from '../../../generated/model';
+import type {
+  AddCartItemRequest,
+  AddCustomOrderToCartRequest,
+  Cart,
+  UpdateCartItemRequest,
+} from '../../../generated/model';
 
 import {
   getAddCartItemResponseMock,
+  getAddCustomOrderToCartResponseMock,
   getGetCartResponseMock,
   getMergeCartResponseMock,
   getRemoveCartItemResponseMock,
@@ -23,6 +29,7 @@ export {
   getAddCartItemResponseMock,
   getUpdateCartItemResponseMock,
   getRemoveCartItemResponseMock,
+  getAddCustomOrderToCartResponseMock,
   getMergeCartResponseMock,
 } from './cart.faker';
 
@@ -118,6 +125,30 @@ export const getRemoveCartItemMockHandler = (
   );
 };
 
+export const getAddCustomOrderToCartMockHandler = (
+  overrideResponse?:
+    | Cart
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, AddCustomOrderToCartRequest>>[0],
+      ) => Promise<Cart> | Cart),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, AddCustomOrderToCartRequest>(
+    '*/api/cart/custom-orders',
+    async (info: Parameters<HttpResponseResolver<PathParams, AddCustomOrderToCartRequest>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getAddCustomOrderToCartResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getMergeCartMockHandler = (
   overrideResponse?: Cart | ((info: Parameters<HttpResponseResolver>[0]) => Promise<Cart> | Cart),
   options?: RequestHandlerOptions,
@@ -142,5 +173,6 @@ export const getCartMock = () => [
   getAddCartItemMockHandler(),
   getUpdateCartItemMockHandler(),
   getRemoveCartItemMockHandler(),
+  getAddCustomOrderToCartMockHandler(),
   getMergeCartMockHandler(),
 ];

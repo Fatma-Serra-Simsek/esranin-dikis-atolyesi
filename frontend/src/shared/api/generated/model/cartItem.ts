@@ -3,17 +3,41 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
+import type { CartItemKind } from './cartItemKind';
 import type { Money } from './money';
 
+/**
+ * Sepet satırı. Hazır ürün satırında productVariantId ve productId, özel dikim satırında customOrderId doludur.
+ */
 export interface CartItem {
   id: string;
-  productVariantId: string;
-  productId: string;
+  kind: CartItemKind;
+  /**
+   * Hazır ürün satırında ürün varyantı kimliği; özel dikim satırında null.
+   * @nullable
+   */
+  productVariantId: string | null;
+  /**
+   * Özel dikim satırında özel sipariş kimliği; hazır ürün satırında null.
+   * @nullable
+   */
+  customOrderId: string | null;
+  /**
+   * Hazır ürün satırında ürün kimliği; özel dikim satırında null.
+   * @nullable
+   */
+  productId: string | null;
+  /** Ürün adı; özel dikim satırında model adı. */
   productName: string;
-  size: string;
-  imageUrl?: string;
+  /**
+   * Hazır ürün satırında beden; özel dikim satırında null.
+   * @nullable
+   */
+  size: string | null;
+  /** @nullable */
+  imageUrl?: string | null;
   unitPrice: Money;
   /** @minimum 1 */
   quantity: number;

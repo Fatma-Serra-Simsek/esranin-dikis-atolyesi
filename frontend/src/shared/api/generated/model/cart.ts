@@ -3,19 +3,22 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import type { CartItem } from './cartItem';
 import type { Money } from './money';
+import type { ShippingOption } from './shippingOption';
 
 export interface Cart {
   id: string;
   items: CartItem[];
   itemCount: number;
   subtotal: Money;
-  /** Sunucu, site ayarlarındaki kargo ücreti ve ücretsiz kargo eşiğine göre hesaplar; sepet boşsa 0. */
+  /** Together seçeneğinin kargo ücreti; sepet boşsa 0. */
   shippingFee: Money;
-  /** Ara toplam + kargo ücreti. */
+  /** Together seçeneğinin toplam tutarı (ara toplam + kargo ücreti). */
   total: Money;
+  /** Sepet için geçerli gönderim seçenekleri (tek satır türü varsa yalnızca Together). */
+  shippingOptions: ShippingOption[];
   updatedAt: string;
 }

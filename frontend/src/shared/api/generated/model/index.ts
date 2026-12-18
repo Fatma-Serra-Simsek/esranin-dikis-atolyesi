@@ -3,11 +3,12 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 
 export * from './activeStatusRequest';
 export * from './addCartItemRequest';
+export * from './addCustomOrderToCartRequest';
 export * from './address';
 export * from './addressRequest';
 export * from './adminUser';
@@ -21,6 +22,7 @@ export * from './authResponse';
 export * from './badRequestResponse';
 export * from './cart';
 export * from './cartItem';
+export * from './cartItemKind';
 export * from './category';
 export * from './categoryRequest';
 export * from './chatMessage';
@@ -92,6 +94,8 @@ export * from './registerRequest';
 export * from './role';
 export * from './selectedOption';
 export * from './shippingAddress';
+export * from './shippingMode';
+export * from './shippingOption';
 export * from './siteSetting';
 export * from './stretchLevel';
 export * from './systemStatus';

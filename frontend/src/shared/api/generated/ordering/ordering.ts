@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -230,7 +230,7 @@ export const createAddress = async (
 export const getCreateAddressMutationKey = () => ['createAddress'] as const;
 
 export const getCreateAddressMutationOptions = <
-  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ConflictResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -267,12 +267,14 @@ export const getCreateAddressMutationOptions = <
 
 export type CreateAddressMutationResult = NonNullable<Awaited<ReturnType<typeof createAddress>>>;
 export type CreateAddressMutationBody = AddressRequest;
-export type CreateAddressMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>;
+export type CreateAddressMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | ConflictResponse
+>;
 export type CreateAddressMutationVariables = { data: AddressRequest };
 
 /** @summary Yeni adres ekler */
 export const useCreateAddress = <
-  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ConflictResponse>,
   TContext = unknown,
 >(
   options?: {
@@ -471,6 +473,8 @@ export const getCheckoutUrl = () => {
 /**
  * Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
  *
+ * Kargo kuralı: kargo ücreti gönderim başına hesaplanır; ücretsiz kargo eşiği her gönderimin kendi ara toplamına göre uygulanır (`Together`: tek gönderim, `Separate`: hazır ürünler ve özel dikim ayrı iki gönderim).
+ *
  * Ödeme başarısız olursa "Tekrar dene" bu ucu yeniden çağırır. Kurallar:
  *
  * 1. Sepet yalnızca ödeme başarılı olunca boşalır.
@@ -540,6 +544,8 @@ export type CheckoutMutationVariables = { data: CheckoutRequest };
 /**
  * Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
  *
+ * Kargo kuralı: kargo ücreti gönderim başına hesaplanır; ücretsiz kargo eşiği her gönderimin kendi ara toplamına göre uygulanır (`Together`: tek gönderim, `Separate`: hazır ürünler ve özel dikim ayrı iki gönderim).
+ *
  * Ödeme başarısız olursa "Tekrar dene" bu ucu yeniden çağırır. Kurallar:
  *
  * 1. Sepet yalnızca ödeme başarılı olunca boşalır.
@@ -604,7 +610,7 @@ export const getListOrdersQueryKey = (params?: ListOrdersParams) => {
 
 export const getListOrdersQueryOptions = <
   TData = Awaited<ReturnType<typeof listOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListOrdersParams,
   options?: {
@@ -627,12 +633,12 @@ export const getListOrdersQueryOptions = <
 };
 
 export type ListOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof listOrders>>>;
-export type ListOrdersQueryError = ErrorType<UnauthorizedResponse>;
+export type ListOrdersQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>;
 
 /** @summary Kullanıcının siparişlerini listeler */
 export function useListOrders<
   TData = Awaited<ReturnType<typeof listOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params: undefined | ListOrdersParams,
   options: {
@@ -652,7 +658,7 @@ export function useListOrders<
 /** @summary Kullanıcının siparişlerini listeler */
 export function useListOrders<
   TData = Awaited<ReturnType<typeof listOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListOrdersParams,
   options?: {
@@ -672,7 +678,7 @@ export function useListOrders<
 /** @summary Kullanıcının siparişlerini listeler */
 export function useListOrders<
   TData = Awaited<ReturnType<typeof listOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListOrdersParams,
   options?: {
@@ -684,7 +690,7 @@ export function useListOrders<
 /** @summary Kullanıcının siparişlerini listeler */
 export function useListOrders<
   TData = Awaited<ReturnType<typeof listOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListOrdersParams,
   options?: {

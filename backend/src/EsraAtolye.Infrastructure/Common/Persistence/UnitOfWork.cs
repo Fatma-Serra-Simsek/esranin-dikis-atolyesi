@@ -1,5 +1,6 @@
 using EsraAtolye.Application.Common.Messaging;
 using EsraAtolye.Application.Common.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace EsraAtolye.Infrastructure.Common.Persistence;
 
@@ -13,7 +14,15 @@ internal sealed class UnitOfWork(AppDbContext dbContext, IDispatcher dispatcher)
             .Where(e => DomainEventAccessor.IsAggregateRoot(e.GetType()))
             .ToList();
 
-        var result = await dbContext.SaveChangesAsync(cancellationToken);
+        int result;
+        try
+        {
+            result = await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            throw new ConcurrencyException("Eşzamanlı güncelleme çakışması oluştu.", ex);
+        }
 
         // Kayıt başarısız olursa buraya gelinmez; olaylar yayınlanmaz ve temizlenmez.
         var domainEvents = aggregates.SelectMany(DomainEventAccessor.GetEvents).ToList();
@@ -26,4 +35,6 @@ internal sealed class UnitOfWork(AppDbContext dbContext, IDispatcher dispatcher)
 
         return result;
     }
+
+    public void ClearTracker() => dbContext.ChangeTracker.Clear();
 }

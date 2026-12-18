@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -33,7 +33,6 @@ import type {
   ListCustomOrdersParams,
   ListWorkshopQuoteRequestsParams,
   NotFoundResponse,
-  PaymentInitResponse,
   Quote,
   TemplateOptions,
   UnauthorizedResponse,
@@ -712,7 +711,7 @@ export const getApproveCustomOrderQuoteUrl = (id: string) => {
 };
 
 /**
- * Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
+ * Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Onaylanan teklif sepete eklenerek ödenir. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
  * @summary Teklifi onaylar
  */
 export const approveCustomOrderQuote = async (
@@ -773,7 +772,7 @@ export type ApproveCustomOrderQuoteMutationError = ErrorType<
 export type ApproveCustomOrderQuoteMutationVariables = { id: string };
 
 /**
- * Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
+ * Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Onaylanan teklif sepete eklenerek ödenir. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
  * @summary Teklifi onaylar
  */
 export const useApproveCustomOrderQuote = <
@@ -888,95 +887,6 @@ export const useRejectCustomOrderQuote = <
   TContext
 > => {
   return useMutation(getRejectCustomOrderQuoteMutationOptions(options), queryClient);
-};
-export const getPayCustomOrderUrl = (id: string) => {
-  return `/api/custom-orders/${id}/pay`;
-};
-
-/**
- * Yalnızca Approved durumunda. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
- * @summary Onaylanan özel sipariş için ödemeyi başlatır
- */
-export const payCustomOrder = async (
-  id: string,
-  options?: Parameters<typeof httpClient>[1],
-): Promise<PaymentInitResponse> => {
-  return httpClient<PaymentInitResponse>(getPayCustomOrderUrl(id), {
-    ...options,
-    method: 'POST',
-  });
-};
-
-export const getPayCustomOrderMutationKey = () => ['payCustomOrder'] as const;
-
-export const getPayCustomOrderMutationOptions = <
-  TError = ErrorType<UnauthorizedResponse | NotFoundResponse | ConflictResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof payCustomOrder>>,
-    TError,
-    PayCustomOrderMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof httpClient>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof payCustomOrder>>,
-  TError,
-  PayCustomOrderMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPayCustomOrderMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof payCustomOrder>>,
-    PayCustomOrderMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
-
-    return payCustomOrder(id, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type PayCustomOrderMutationResult = NonNullable<Awaited<ReturnType<typeof payCustomOrder>>>;
-
-export type PayCustomOrderMutationError = ErrorType<
-  UnauthorizedResponse | NotFoundResponse | ConflictResponse
->;
-export type PayCustomOrderMutationVariables = { id: string };
-
-/**
- * Yalnızca Approved durumunda. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
- * @summary Onaylanan özel sipariş için ödemeyi başlatır
- */
-export const usePayCustomOrder = <
-  TError = ErrorType<UnauthorizedResponse | NotFoundResponse | ConflictResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof payCustomOrder>>,
-      TError,
-      PayCustomOrderMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof httpClient>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof payCustomOrder>>,
-  TError,
-  PayCustomOrderMutationVariables,
-  TContext
-> => {
-  return useMutation(getPayCustomOrderMutationOptions(options), queryClient);
 };
 export const getListWorkshopQuoteRequestsUrl = (params?: ListWorkshopQuoteRequestsParams) => {
   const normalizedParams = new URLSearchParams();

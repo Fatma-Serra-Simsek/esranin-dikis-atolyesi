@@ -25,4 +25,17 @@ public sealed class ProductVariant : Entity<Guid>
     {
         StockQuantity = stockQuantity;
     }
+
+    public Result DecreaseStock(int quantity)
+    {
+        Guard.AgainstOutOfRange(quantity, 1, int.MaxValue);
+
+        if (quantity > StockQuantity)
+        {
+            return Result.Failure(CatalogErrors.InsufficientStock);
+        }
+
+        StockQuantity -= quantity;
+        return Result.Success();
+    }
 }

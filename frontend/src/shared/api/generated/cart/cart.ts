@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -23,6 +23,7 @@ import type {
 
 import type {
   AddCartItemRequest,
+  AddCustomOrderToCartRequest,
   BadRequestResponse,
   Cart,
   ConflictResponse,
@@ -477,6 +478,109 @@ export const useRemoveCartItem = <TError = ErrorType<NotFoundResponse>, TContext
 > => {
   return useMutation(getRemoveCartItemMutationOptions(options), queryClient);
 };
+export const getAddCustomOrderToCartUrl = () => {
+  return `/api/cart/custom-orders`;
+};
+
+/**
+ * Yalnızca giriş yapmış kullanıcının kendi Approved durumundaki özel siparişini sepete ekler. G7'de yazılır.
+ *
+ * - Özel sipariş yoksa ya da başka kullanıcıya aitse 404.
+ * - Özel sipariş Approved durumunda değilse ya da zaten sepetteyse 409.
+ * @summary Onaylanan özel siparişi sepete ekler
+ */
+export const addCustomOrderToCart = async (
+  addCustomOrderToCartRequest: AddCustomOrderToCartRequest,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<Cart> => {
+  return httpClient<Cart>(getAddCustomOrderToCartUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(addCustomOrderToCartRequest),
+  });
+};
+
+export const getAddCustomOrderToCartMutationKey = () => ['addCustomOrderToCart'] as const;
+
+export const getAddCustomOrderToCartMutationOptions = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | NotFoundResponse | ConflictResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addCustomOrderToCart>>,
+    TError,
+    AddCustomOrderToCartMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addCustomOrderToCart>>,
+  TError,
+  AddCustomOrderToCartMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddCustomOrderToCartMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addCustomOrderToCart>>,
+    AddCustomOrderToCartMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addCustomOrderToCart(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddCustomOrderToCartMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCustomOrderToCart>>
+>;
+export type AddCustomOrderToCartMutationBody = AddCustomOrderToCartRequest;
+export type AddCustomOrderToCartMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | NotFoundResponse | ConflictResponse
+>;
+export type AddCustomOrderToCartMutationVariables = { data: AddCustomOrderToCartRequest };
+
+/**
+ * Yalnızca giriş yapmış kullanıcının kendi Approved durumundaki özel siparişini sepete ekler. G7'de yazılır.
+ *
+ * - Özel sipariş yoksa ya da başka kullanıcıya aitse 404.
+ * - Özel sipariş Approved durumunda değilse ya da zaten sepetteyse 409.
+ * @summary Onaylanan özel siparişi sepete ekler
+ */
+export const useAddCustomOrderToCart = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | NotFoundResponse | ConflictResponse
+  >,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCustomOrderToCart>>,
+      TError,
+      AddCustomOrderToCartMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addCustomOrderToCart>>,
+  TError,
+  AddCustomOrderToCartMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddCustomOrderToCartMutationOptions(options), queryClient);
+};
 export const getMergeCartUrl = () => {
   return `/api/cart/merge`;
 };
@@ -495,7 +599,7 @@ export const mergeCart = async (options?: Parameters<typeof httpClient>[1]): Pro
 export const getMergeCartMutationKey = () => ['mergeCart'] as const;
 
 export const getMergeCartMutationOptions = <
-  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<Awaited<ReturnType<typeof mergeCart>>, TError, void, TContext>;
@@ -517,14 +621,16 @@ export const getMergeCartMutationOptions = <
 
 export type MergeCartMutationResult = NonNullable<Awaited<ReturnType<typeof mergeCart>>>;
 
-export type MergeCartMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>;
+export type MergeCartMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | NotFoundResponse
+>;
 
 /**
  * Giriş sonrası çağrılır; X-Guest-Token başlığındaki misafir sepeti kullanıcının sepetine aktarılır ve silinir.
  * @summary Misafir sepetini giriş yapan kullanıcının sepetiyle birleştirir
  */
 export const useMergeCart = <
-  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | NotFoundResponse>,
   TContext = unknown,
 >(
   options?: {

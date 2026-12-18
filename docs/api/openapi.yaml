@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: Esra'nın Dikiş Atölyesi API
-  version: 0.1.2
+  version: 0.2.0
   description: Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
   license:
     name: Yalnızca proje içi kullanım
@@ -311,6 +311,11 @@ paths:
       responses:
         '200':
           description: Güncel sepet.
+          headers:
+            X-Guest-Token:
+              description: Misafirin ilk yazma işleminde sunucu tarafından üretilen yeni misafir sepet anahtarı.
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -386,6 +391,38 @@ paths:
                 $ref: '#/components/schemas/Cart'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/cart/custom-orders:
+    post:
+      tags:
+      - Cart
+      operationId: addCustomOrderToCart
+      summary: Onaylanan özel siparişi sepete ekler
+      description: |-
+        Yalnızca giriş yapmış kullanıcının kendi Approved durumundaki özel siparişini sepete ekler. G7'de yazılır.
+
+        - Özel sipariş yoksa ya da başka kullanıcıya aitse 404.
+        - Özel sipariş Approved durumunda değilse ya da zaten sepetteyse 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCustomOrderToCartRequest'
+      responses:
+        '200':
+          description: Güncel sepet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/cart/merge:
     post:
       tags:
@@ -402,6 +439,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -445,6 +484,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/addresses/{id}:
     put:
       tags:
@@ -507,6 +548,8 @@ paths:
       description: |-
         Sepetteki ürünlerden PendingPayment durumunda sipariş oluşturur; ürün, fiyat ve adres sipariş anındaki haliyle kopyalanır. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
 
+        Kargo kuralı: kargo ücreti gönderim başına hesaplanır; ücretsiz kargo eşiği her gönderimin kendi ara toplamına göre uygulanır (`Together`: tek gönderim, `Separate`: hazır ürünler ve özel dikim ayrı iki gönderim).
+
         Ödeme başarısız olursa "Tekrar dene" bu ucu yeniden çağırır. Kurallar:
 
         1. Sepet yalnızca ödeme başarılı olunca boşalır.
@@ -539,7 +582,7 @@ paths:
       - Payments
       operationId: handleIyzicoCallback
       summary: iyzico ödeme sonucunu işler
-      description: iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş veya özel sipariş Paid durumuna geçer. Hazır ürün siparişinde ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
+      description: iyzico tarafından çağrılır (kullanıcı tarayıcısı üzerinden). Ödeme sonucu iyzico API'sinden token ile doğrulanır; sipariş Paid durumuna geçer. Ödeme başarılıysa stok düşer ve sepet boşalır; başarısızsa sipariş PendingPayment durumunda, sepet olduğu gibi kalır. Ardından ön yüzdeki sonuç sayfasına yönlendirir.
       security: []
       requestBody:
         required: true
@@ -581,6 +624,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/orders/{id}:
@@ -763,7 +808,7 @@ paths:
       - Tailoring
       operationId: approveCustomOrderQuote
       summary: Teklifi onaylar
-      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
+      description: Yalnızca Quoted durumunda ve geçerlilik süresi dolmamış teklifte; sipariş Approved durumuna geçer. Aksi halde 409. Onaylanan teklif sepete eklenerek ödenir. Süresi dolan teklifin Expired durumuna arka plan işiyle geçmesi v1.0'dadır.
       parameters:
       - name: id
         in: path
@@ -807,34 +852,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomOrderDetail'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /api/custom-orders/{id}/pay:
-    post:
-      tags:
-      - Tailoring
-      operationId: payCustomOrder
-      summary: Onaylanan özel sipariş için ödemeyi başlatır
-      description: Yalnızca Approved durumunda. Yanıttaki iyzico ödeme formu ön yüzde gösterilir.
-      parameters:
-      - name: id
-        in: path
-        required: true
-        description: Kayıt kimliği.
-        schema:
-          type: string
-          format: uuid
-      responses:
-        '201':
-          description: Ödeme başlatıldı.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaymentInitResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -2759,11 +2776,46 @@ components:
         url:
           type: string
           example: /uploads/products/3c1a9e.jpg
+    CartItemKind:
+      type: string
+      description: Sepet ve sipariş satırının türü (hazır ürün veya özel dikim).
+      enum:
+      - Product
+      - CustomOrder
+      example: Product
+    ShippingMode:
+      type: string
+      description: Gönderim seçeneği (Together tek gönderim, Separate hazır ürünler ve özel dikim ayrı iki gönderim).
+      enum:
+      - Together
+      - Separate
+      example: Together
+    ShippingOption:
+      type: object
+      description: Gönderim seçeneği için hesaplanan kargo ücreti ve toplam tutar.
+      required:
+      - mode
+      - shippingFee
+      - total
+      properties:
+        mode:
+          $ref: '#/components/schemas/ShippingMode'
+        shippingFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 90.0
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          example: 1339.9
     CartItem:
       type: object
+      description: Sepet satırı. Hazır ürün satırında productVariantId ve productId, özel dikim satırında customOrderId doludur.
       required:
       - id
+      - kind
       - productVariantId
+      - customOrderId
       - productId
       - productName
       - size
@@ -2775,22 +2827,43 @@ components:
           type: string
           format: uuid
           example: b7e8c9d0-0007-4a1b-8c5d-7890abcdef12
+        kind:
+          $ref: '#/components/schemas/CartItemKind'
         productVariantId:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
+          description: Hazır ürün satırında ürün varyantı kimliği; özel dikim satırında null.
           example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
-        productId:
-          type: string
+        customOrderId:
+          type:
+          - string
+          - 'null'
           format: uuid
+          description: Özel dikim satırında özel sipariş kimliği; hazır ürün satırında null.
+          example: null
+        productId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Hazır ürün satırında ürün kimliği; özel dikim satırında null.
           example: c2f3d4e5-0002-4b6c-9d0e-234567890abc
         productName:
           type: string
+          description: Ürün adı; özel dikim satırında model adı.
           example: Keten Yazlık Elbise
         size:
-          type: string
+          type:
+          - string
+          - 'null'
+          description: Hazır ürün satırında beden; özel dikim satırında null.
           example: M
         imageUrl:
-          type: string
+          type:
+          - string
+          - 'null'
           example: /uploads/products/keten-elbise-1.jpg
         unitPrice:
           allOf:
@@ -2814,6 +2887,7 @@ components:
       - subtotal
       - shippingFee
       - total
+      - shippingOptions
       - updatedAt
       properties:
         id:
@@ -2835,17 +2909,31 @@ components:
         shippingFee:
           allOf:
           - $ref: '#/components/schemas/Money'
-          description: Sunucu, site ayarlarındaki kargo ücreti ve ücretsiz kargo eşiğine göre hesaplar; sepet boşsa 0.
+          description: Together seçeneğinin kargo ücreti; sepet boşsa 0.
           example: 90.0
         total:
           allOf:
           - $ref: '#/components/schemas/Money'
-          description: Ara toplam + kargo ücreti.
+          description: Together seçeneğinin toplam tutarı (ara toplam + kargo ücreti).
           example: 1339.9
+        shippingOptions:
+          type: array
+          description: Sepet için geçerli gönderim seçenekleri (tek satır türü varsa yalnızca Together).
+          items:
+            $ref: '#/components/schemas/ShippingOption'
         updatedAt:
           type: string
           format: date-time
           example: '2026-12-06T10:15:00Z'
+    AddCustomOrderToCartRequest:
+      type: object
+      required:
+      - customOrderId
+      properties:
+        customOrderId:
+          type: string
+          format: uuid
+          example: f1a2b3c4-0011-4e5f-8a9b-1bcdef234567
     AddCartItemRequest:
       type: object
       required:
@@ -2969,24 +3057,39 @@ components:
           example: 'Caferağa Mah. Moda Cad. No: 10 D: 3'
     OrderItem:
       type: object
-      description: Ürün adı, beden ve fiyat sipariş anındaki haliyle kopyalanır.
+      description: Ürün adı, beden ve fiyat sipariş anındaki haliyle kopyalanır. Hazır ürün satırında productVariantId, özel dikim satırında customOrderId doludur.
       required:
+      - kind
       - productVariantId
+      - customOrderId
       - productName
       - size
       - unitPrice
       - quantity
       - lineTotal
       properties:
+        kind:
+          $ref: '#/components/schemas/CartItemKind'
         productVariantId:
-          type: string
+          type:
+          - string
+          - 'null'
           format: uuid
           example: d3a4e5f6-0003-4c7d-8e1f-34567890abcd
+        customOrderId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          example: null
         productName:
           type: string
+          description: Ürün adı; özel dikim satırında model adı (snapshot).
           example: Keten Yazlık Elbise
         size:
-          type: string
+          type:
+          - string
+          - 'null'
           example: M
         unitPrice:
           allOf:
@@ -3054,6 +3157,7 @@ components:
       - id
       - orderNo
       - status
+      - shippingMode
       - items
       - subtotal
       - shippingFee
@@ -3070,6 +3174,8 @@ components:
           example: ES-2026-000123
         status:
           $ref: '#/components/schemas/OrderStatus'
+        shippingMode:
+          $ref: '#/components/schemas/ShippingMode'
         items:
           type: array
           items:
@@ -3145,26 +3251,25 @@ components:
           type: string
           format: uuid
           example: c8f9d0e1-0008-4b2c-9d6e-890abcdef123
+        shippingMode:
+          description: Gönderim seçeneği; boş veya null bırakılırsa Together kabul edilir.
+          anyOf:
+          - $ref: '#/components/schemas/ShippingMode'
+          - type: 'null'
+          example: Together
     PaymentInitResponse:
       type: object
-      description: Ödeme başlatma yanıtı. orderId veya customOrderId alanlarından biri doludur.
+      description: Ödeme başlatma yanıtı.
       required:
+      - orderId
       - paymentId
       - amount
       - checkoutFormContent
       properties:
         orderId:
-          type:
-          - string
-          - 'null'
+          type: string
           format: uuid
           example: d9a0e1f2-0009-4c3d-8e7f-90abcdef1234
-        customOrderId:
-          type:
-          - string
-          - 'null'
-          format: uuid
-          example: null
         paymentId:
           type: string
           format: uuid

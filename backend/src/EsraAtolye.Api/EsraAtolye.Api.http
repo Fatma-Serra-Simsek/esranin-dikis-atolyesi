@@ -147,3 +147,105 @@ Content-Type: application/json
 }
 
 ###
+
+@customerToken = <CUSTOMER_JWT_TOKEN>
+@guestToken = <GUEST_TOKEN>
+
+GET {{EsraAtolye.Api_HostAddress}}/api/cart
+X-Guest-Token: {{guestToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/cart/items
+Content-Type: application/json
+
+{
+  "productVariantId": "21000000-0000-4000-8000-000000000001",
+  "quantity": 1
+}
+
+###
+
+PATCH {{EsraAtolye.Api_HostAddress}}/api/cart/items/00000000-0000-0000-0000-000000000001
+X-Guest-Token: {{guestToken}}
+Content-Type: application/json
+
+{
+  "quantity": 2
+}
+
+###
+
+DELETE {{EsraAtolye.Api_HostAddress}}/api/cart/items/00000000-0000-0000-0000-000000000001
+X-Guest-Token: {{guestToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/cart/merge
+Authorization: Bearer {{customerToken}}
+X-Guest-Token: {{guestToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/addresses
+Authorization: Bearer {{customerToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/addresses
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "title": "Ev",
+  "fullName": "Ayşe Yılmaz",
+  "phone": "+90 555 111 22 33",
+  "city": "İstanbul",
+  "district": "Kadıköy",
+  "addressLine": "Moda Cad. No:10 D:4",
+  "isDefault": true
+}
+
+###
+
+PUT {{EsraAtolye.Api_HostAddress}}/api/addresses/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "title": "İş",
+  "fullName": "Ayşe Yılmaz",
+  "phone": "+90 555 111 22 33",
+  "city": "İstanbul",
+  "district": "Beşiktaş",
+  "addressLine": "Barbaros Bulvarı No:20",
+  "isDefault": false
+}
+
+###
+
+DELETE {{EsraAtolye.Api_HostAddress}}/api/addresses/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{customerToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/checkout
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "addressId": "00000000-0000-0000-0000-000000000001",
+  "shippingMode": "Together"
+}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/orders?page=1&pageSize=24
+Authorization: Bearer {{customerToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/orders/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{customerToken}}
+
+###

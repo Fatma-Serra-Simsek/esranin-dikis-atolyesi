@@ -111,7 +111,9 @@ package "Cart" as Cart {
     * id : uuid <<PK>>
     --
     * cart_id : uuid <<FK>>
-    * product_variant_id : uuid <<FK>>
+    * kind : text
+      product_variant_id : uuid <<FK>>
+      custom_order_id : uuid <<FK>>
     * quantity : int
   }
 }
@@ -135,20 +137,24 @@ package "Ordering" as Ordering {
     * order_no : text <<UQ>>
     * user_id : uuid <<FK>>
     * status : text
+    * shipping_mode : text
     * subtotal : numeric(10,2)
     * shipping_fee : numeric(10,2)
     * total : numeric(10,2)
     * shipping_address : jsonb
       tracking_no : text
     * created_at : timestamptz
+      paid_at : timestamptz
   }
   entity "order_items" as order_items {
     * id : uuid <<PK>>
     --
     * order_id : uuid <<FK>>
-    * product_variant_id : uuid <<FK>>
+    * kind : text
+      product_variant_id : uuid <<FK>>
+      custom_order_id : uuid <<FK>>
     * product_name : text
-    * size : text
+      size : text
     * unit_price : numeric(10,2)
     * quantity : int
   }
@@ -158,13 +164,24 @@ package "Payments" as Payments {
   entity "payments" as payments {
     * id : uuid <<PK>>
     --
-      order_id : uuid <<FK>>
-      custom_order_id : uuid <<FK>>
+    * order_id : uuid <<FK>>
     * provider : text
       provider_payment_id : text
+      provider_token : text
     * amount : numeric(10,2)
     * status : text
+      outcome_reason : varchar(100)
     * created_at : timestamptz
+  }
+  entity "payment_items" as payment_items {
+    * id : uuid <<PK>>
+    --
+    * payment_id : uuid <<FK>>
+    * item_type : text
+    * item_ref : text
+    * amount : numeric(10,2)
+      transaction_id : text
+      refunded_at : timestamptz
   }
 }
 
@@ -293,6 +310,7 @@ products ||--o{ product_images
 fabrics ||--o{ fabric_images
 carts ||--o{ cart_items
 orders ||--o{ order_items
+payments ||--o{ payment_items
 garment_templates ||--o{ template_options
 garment_templates ||--o{ template_measurements
 garment_templates ||--o{ custom_designs
@@ -306,12 +324,13 @@ measurement_profiles ||--o{ measurement_values
 ' Modüller arası bağlar (yalnızca id saklanır, FK kısıtı yok): kesikli çizgi
 garment_templates |o..o{ products : garment_template_id
 users |o..o{ carts : user_id
-product_variants ||..o{ cart_items : product_variant_id
+product_variants |o..o{ cart_items : product_variant_id
+custom_orders |o..o{ cart_items : custom_order_id
 users ||..o{ addresses : user_id
 users ||..o{ orders : user_id
-product_variants ||..o{ order_items : product_variant_id
-orders |o..o{ payments : order_id
-custom_orders |o..o{ payments : custom_order_id
+product_variants |o..o{ order_items : product_variant_id
+custom_orders |o..o{ order_items : custom_order_id
+orders ||..o{ payments : order_id
 users ||..o{ custom_designs : user_id
 fabrics ||..o{ custom_designs : fabric_id
 users ||..o{ custom_orders : user_id

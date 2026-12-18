@@ -3,18 +3,15 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.1.2
+ * OpenAPI spec version: 0.2.0
  */
 import type { Money } from './money';
 
 /**
- * Ödeme başlatma yanıtı. orderId veya customOrderId alanlarından biri doludur.
+ * Ödeme başlatma yanıtı.
  */
 export interface PaymentInitResponse {
-  /** @nullable */
-  orderId?: string | null;
-  /** @nullable */
-  customOrderId?: string | null;
+  orderId: string;
   paymentId: string;
   amount: Money;
   /** iyzico ödeme formu içeriği; ön yüz sayfaya yerleştirir. */

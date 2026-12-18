@@ -1,5 +1,9 @@
 using System.Reflection;
+using EsraAtolye.Application.Cart;
 using EsraAtolye.Application.Common.Messaging;
+using EsraAtolye.Application.Ordering.Checkout;
+using EsraAtolye.Application.Ordering.Shipping;
+using EsraAtolye.Application.Payments;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +23,11 @@ public static class DependencyInjection
         var assembly = typeof(DependencyInjection).Assembly;
 
         services.AddScoped<IDispatcher, Dispatcher>();
+        services.AddScoped<IShippingFeeCalculator, ShippingFeeCalculator>();
+        services.AddScoped<CartResponseBuilder>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<CheckoutFacade>();
+        services.AddScoped<IPaymentOutcomeHandler, OrderingPaymentOutcomeHandler>();
         services.AddValidatorsFromAssembly(assembly, ServiceLifetime.Scoped, includeInternalTypes: true);
         RegisterHandlers(services, assembly);
 

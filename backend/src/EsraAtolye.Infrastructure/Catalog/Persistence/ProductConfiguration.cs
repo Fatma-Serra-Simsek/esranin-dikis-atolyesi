@@ -65,6 +65,7 @@ internal sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Pro
         builder.Property(v => v.ProductId).IsRequired();
         builder.Property(v => v.Size).IsRequired();
         builder.Property(v => v.StockQuantity).IsRequired();
+        builder.Property<uint>("xmin").IsRowVersion();
     }
 }
 
