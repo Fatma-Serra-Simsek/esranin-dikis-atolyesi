@@ -30,13 +30,13 @@ export function CartSessionSync() {
       }
       mergeCart({ headers: { [GUEST_TOKEN_HEADER]: guestToken } })
         .then((cart) => {
+          // Token yalnızca birleştirme başarılı olunca silinir; başarısızlıkta
+          // misafir sepeti kaybolmasın diye saklı kalır ve sonraki girişte yeniden denenir.
           queryClient.setQueryData(cartQueryKey, cart);
+          clearGuestToken();
         })
         .catch(() => {
           void queryClient.invalidateQueries({ queryKey: cartQueryKey });
-        })
-        .finally(() => {
-          clearGuestToken();
         });
       return;
     }
