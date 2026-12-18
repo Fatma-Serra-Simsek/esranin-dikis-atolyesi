@@ -1,10 +1,11 @@
-# Ekran tasarımları (g4-09)
+# Ekran tasarımları (g4-09, g5-18)
 
 **Figma:** [Esra Atolye – Wireframes](https://www.figma.com/design/3s1OpZhG8PodpbWuvqUXar/) → `Tasarım sistemi` ve `Tasarımlar` sayfaları
 
-- Kaynak Figma'dır. Düzenleme yalnızca Figma'da yapılır; bu klasördeki PNG'ler Figma'dan 1x dışa aktarılır.
+- 00–09b ve 14–16 ekranlarının kaynağı Figma'dır. Düzenleme yalnızca Figma'da yapılır; PNG'leri Figma'dan 1x dışa aktarılır.
+- 10a–12 ekranlarının (özel dikim) kaynağı [ozel-dikim-prototip.html](ozel-dikim-prototip.html) dosyasıdır; Figma'da karşılıkları yoktur. Dosya indirilip tarayıcıda açılır ve tıklanarak gezilir. PNG'leri bu dosyadan 1x alınır. Dosya tasarım kaynağıdır, uygulama kodu olarak kullanılmaz.
 - Tasarımı yapılan ekranın tek kaynağı tasarımdır; o ekranın `docs/wireframes/` altındaki taslağı artık güncellenmez.
-- Masaüstü çerçeveleri 1440×900 (içerik en fazla 1280 px), mobil çerçeveleri 360×800'dür. Tasarım sistemi sayfası 1440 px genişliğindedir.
+- Masaüstü çerçeveleri 1440×900 (içerik en fazla 1280 px), mobil çerçeveleri 360×800'dür. 10a–10e mobil PNG'leri sayfanın tamamını gösterdiği için daha uzundur; alttaki düğme çubuğu gerçekte ekranın altına sabittir. Tasarım sistemi sayfası 1440 px genişliğindedir.
 - Figma'daki `05b Mini sepet — tasarım / Mobil` çerçevesi burada `05b-Mini-sepet-Mobil.png` adını alır (wireframe'lerdeki adlandırmayla aynı; Türkçe karakterler ve boşluklar sadeleştirilir).
 - Görsellerde gerçek kişi ya da müşteri verisi yoktur; ürün görselleri düz renktir.
 
@@ -56,6 +57,32 @@ Ayrıntılar ve kontrast oranları `00-Tasarim-sistemi.png`'dedir. Metin ve zemi
 | 08b | Sipariş detayı ve teklif kartı | Var | Var |
 | 09a | Giriş | Var | Var |
 | 09b | Kayıt | Var | Var |
+| 10a | Özel dikim: model | Var | Var |
+| 10b | Özel dikim: özelleştir | Var | Var |
+| 10c | Özel dikim: kumaş | Var | Var |
+| 10d | Özel dikim: ölçü (ayrıca hata hali) | Var | Var |
+| 10e | Özel dikim: özet, adres ve teklif isteme | Var | Var |
+| 11 | 3D ölçü kesiti penceresi (ölçü adımından) | Var | Var |
+| 11b | Ölçü rehberi (üst menüden) | Var | Var |
+| 12 | Teklif talebi alındı | Var | Var |
 | 14 | Esra paneli özeti (mobilde açılır menü) | Var | Var |
 | 15 | Ürün yönetimi | – | Var |
 | 16 | Kumaş yönetimi | – | Var |
+
+## Özel dikim ekranlarında alınan kararlar (g5-18)
+
+Taslaklardan (`docs/wireframes/` 10a–12) ayrılan ya da taslakta belirsiz kalan noktalar:
+
+| Konu | Karar |
+| --- | --- |
+| Kıyafet çizimi | Teknik çizim tarzı, terzi mankeni üzerinde. 10b, 10c, 10e ve 12'de ön görünüş büyük, arka görünüş küçüktür |
+| 2D görselin yeri | Masaüstünde solda, genişliğin %56'sı. Mobilde adım göstergesinin altında 256 px; 10b ve 10c'de kaydırınca üstte sabit kalır |
+| Fermuar | Gizli fermuardır; yalnızca arka görünüşte ince dikiş çizgisi ve çekme ucuyla görünür |
+| Kumaş | Seçilen kumaş 10c, 10e ve 12'de elbisenin üzerinde gösterilir. Metre fiyatı bilgi içindir; tahmini dikim fiyatı gösterilmez (BR-01) |
+| Boy ölçüsü | "Elbise boyu" yerine "Boy": omuzdan ayak bileğine. Elbisenin uzunluğu 10b'deki mini, midi, maxi seçiminden gelir |
+| Ölçü sınırları | Göğüs 76–134, bel 58–118, kalça 82–144 cm (beden tablosunun uçlarına 10 cm pay). Omuz 30–55 ve boy 110–165 cm tahmindir; Esra'nın onayı gerekir |
+| Oran kuralı | Bel, göğüsten 20 cm'den fazla büyükse hata verilir (BR-09). Eşik öneridir |
+| "Nasıl ölçülür?" | v0.1'de yalnızca göğüs çevresinde vardır (FR-6.4). Diğer ölçülerde tek cümlelik açıklama yazar |
+| Ölçü rehberi | Üst menüden de açılır, giriş gerektirmez. Menüden açılınca yalnızca anlatır; ölçü adımında açılınca değeri forma aktarır |
+
+Etek ve gömlek yalnızca 10a'da çizilidir; seçenek ekranları elbise üzerinden tasarlandı. Son SVG çizimleri g6-09'da, gerçek 3D manken G6'da yapılır; buradaki çizimler yer tutucudur.
