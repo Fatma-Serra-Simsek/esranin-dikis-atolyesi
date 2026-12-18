@@ -11,6 +11,7 @@ Diyagramların kaynağı bu klasördeki `.puml` (PlantUML) dosyalarıdır. PNG'l
 | [c4-context.puml](c4-context.puml) | [c4-context.png](c4-context.png) | g2-11 |
 | [package.puml](package.puml) | [package.png](package.png) | g2-12 |
 | [class-domain.puml](class-domain.puml) | [class-domain.png](class-domain.png) | g3-13 |
+| [seq-checkout.puml](seq-checkout.puml) | [seq-checkout.png](seq-checkout.png) | g5-15 |
 
 Bir `.puml` dosyasında birden fazla `@startuml <ad>` bloğu varsa her blok `<ad>.png` adıyla ayrı bir görüntü üretir.
 
