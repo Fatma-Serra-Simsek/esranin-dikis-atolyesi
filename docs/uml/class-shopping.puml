@@ -1,0 +1,384 @@
+@startuml class-shopping
+' Esra'nın Dikiş Atölyesi - Sınıf diyagramı: Cart, Ordering, Payments ve Facade (g5-16)
+' Kaynak: backend/src/EsraAtolye.Domain (Cart, Ordering, Payments),
+'         backend/src/EsraAtolye.Application (Cart, Catalog, Ordering, Payments, Identity, Notifications, Common),
+'         backend/src/EsraAtolye.Infrastructure (Payments, Notifications).
+' Yalnızca public üyeler gösterilir. Adlar koddakiyle birebir aynıdır.
+' Okunurluk için metotlarda "cancellationToken : CancellationToken" parametresi yazılmaz.
+' Common, Identity ve Catalog domain sınıfları: class-domain.puml. Tailoring, Measurement: g6-19.
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sınıf diyagramı: alışveriş (Cart, Ordering, Payments)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<facade>> #FFF4E0
+  BackgroundColor<<adapter>> #EEF3FB
+  BackgroundColor<<dış>> #E6E6E6
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #999999
+}
+
+' ===================== Domain =====================
+package "Domain" as Domain {
+
+  package "Cart" as DomainCart {
+    class Cart <<sealed>> {
+      {static} +MinQuantity : int = 1
+      {static} +MaxQuantity : int = 10
+      +UserId : Guid?
+      +GuestToken : string?
+      +UpdatedAt : DateTimeOffset
+      +Items : IReadOnlyCollection<CartItem>
+      {static} +CreateForUser(userId : Guid, now : DateTimeOffset, id : Guid?) : Cart
+      {static} +CreateForGuest(guestToken : string, now : DateTimeOffset, id : Guid?) : Cart
+      +AddItem(productVariantId : Guid, quantity : int, availableStock : int,\n  now : DateTimeOffset) : Result
+      +UpdateQuantity(itemId : Guid, quantity : int, availableStock : int,\n  now : DateTimeOffset) : Result
+      +RemoveItem(itemId : Guid, now : DateTimeOffset) : Result
+      +RemoveUnavailableProductItems(unavailableVariantIds : IReadOnlySet<Guid>,\n  now : DateTimeOffset) : bool
+      +MergeFrom(guestCart : Cart, now : DateTimeOffset) : void
+      +Clear(now : DateTimeOffset) : void
+    }
+    class CartItem <<sealed>> {
+      +CartId : Guid
+      +Kind : CartItemKind
+      +ProductVariantId : Guid?
+      +CustomOrderId : Guid?
+      +Quantity : int
+    }
+    enum CartItemKind {
+      Product
+      CustomOrder
+    }
+  }
+
+  package "Ordering" as DomainOrdering {
+    class Address <<sealed>> {
+      {static} +MaxAddressesPerUser : int = 10
+      +UserId : Guid
+      +Title : string
+      +FullName : string
+      +Phone : string
+      +City : string
+      +District : string
+      +AddressLine : string
+      +IsDefault : bool
+      {static} +Create(userId : Guid, title : string, fullName : string, phone : string,\n  city : string, district : string, addressLine : string,\n  isDefault : bool, id : Guid?) : Address
+      +Update(title : string, fullName : string, phone : string, city : string,\n  district : string, addressLine : string) : void
+      +SetDefault(isDefault : bool) : void
+      {static} +ApplyDefaultRulesOnAdd(existingAddresses : IReadOnlyCollection<Address>,\n  added : Address) : void
+      {static} +ApplyDefaultRulesOnUpdate(userAddresses : IReadOnlyCollection<Address>,\n  updated : Address, requestedIsDefault : bool) : void
+      {static} +ApplyDefaultRulesOnDelete(remainingAddresses : IReadOnlyCollection<Address>,\n  deletedWasDefault : bool) : void
+    }
+    class Order <<sealed>> {
+      +OrderNo : string
+      +UserId : Guid
+      +Status : OrderStatus
+      +ShippingMode : ShippingMode
+      +Subtotal : decimal
+      +ShippingFee : decimal
+      +Total : decimal
+      +ShippingAddress : ShippingAddress
+      +TrackingNo : string?
+      +CreatedAt : DateTimeOffset
+      +PaidAt : DateTimeOffset?
+      +Items : IReadOnlyCollection<OrderItem>
+      {static} +Create(orderNo : string, userId : Guid, shippingMode : ShippingMode,\n  shippingFee : decimal, shippingAddress : ShippingAddress,\n  items : IReadOnlyCollection<OrderItemDraft>, createdAt : DateTimeOffset,\n  id : Guid?) : Result<Order>
+      +MarkPaid(paidAt : DateTimeOffset) : Result
+      +Cancel() : Result
+      +RecordRefundedPayment(paidAt : DateTimeOffset) : Result
+      +GetShipments() : IReadOnlyList<(string Label, decimal Subtotal)>
+    }
+    class OrderItem <<sealed>> {
+      +OrderId : Guid
+      +Kind : OrderItemKind
+      +ProductVariantId : Guid?
+      +CustomOrderId : Guid?
+      +ProductName : string
+      +Size : string?
+      +UnitPrice : decimal
+      +Quantity : int
+      +LineTotal : decimal
+    }
+    class ShippingAddress <<record>> {
+      +FullName : string
+      +Phone : string
+      +City : string
+      +District : string
+      +AddressLine : string
+      {static} +FromAddress(address : Address) : ShippingAddress
+      {static} +Create(fullName : string, phone : string, city : string,\n  district : string, addressLine : string) : ShippingAddress
+    }
+    class OrderPaid <<record>> {
+      +OrderId : Guid
+      +OrderNo : string
+      +UserId : Guid
+      +Total : decimal
+      +OccurredAt : DateTimeOffset
+    }
+    enum OrderStatus {
+      PendingPayment
+      Paid
+      Preparing
+      Shipped
+      Delivered
+      Cancelled
+    }
+    enum OrderItemKind {
+      Product
+      CustomOrder
+    }
+    enum ShippingMode {
+      Together
+      Separate
+    }
+  }
+
+  package "Payments" as DomainPayments {
+    class Payment <<sealed>> {
+      {static} +OutcomeReasonMaxLength : int = 100
+      +OrderId : Guid
+      +Provider : string
+      +ProviderPaymentId : string?
+      +ProviderToken : string?
+      +Amount : decimal
+      +Status : PaymentStatus
+      +OutcomeReason : string?
+      +CreatedAt : DateTimeOffset
+      +Items : IReadOnlyCollection<PaymentItem>
+      {static} +CreatePending(orderId : Guid, provider : string, amount : decimal,\n  items : IEnumerable<PaymentItemDraft>, createdAt : DateTimeOffset,\n  id : Guid?) : Payment
+      +MarkSucceeded(providerPaymentId : string?,\n  transactionIdsByItemRef : IReadOnlyDictionary<string, string>?) : Result
+      +MarkFailed(providerPaymentId : string?) : Result
+      +SetProviderToken(token : string?) : void
+      +RecordOutcomeReason(reason : string?) : void
+      +MarkRefundFailed() : Result
+      +MarkRefunded(refundedAt : DateTimeOffset) : Result
+      +MarkItemRefunded(transactionId : string, refundedAt : DateTimeOffset) : Result
+    }
+    class PaymentItem <<sealed>> {
+      +PaymentId : Guid
+      +ItemType : PaymentItemType
+      +ItemRef : string
+      +Amount : decimal
+      +TransactionId : string?
+      +RefundedAt : DateTimeOffset?
+    }
+    enum PaymentStatus {
+      Pending
+      Succeeded
+      Failed
+      Refunded
+      PartiallyRefunded
+      RefundFailed
+    }
+    enum PaymentItemType {
+      OrderItem
+      Shipping
+    }
+  }
+}
+
+' ===================== Application =====================
+package "Application" as Application {
+
+  package "Ordering" as AppOrdering {
+    class CheckoutFacade <<sealed>> <<facade>> {
+      +CheckoutAsync(userId : Guid, addressId : Guid, shippingMode : ShippingMode?,\n  clientIp : string) : Task<Result<PaymentStartResult>>
+    }
+    class OrderingPaymentOutcomeHandler <<sealed>> {
+      +HandleAsync(orderId : Guid, paymentSucceeded : bool,\n  occurredAt : DateTimeOffset) : Task<PaymentOutcomeResult>
+    }
+    interface IShippingFeeCalculator {
+      +CalculateForShipment(shipmentSubtotal : decimal) : decimal
+      +CalculateForShipments(shipmentSubtotals : IEnumerable<decimal>) : decimal
+      +CalculateTotals(shipmentSubtotals : IEnumerable<decimal>) : OrderTotals
+      +CalculateForLines(lines : IEnumerable<OrderLinePricing>,\n  shippingMode : ShippingMode) : OrderTotals
+      +CalculateCartOptions(lines : IEnumerable<OrderLinePricing>) : IReadOnlyList<ShippingOptionDto>
+    }
+    interface IAddressRepository {
+      +ListByUserIdAsync(userId : Guid) : Task<IReadOnlyList<Address>>
+      +GetByIdForUserAsync(id : Guid, userId : Guid) : Task<Address?>
+      +Add(address : Address) : void
+      +Remove(address : Address) : void
+    }
+    interface IOrderRepository {
+      +GetByIdAsync(id : Guid) : Task<Order?>
+      +ListPendingByUserIdAsync(userId : Guid) : Task<IReadOnlyList<Order>>
+      +Add(order : Order) : void
+    }
+    interface IOrderNumberGenerator {
+      +NextAsync() : Task<string>
+    }
+    interface IOrderReader {
+      +GetByIdAsync(orderId : Guid) : Task<OrderDetailDto?>
+    }
+  }
+
+  package "Cart" as AppCart {
+    interface ICartReader {
+      +GetUserCartLinesAsync(userId : Guid) : Task<IReadOnlyList<CartLineSnapshot>>
+    }
+    interface ICartWriter {
+      +ClearUserCartAsync(userId : Guid) : Task
+    }
+  }
+
+  package "Catalog" as AppCatalog {
+    interface IProductVariantLookup {
+      +GetByIdsAsync(variantIds : IReadOnlyCollection<Guid>)\n  : Task<IReadOnlyDictionary<Guid, ProductVariantSnapshot>>
+    }
+    interface ICatalogStock {
+      +TryDecreaseAsync(items : IReadOnlyCollection<StockDecreaseItem>) : Task<bool>
+    }
+  }
+
+  package "Payments" as AppPayments {
+    interface IPaymentService {
+      +StartAsync(request : PaymentStartRequest) : Task<Result<PaymentStartResult>>
+    }
+    class PaymentService <<sealed>> {
+      +StartAsync(request : PaymentStartRequest) : Task<Result<PaymentStartResult>>
+    }
+    interface IPaymentGateway {
+      +ProviderName : string
+      +InitializeAsync(request : GatewayInitializeRequest) : Task<GatewayInitializeResult>
+      +RetrieveAsync(token : string) : Task<GatewayRetrieveResult>
+      +RefundAsync(request : GatewayRefundRequest) : Task<GatewayRefundResult>
+    }
+    class HandlePaymentCallbackCommandHandler <<sealed>> {
+      +Handle(command : HandlePaymentCallbackCommand)\n  : Task<Result<PaymentCallbackRedirect>>
+    }
+    interface IPaymentOutcomeHandler {
+      +HandleAsync(orderId : Guid, paymentSucceeded : bool,\n  occurredAt : DateTimeOffset) : Task<PaymentOutcomeResult>
+    }
+  }
+
+  package "Identity" as AppIdentity {
+    interface IUserContactLookup {
+      +GetByIdAsync(userId : Guid) : Task<UserContactDto?>
+    }
+  }
+
+  package "Notifications" as AppNotifications {
+    class OrderPaidEmailHandler <<sealed>> {
+      +Handle(domainEvent : OrderPaid) : Task
+    }
+    interface IEmailSender {
+      +SendAsync(toEmail : string, subject : string, htmlBody : string,\n  textBody : string) : Task
+    }
+  }
+
+  package "Common" as AppCommon {
+    interface IUnitOfWork {
+      +SaveChangesAsync() : Task<int>
+      +ClearTracker() : void
+    }
+    interface "IDomainEventHandler<TEvent>" as IDomainEventHandler
+  }
+}
+
+' ===================== Infrastructure =====================
+package "Infrastructure" as Infrastructure {
+  class IyzicoPaymentAdapter <<sealed>> <<adapter>> {
+    +ProviderName : string
+    +InitializeAsync(request : GatewayInitializeRequest) : Task<GatewayInitializeResult>
+    +RetrieveAsync(token : string) : Task<GatewayRetrieveResult>
+    +RefundAsync(request : GatewayRefundRequest) : Task<GatewayRefundResult>
+  }
+  class FakePaymentGateway <<sealed>> <<adapter>> {
+    +ProviderName : string
+    +RecordedRefunds : IReadOnlyCollection<GatewayRefundRequest>
+    +InitializeAsync(request : GatewayInitializeRequest) : Task<GatewayInitializeResult>
+    +RetrieveAsync(token : string) : Task<GatewayRetrieveResult>
+    +RefundAsync(request : GatewayRefundRequest) : Task<GatewayRefundResult>
+  }
+  class SmtpEmailSender <<sealed>> <<adapter>> {
+    +SendAsync(toEmail : string, subject : string, htmlBody : string,\n  textBody : string) : Task
+  }
+}
+
+class "Iyzipay\n(iyzico .NET istemcisi)" as Iyzipay <<dış>>
+class "MailKit" as MailKit <<dış>>
+
+' ===================== Notlar =====================
+note top of CheckoutFacade
+  **Facade**: checkout tek çağrıdır. Sepet okuma (Cart),
+  varyant ve stok kontrolü (Catalog), adres, kargo hesabı,
+  sipariş (Ordering) ve ödeme başlatmayı (Payments)
+  tek arayüzün arkasında birleştirir.
+end note
+note bottom of IyzicoPaymentAdapter
+  **Adapter**: iyzico'nun Iyzipay istemcisini
+  IPaymentGateway arayüzüne uyarlar.
+  Payments:Provider = Iyzico ya da Fake.
+  Fake yalnızca Development ve Testing'de;
+  Production'da açılışta reddedilir.
+end note
+note bottom of SmtpEmailSender
+  **Adapter**: MailKit SMTP istemcisini
+  IEmailSender arayüzüne uyarlar.
+end note
+note bottom of OrderPaidEmailHandler
+  OrderPaid kayıttan sonra yayımlanır
+  (IUnitOfWork.SaveChangesAsync). E-posta
+  hatası loglanır; ödemeyi geri almaz.
+end note
+note "Modüller birbirinin tablolarına\ndoğrudan dokunmaz; yalnızca\nApplication'daki arayüzleri kullanır\n(ADR-013, ADR-012)." as ModuleNote
+
+' ===================== Domain ilişkileri =====================
+Cart "1" *-- "*" CartItem : Items
+CartItem "*" --> "1" CartItemKind : Kind
+Order "1" *-- "*" OrderItem : Items
+Order "1" *-- "1" ShippingAddress : ShippingAddress
+Order "*" --> "1" OrderStatus : Status
+Order "*" --> "1" ShippingMode : ShippingMode
+OrderItem "*" --> "1" OrderItemKind : Kind
+Order ..> OrderPaid : <<create>> MarkPaid
+ShippingAddress ..> Address : FromAddress
+Payment "1" *-- "*" PaymentItem : Items
+Payment "*" --> "1" PaymentStatus : Status
+PaymentItem "*" --> "1" PaymentItemType : ItemType
+Payment "*" ..> "1" Order : OrderId
+
+' ===================== Uygulamalar =====================
+IPaymentService <|.. PaymentService
+IPaymentOutcomeHandler <|.. OrderingPaymentOutcomeHandler
+IPaymentGateway <|.. IyzicoPaymentAdapter
+IPaymentGateway <|.. FakePaymentGateway
+IEmailSender <|.. SmtpEmailSender
+IDomainEventHandler <|.. OrderPaidEmailHandler : <<bind>> TEvent = OrderPaid
+IyzicoPaymentAdapter ..> Iyzipay
+SmtpEmailSender ..> MailKit
+
+' ===================== Facade bağımlılıkları =====================
+CheckoutFacade ..> ICartReader
+CheckoutFacade ..> IProductVariantLookup
+CheckoutFacade ..> IAddressRepository
+CheckoutFacade ..> IOrderRepository
+CheckoutFacade ..> IOrderNumberGenerator
+CheckoutFacade ..> IShippingFeeCalculator
+CheckoutFacade ..> IUserContactLookup
+CheckoutFacade ..> IPaymentService
+CheckoutFacade ..> IUnitOfWork
+CheckoutFacade ..> Order : <<create>>
+
+' ===================== Modüller arası bağımlılıklar =====================
+PaymentService ..> IPaymentGateway
+HandlePaymentCallbackCommandHandler ..> IPaymentGateway
+HandlePaymentCallbackCommandHandler ..> IPaymentOutcomeHandler
+HandlePaymentCallbackCommandHandler ..> IUnitOfWork
+OrderingPaymentOutcomeHandler ..> IOrderRepository
+OrderingPaymentOutcomeHandler ..> ICatalogStock
+OrderingPaymentOutcomeHandler ..> ICartWriter
+OrderPaidEmailHandler ..> IOrderReader
+OrderPaidEmailHandler ..> IUserContactLookup
+OrderPaidEmailHandler ..> IEmailSender
+OrderPaidEmailHandler ..> OrderPaid
+@enduml
