@@ -1,4 +1,5 @@
 import { authHandlers } from './authHandlers';
+import { cartHandlers } from './cart-handlers';
 import { catalogFabricHandlers } from './catalog-fabrics';
 import { catalogProductHandlers } from './catalog-products';
 import { workshopUploadHandlers } from './workshop-uploads';
@@ -19,6 +20,7 @@ export const handlers = [
   ...workshopUploadHandlers,
   ...catalogProductHandlers,
   ...catalogFabricHandlers,
+  ...cartHandlers,
   ...getIdentityMock(),
   ...getCatalogMock(),
   ...getCartMock(),

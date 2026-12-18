@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { AddToCartControls } from '@/features/cart';
 import { ProductGallery, SizeSelector } from '@/features/catalog/products';
 import { useGetProduct, useListCategories } from '@/shared/api/generated/catalog/catalog';
 import { formatPrice } from '@/shared/lib/format';
@@ -121,11 +122,11 @@ export function ProductDetailPage() {
 
           <p className="text-xs text-muted-foreground">{stockText}</p>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="button" size="lg" disabled title="Yakında" className="w-full sm:w-auto">
-              Sepete ekle
-            </Button>
-
+          <AddToCartControls
+            productVariantId={activeVariant?.id}
+            stockQuantity={activeVariant?.stockQuantity ?? 0}
+            disabled={!hasAnyStock}
+          >
             {product.garmentTemplateId ? (
               <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
                 <Link to={`/ozel-dikim?sablon=${product.garmentTemplateId}`}>
@@ -133,7 +134,7 @@ export function ProductDetailPage() {
                 </Link>
               </Button>
             ) : null}
-          </div>
+          </AddToCartControls>
         </div>
       </div>
     </div>

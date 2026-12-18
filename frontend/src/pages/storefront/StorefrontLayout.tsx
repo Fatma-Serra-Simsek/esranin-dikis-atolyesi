@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, LogOut, Menu, Shield, Store, User } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { CartButton, MiniCart } from '@/features/cart';
 import { useSession } from '@/features/identity';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -37,7 +38,6 @@ const FOOTER_LINKS = [
 const MOBILE_LINK_CLASS =
   'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring';
 
-const CART_ITEM_COUNT = 0;
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function StorefrontLayout() {
@@ -267,20 +267,12 @@ export function StorefrontLayout() {
               </Button>
             )}
 
-            <Button
-              variant="secondary"
-              asChild
-              aria-label={`Sepet, ${CART_ITEM_COUNT} ürün`}
-              className="h-8 rounded-full bg-primary px-3 text-primary-foreground hover:bg-primary-hover md:h-10 md:rounded-lg md:bg-secondary md:px-4 md:text-secondary-foreground md:hover:bg-secondary-hover"
-            >
-              <Link to="/sepet">
-                <span className="md:hidden">Sepet {CART_ITEM_COUNT}</span>
-                <span className="hidden md:inline">Sepet ({CART_ITEM_COUNT})</span>
-              </Link>
-            </Button>
+            <CartButton />
           </div>
         </div>
       </header>
+
+      <MiniCart />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 md:py-7 lg:px-8">
         <Outlet />
