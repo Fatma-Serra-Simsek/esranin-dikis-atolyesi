@@ -15,6 +15,7 @@ import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { PaymentResultPage } from '@/pages/storefront/PaymentResultPage';
 import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           { path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> },
+          { path: '/odeme/sonuc', element: <PaymentResultPage /> },
           {
             element: <CheckoutLayout />,
             children: [

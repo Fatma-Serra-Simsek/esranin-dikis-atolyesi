@@ -7,7 +7,7 @@ import type {
   PaymentInitResponse,
 } from '../generated/model';
 import { parseMockToken } from './authHandlers';
-import { getMockUserCart, toCartDto } from './cart-handlers';
+import { clearMockUserCart, getMockUserCart, toCartDto } from './cart-handlers';
 import { findMockVariant } from './catalog-products';
 
 // Adres ve checkout sahte API'si (g5-11). Durum tutar; sayfa yenilenince kaybolmasın diye
@@ -311,4 +311,35 @@ export const checkoutHandlers = [
     };
     return HttpResponse.json(response, { status: 201 });
   }),
+
+  http.get('*/api/orders/:id', ({ request, params }) => {
+    const userId = currentUserId(request);
+    if (!userId) return unauthorized();
+    const store = readOrderingStore();
+    const order = store.orders.find((item) => item.id === params.id && item.userId === userId);
+    if (!order) {
+      return problem(404, 'Bulunamadı', 'Sipariş bulunamadı.', 'Ordering.OrderNotFound');
+    }
+    if (clearCartAfterPaidOrder(order)) {
+      writeOrderingStore(store);
+    }
+    return HttpResponse.json(toOrderDetail(order));
+  }),
 ];
+
+export function toOrderDetail(order: StoredOrder): OrderDetail {
+  const { userId: _userId, cartCleared: _cartCleared, ...detail } = order;
+  return detail;
+}
+
+/**
+ * Sahte API'de ödeme sonucu ayrı bir uçtan gelmez. Başarılı ödemede sepetin boşalması,
+ * sonuç sayfası siparişi ilk kez okuduğunda yapılır (g5-12). Gerçek API'de sepeti
+ * iyzico geri dönüşü boşaltır.
+ */
+function clearCartAfterPaidOrder(order: StoredOrder): boolean {
+  if (order.cartCleared || order.status !== 'Paid') return false;
+  clearMockUserCart(order.userId);
+  order.cartCleared = true;
+  return true;
+}
