@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import { RequireAuth, RequireRole } from '@/features/identity';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
+import { CartPage } from '@/pages/storefront/CartPage';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
 import { FabricListPage } from '@/pages/storefront/FabricListPage';
@@ -28,7 +29,7 @@ export const router = createBrowserRouter([
       { path: '/kumaslar', element: <FabricListPage /> },
       { path: '/kumaslar/:id', element: <FabricDetailPage /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
-      { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },
+      { path: '/sepet', element: <CartPage /> },
       { path: '/giris', element: <LoginPage /> },
       { path: '/kayit', element: <RegisterPage /> },
       { path: '/yetkisiz', element: <ForbiddenPage /> },
