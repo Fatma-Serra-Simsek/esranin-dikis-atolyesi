@@ -17,7 +17,7 @@ public sealed class IyzicoCallbackEndpointTests(WebApplicationFactory<Program> f
     private const string TestSigningKey = "test-only-signing-key-at-least-32-bytes-long";
 
     [Fact]
-    public void Production_environment_refuses_Fake_payment_provider()
+    public void Fake_payment_provider_is_refused_outside_development_and_testing()
     {
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -29,7 +29,7 @@ public sealed class IyzicoCallbackEndpointTests(WebApplicationFactory<Program> f
 
         var services = new ServiceCollection();
         Assert.Throws<InvalidOperationException>(() =>
-            services.AddInfrastructure(config, isProduction: true));
+            services.AddInfrastructure(config, allowFakePayments: false));
     }
 
     [Fact]

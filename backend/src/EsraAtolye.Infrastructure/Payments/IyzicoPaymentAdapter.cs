@@ -22,6 +22,7 @@ public sealed class IyzicoPaymentAdapter(
         GatewayInitializeRequest request,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var iyzicoOptions = BuildSdkOptions();
         var (firstName, surname) = SplitName(request.Buyer.FullName);
         var formattedTotal = FormatPrice(request.Amount);
@@ -91,6 +92,7 @@ public sealed class IyzicoPaymentAdapter(
         string token,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         var iyzicoOptions = BuildSdkOptions();
         var sdkRequest = new RetrieveCheckoutFormRequest
         {
@@ -135,6 +137,8 @@ public sealed class IyzicoPaymentAdapter(
         GatewayRefundRequest request,
         CancellationToken cancellationToken = default)
     {
+        // Iyzipay SDK'sı CancellationToken almaz; iptal yalnızca çağrılardan önce denetlenir.
+        cancellationToken.ThrowIfCancellationRequested();
         var iyzicoOptions = BuildSdkOptions();
         var ip = string.IsNullOrWhiteSpace(request.ClientIp) ? "127.0.0.1" : request.ClientIp;
         var isSameDay = request.PaymentCreatedAt.UtcDateTime.Date == timeProvider.GetUtcNow().UtcDateTime.Date;
@@ -177,8 +181,10 @@ public sealed class IyzicoPaymentAdapter(
             return new GatewayRefundResult(false, "Ertesi gün iadesi için kalem işlem numaraları bulunamadı.");
         }
 
+        var refundedTransactionIds = new List<string>();
         foreach (var item in request.Items)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var itemRefundRequest = new CreateRefundRequest
             {
                 Locale = Locale.TR.ToString(),
@@ -192,11 +198,14 @@ public sealed class IyzicoPaymentAdapter(
             var itemOk = string.Equals(itemRefundResponse.Status, Status.SUCCESS.ToString(), StringComparison.OrdinalIgnoreCase);
             if (!itemOk)
             {
-                return new GatewayRefundResult(false, itemRefundResponse.ErrorMessage);
+                // Önceki kalemler iade edilmiş olabilir; çağıran onları kalem bazında işaretler.
+                return new GatewayRefundResult(false, itemRefundResponse.ErrorMessage, refundedTransactionIds);
             }
+
+            refundedTransactionIds.Add(item.PaymentTransactionId);
         }
 
-        return new GatewayRefundResult(true, null);
+        return new GatewayRefundResult(true, null, refundedTransactionIds);
     }
 
     private Iyzipay.Options BuildSdkOptions()

@@ -32,7 +32,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration,
         string? contentRootPath = null,
-        bool isProduction = false,
+        bool allowFakePayments = false,
         bool isTesting = false)
     {
         services.AddDbContext<AppDbContext>(options =>
@@ -107,9 +107,10 @@ public static class DependencyInjection
         var paymentProvider = configuration[$"{PaymentsOptions.SectionName}:Provider"] ?? "Iyzico";
         if (string.Equals(paymentProvider, "Fake", StringComparison.OrdinalIgnoreCase))
         {
-            if (isProduction)
+            if (!allowFakePayments)
             {
-                throw new InvalidOperationException("Production ortamında Fake ödeme sağlayıcısı kullanılamaz.");
+                throw new InvalidOperationException(
+                    "Fake ödeme sağlayıcısı yalnızca Development ve Testing ortamlarında kullanılabilir.");
             }
 
             services.AddSingleton<FakePaymentGateway>();

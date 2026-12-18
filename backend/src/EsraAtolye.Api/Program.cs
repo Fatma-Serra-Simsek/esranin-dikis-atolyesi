@@ -75,8 +75,8 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(
     builder.Configuration,
     builder.Environment.ContentRootPath,
-    builder.Environment.IsProduction(),
-    builder.Environment.IsEnvironment("Testing"));
+    allowFakePayments: builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"),
+    isTesting: builder.Environment.IsEnvironment("Testing"));
 
 var app = builder.Build();
 

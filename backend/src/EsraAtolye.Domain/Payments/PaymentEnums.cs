@@ -6,7 +6,8 @@ public enum PaymentStatus
     Succeeded,
     Failed,
     Refunded,
-    PartiallyRefunded
+    PartiallyRefunded,
+    RefundFailed
 }
 
 public enum PaymentItemType

@@ -64,7 +64,11 @@ public sealed record GatewayRefundRequest(
     string ClientIp,
     IReadOnlyList<GatewayRefundItem>? Items = null);
 
-public sealed record GatewayRefundResult(bool IsSuccess, string? ErrorMessage);
+/// <param name="RefundedTransactionIds">Başarısız sonuçta bile iade edilmiş kalemlerin işlem numaraları (kalem kalem iadede).</param>
+public sealed record GatewayRefundResult(
+    bool IsSuccess,
+    string? ErrorMessage,
+    IReadOnlyList<string>? RefundedTransactionIds = null);
 
 public enum PaymentOutcomeKind
 {

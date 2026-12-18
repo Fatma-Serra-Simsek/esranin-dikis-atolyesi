@@ -153,11 +153,13 @@ public sealed class HandlePaymentCallbackTests
         Assert.Equal(2, refund.Items.Count);
         Assert.Contains("reason=out-of-stock-refunded", result.Value.RedirectUrl);
 
-        // Tekrarlanan callback: Refunded ödeme order-refunded sebebiyle yönlendirir.
+        Assert.Equal("out-of-stock-refunded", payment.OutcomeReason);
+
+        // Tekrarlanan callback: ilk sebep korunur, iade tekrar istenmez.
         var repeat = await handler.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
         Assert.True(repeat.IsSuccess);
-        Assert.Contains("status=failed", repeat.Value.RedirectUrl);
-        Assert.Contains("reason=order-refunded", repeat.Value.RedirectUrl);
+        Assert.Equal(result.Value.RedirectUrl, repeat.Value.RedirectUrl);
+        Assert.Single(gateway.Refunds);
     }
 
     [Fact]
@@ -197,8 +199,94 @@ public sealed class HandlePaymentCallbackTests
 
         Assert.True(result.IsSuccess);
         Assert.Single(gateway.Refunds);
-        Assert.Equal(PaymentStatus.Succeeded, payment.Status);
-        Assert.Equal(1, uow.SaveCalls);
+        Assert.Equal(PaymentStatus.RefundFailed, payment.Status);
+        Assert.Equal("refund-pending", payment.OutcomeReason);
+        Assert.Equal(2, uow.SaveCalls);
+        Assert.Contains("reason=refund-pending", result.Value.RedirectUrl);
+    }
+
+    [Fact]
+    public async Task Concurrency_conflict_with_refund_required_requests_refund_only_once()
+    {
+        var orderId = Guid.NewGuid();
+        var initial = Payment.CreatePending(
+            orderId,
+            "Fake",
+            500m,
+            [new PaymentItemDraft(PaymentItemType.OrderItem, "item-1", 500m)],
+            Now);
+        var paymentId = initial.Id;
+        var current = initial;
+
+        var repo = new ReloadablePaymentRepository(
+            () => current,
+            () =>
+            {
+                var reloaded = Payment.CreatePending(
+                    orderId,
+                    "Fake",
+                    500m,
+                    [new PaymentItemDraft(PaymentItemType.OrderItem, "item-1", 500m)],
+                    Now);
+                typeof(EsraAtolye.Domain.Common.Entity<Guid>)
+                    .GetProperty(nameof(Payment.Id))!
+                    .SetValue(reloaded, paymentId);
+                current = reloaded;
+                return reloaded;
+            });
+
+        var gateway = new StubGateway(new GatewayRetrieveResult(
+            true,
+            paymentId.ToString(),
+            "prov-1",
+            "SUCCESS",
+            500m,
+            true,
+            [new GatewayRetrieveItem("item-1", "tx-1", 500m)],
+            null));
+        var outcome = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.RefundRequired, "out-of-stock-refunded"));
+        var uow = new StubUnitOfWork(remainingConcurrencyFailures: 1, onClearTracker: repo.MarkCleared);
+
+        var handler = new HandlePaymentCallbackCommandHandler(
+            repo,
+            gateway,
+            outcome,
+            new StubPaymentUrls(),
+            uow,
+            TimeProvider.System,
+            new NullAppLogger<HandlePaymentCallbackCommandHandler>());
+
+        var result = await handler.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, outcome.Calls);
+        Assert.Single(gateway.Refunds);
+        Assert.Equal(PaymentStatus.Refunded, current.Status);
+        Assert.Contains("reason=out-of-stock-refunded", result.Value.RedirectUrl);
+    }
+
+    [Fact]
+    public async Task Provider_failure_status_marks_failed_and_redirects_without_signature()
+    {
+        var p3 = Payment.CreatePending(
+            Guid.NewGuid(),
+            "Fake",
+            500m,
+            [new PaymentItemDraft(PaymentItemType.OrderItem, "item-1", 500m)],
+            Now);
+
+        // iyzico reddedilen kartta status=failure dönebilir; imza ve tutar gelmez.
+        var gw = new StubGateway(new GatewayRetrieveResult(false, p3.Id.ToString(), null, "FAILURE", 0m, false, [], "Kart reddedildi."));
+        var oh = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Failed, "payment-failed"));
+        var sut = new HandlePaymentCallbackCommandHandler(
+            new InMemoryPaymentRepository(p3), gw, oh, new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
+            new NullAppLogger<HandlePaymentCallbackCommandHandler>());
+
+        var result = await sut.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(PaymentStatus.Failed, p3.Status);
+        Assert.Contains("reason=payment-failed", result.Value.RedirectUrl);
     }
 
     [Fact]

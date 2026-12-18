@@ -521,6 +521,11 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("order_id");
 
+                    b.Property<string>("OutcomeReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("outcome_reason");
+
                     b.Property<string>("Provider")
                         .IsRequired()
                         .HasColumnType("text")

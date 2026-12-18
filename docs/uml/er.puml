@@ -169,6 +169,7 @@ package "Payments" as Payments {
       provider_payment_id : text
     * amount : numeric(10,2)
     * status : text
+      outcome_reason : varchar(100)
     * created_at : timestamptz
   }
   entity "payment_items" as payment_items {

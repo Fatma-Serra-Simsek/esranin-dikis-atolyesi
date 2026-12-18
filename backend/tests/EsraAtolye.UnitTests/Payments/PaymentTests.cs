@@ -72,4 +72,26 @@ public sealed class PaymentTests
         Assert.True(payment.MarkFailed("pay_fail").IsSuccess);
         Assert.True(payment.MarkRefunded(Now).IsFailure);
     }
+
+    [Fact]
+    public void Failed_refund_can_be_retried_and_keeps_outcome_reason()
+    {
+        var payment = Payment.CreatePending(
+            Guid.NewGuid(),
+            "Fake",
+            500m,
+            [new PaymentItemDraft(PaymentItemType.OrderItem, "item-1", 500m)],
+            Now);
+
+        Assert.True(payment.MarkRefundFailed().IsFailure);
+        Assert.True(payment.MarkSucceeded("pay_1").IsSuccess);
+        payment.RecordOutcomeReason("  refund-pending  ");
+
+        Assert.True(payment.MarkRefundFailed().IsSuccess);
+        Assert.Equal(PaymentStatus.RefundFailed, payment.Status);
+        Assert.Equal("refund-pending", payment.OutcomeReason);
+
+        Assert.True(payment.MarkRefunded(Now).IsSuccess);
+        Assert.Equal(PaymentStatus.Refunded, payment.Status);
+    }
 }

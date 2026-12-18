@@ -254,7 +254,8 @@ iyzico ödemeleri.
 | `provider` | `text` | Hayır |  | Ödeme sağlayıcı (iyzico, Fake) |
 | `provider_payment_id` | `text` | Evet |  | Sağlayıcıdaki ödeme kimliği |
 | `amount` | `numeric(10,2)` | Hayır |  | Tutar |
-| `status` | `text` | Hayır |  | Durum (Pending, Succeeded, Failed, Refunded, PartiallyRefunded) |
+| `status` | `text` | Hayır |  | Durum (Pending, Succeeded, Failed, Refunded, PartiallyRefunded, RefundFailed). RefundFailed: sağlayıcıdaki iade başarısız oldu, elle iade gerekir |
+| `outcome_reason` | `varchar(100)` | Evet |  | Ödeme onaylanmadıysa sonuç sayfasının sebebi (`payment-failed`, `out-of-stock-refunded`, `cancelled-order-refunded`, `refund-pending`) |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
 ### `payment_items`

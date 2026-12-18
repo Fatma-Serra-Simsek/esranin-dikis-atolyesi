@@ -35,6 +35,9 @@ public sealed class Payment : AggregateRoot<Guid>
 
     public PaymentStatus Status { get; private set; }
 
+    /// <summary>Ödeme onaylanmadıysa sonuç sayfasına giden sebep (ör. out-of-stock-refunded).</summary>
+    public string? OutcomeReason { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public IReadOnlyCollection<PaymentItem> Items => _items;
@@ -106,9 +109,35 @@ public sealed class Payment : AggregateRoot<Guid>
         return Result.Success();
     }
 
-    public Result MarkRefunded(DateTimeOffset refundedAt)
+    public const int OutcomeReasonMaxLength = 100;
+
+    public void RecordOutcomeReason(string? reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            OutcomeReason = null;
+            return;
+        }
+
+        var trimmed = reason.Trim();
+        OutcomeReason = trimmed.Length > OutcomeReasonMaxLength ? trimmed[..OutcomeReasonMaxLength] : trimmed;
+    }
+
+    /// <summary>Sağlayıcıdaki iade başarısız oldu; para müşteriye dönmedi ve elle iade gerekir.</summary>
+    public Result MarkRefundFailed()
     {
         if (Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded))
+        {
+            return Result.Failure(PaymentsErrors.InvalidStatusTransition);
+        }
+
+        Status = PaymentStatus.RefundFailed;
+        return Result.Success();
+    }
+
+    public Result MarkRefunded(DateTimeOffset refundedAt)
+    {
+        if (Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded or PaymentStatus.RefundFailed))
         {
             return Result.Failure(PaymentsErrors.InvalidStatusTransition);
         }
@@ -126,7 +155,7 @@ public sealed class Payment : AggregateRoot<Guid>
     {
         Guard.AgainstNullOrEmpty(transactionId);
 
-        if (Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded))
+        if (Status is not (PaymentStatus.Succeeded or PaymentStatus.PartiallyRefunded or PaymentStatus.RefundFailed))
         {
             return Result.Failure(PaymentsErrors.InvalidStatusTransition);
         }
