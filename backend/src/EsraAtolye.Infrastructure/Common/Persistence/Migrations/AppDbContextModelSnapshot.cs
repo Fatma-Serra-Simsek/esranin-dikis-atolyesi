@@ -535,6 +535,10 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("provider_payment_id");
 
+                    b.Property<string>("ProviderToken")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_token");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -545,6 +549,9 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
 
                     b.HasIndex("OrderId")
                         .HasDatabaseName("ix_payments_order_id");
+
+                    b.HasIndex("ProviderToken")
+                        .HasDatabaseName("ix_payments_provider_token");
 
                     b.ToTable("payments", "payments");
                 });

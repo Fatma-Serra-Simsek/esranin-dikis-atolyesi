@@ -125,5 +125,7 @@ public interface IPaymentRepository
 {
     Task<Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<Payment?> GetByProviderTokenAsync(string token, CancellationToken cancellationToken = default);
+
     void Add(Payment payment);
 }

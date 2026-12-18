@@ -31,6 +31,9 @@ public sealed class Payment : AggregateRoot<Guid>
 
     public string? ProviderPaymentId { get; private set; }
 
+    /// <summary>Sağlayıcının ödeme formu token'ı; geri dönüşte conversationId gelmezse ödeme bununla bulunur.</summary>
+    public string? ProviderToken { get; private set; }
+
     public decimal Amount { get; private set; }
 
     public PaymentStatus Status { get; private set; }
@@ -110,6 +113,9 @@ public sealed class Payment : AggregateRoot<Guid>
     }
 
     public const int OutcomeReasonMaxLength = 100;
+
+    public void SetProviderToken(string? token) =>
+        ProviderToken = string.IsNullOrWhiteSpace(token) ? null : token.Trim();
 
     public void RecordOutcomeReason(string? reason)
     {

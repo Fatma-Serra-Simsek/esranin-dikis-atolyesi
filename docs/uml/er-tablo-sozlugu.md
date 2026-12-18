@@ -253,6 +253,7 @@ iyzico ödemeleri.
 | `order_id` | `uuid` | Hayır | FK (modül dışı) | Ordering.orders.id |
 | `provider` | `text` | Hayır |  | Ödeme sağlayıcı (iyzico, Fake) |
 | `provider_payment_id` | `text` | Evet |  | Sağlayıcıdaki ödeme kimliği |
+| `provider_token` | `text` | Evet |  | Sağlayıcının ödeme formu token'ı; geri dönüşte `conversationId` gelmezse ödeme bununla bulunur (indeksli) |
 | `amount` | `numeric(10,2)` | Hayır |  | Tutar |
 | `status` | `text` | Hayır |  | Durum (Pending, Succeeded, Failed, Refunded, PartiallyRefunded, RefundFailed). RefundFailed: sağlayıcıdaki iade başarısız oldu, elle iade gerekir |
 | `outcome_reason` | `varchar(100)` | Evet |  | Ödeme onaylanmadıysa sonuç sayfasının sebebi (`payment-failed`, `out-of-stock-refunded`, `cancelled-order-refunded`, `refund-pending`) |

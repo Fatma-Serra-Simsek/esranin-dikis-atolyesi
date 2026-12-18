@@ -167,6 +167,7 @@ package "Payments" as Payments {
     * order_id : uuid <<FK>>
     * provider : text
       provider_payment_id : text
+      provider_token : text
     * amount : numeric(10,2)
     * status : text
       outcome_reason : varchar(100)

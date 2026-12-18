@@ -17,12 +17,14 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.OrderId).IsRequired();
         builder.Property(p => p.Provider).IsRequired();
         builder.Property(p => p.ProviderPaymentId);
+        builder.Property(p => p.ProviderToken);
         builder.Property(p => p.Amount).HasColumnType("numeric(10,2)").IsRequired();
         builder.Property(p => p.Status).HasConversion<string>().IsRequired();
         builder.Property(p => p.OutcomeReason).HasMaxLength(Payment.OutcomeReasonMaxLength);
         builder.Property(p => p.CreatedAt).IsRequired();
 
         builder.HasIndex(p => p.OrderId);
+        builder.HasIndex(p => p.ProviderToken);
 
         builder.HasMany(p => p.Items)
             .WithOne()

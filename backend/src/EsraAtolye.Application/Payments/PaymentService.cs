@@ -48,6 +48,7 @@ internal sealed class PaymentService(
             return Result.Failure<PaymentStartResult>(PaymentsErrors.InitializationFailed);
         }
 
+        payment.SetProviderToken(init.Token);
         paymentRepository.Add(payment);
 
         return Result.Success(new PaymentStartResult(

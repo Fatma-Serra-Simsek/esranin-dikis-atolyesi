@@ -39,18 +39,17 @@ internal sealed class HandlePaymentCallbackCommandHandler(
     {
         var retrieve = await paymentGateway.RetrieveAsync(command.Token, cancellationToken);
 
-        if (!Guid.TryParse(retrieve.ConversationId, out var paymentId))
+        // iyzico başarısız ödemede conversationId göndermeyebilir; o zaman ödeme formun token'ıyla bulunur.
+        var payment = Guid.TryParse(retrieve.ConversationId, out var conversationPaymentId)
+            ? await paymentRepository.GetByIdAsync(conversationPaymentId, cancellationToken)
+            : await paymentRepository.GetByProviderTokenAsync(command.Token, cancellationToken);
+        if (payment is null)
         {
-            logger.LogWarning("Ödeme geri dönüşünde geçerli conversationId bulunamadı.");
+            logger.LogWarning("Ödeme geri dönüşü için ödeme kaydı bulunamadı.");
             return Result.Failure<PaymentCallbackRedirect>(PaymentsErrors.InvalidCallback);
         }
 
-        var payment = await paymentRepository.GetByIdAsync(paymentId, cancellationToken);
-        if (payment is null)
-        {
-            logger.LogWarning("Ödeme kaydı bulunamadı. PaymentId: {PaymentId}", paymentId);
-            return Result.Failure<PaymentCallbackRedirect>(PaymentsErrors.InvalidCallback);
-        }
+        var paymentId = payment.Id;
 
         // Tekrarlanan geri dönüş: Pending değilse yeniden işlenmez.
         if (payment.Status != PaymentStatus.Pending)
@@ -63,6 +62,14 @@ internal sealed class HandlePaymentCallbackCommandHandler(
         var paymentSucceeded = retrieve.IsSuccess
             && string.Equals(retrieve.PaymentStatus, "SUCCESS", StringComparison.OrdinalIgnoreCase);
         var roundedPaidPrice = decimal.Round(retrieve.PaidPrice, 2, MidpointRounding.AwayFromZero);
+
+        if (!paymentSucceeded)
+        {
+            logger.LogWarning(
+                "Sağlayıcı ödemeyi başarısız döndürdü. PaymentId: {PaymentId}, Sağlayıcı mesajı: {ProviderError}",
+                payment.Id,
+                retrieve.ErrorMessage ?? retrieve.PaymentStatus ?? "(boş)");
+        }
 
         if (paymentSucceeded && (!retrieve.SignatureValid || roundedPaidPrice != payment.Amount))
         {

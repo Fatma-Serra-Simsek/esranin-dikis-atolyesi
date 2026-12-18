@@ -266,6 +266,33 @@ public sealed class HandlePaymentCallbackTests
     }
 
     [Fact]
+    public async Task Callback_without_conversation_id_finds_payment_by_provider_token()
+    {
+        var p4 = Payment.CreatePending(
+            Guid.NewGuid(),
+            "iyzico",
+            500m,
+            [new PaymentItemDraft(PaymentItemType.OrderItem, "item-1", 500m)],
+            Now);
+        p4.SetProviderToken("form-token-1");
+
+        // iyzico başarısız ödemede conversationId göndermiyor.
+        var gw = new StubGateway(new GatewayRetrieveResult(false, null, null, "FAILURE", 0m, false, [], "Yetersiz bakiye."));
+        var oh = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Failed, "payment-failed"));
+        var sut = new HandlePaymentCallbackCommandHandler(
+            new InMemoryPaymentRepository(p4), gw, oh, new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
+            new NullAppLogger<HandlePaymentCallbackCommandHandler>());
+
+        var found = await sut.Handle(new HandlePaymentCallbackCommand("form-token-1", "127.0.0.1"), CancellationToken.None);
+        Assert.True(found.IsSuccess);
+        Assert.Equal(PaymentStatus.Failed, p4.Status);
+        Assert.Contains("reason=payment-failed", found.Value.RedirectUrl);
+
+        var unknown = await sut.Handle(new HandlePaymentCallbackCommand("baska-token", "127.0.0.1"), CancellationToken.None);
+        Assert.True(unknown.IsFailure);
+    }
+
+    [Fact]
     public async Task Provider_failure_status_marks_failed_and_redirects_without_signature()
     {
         var p3 = Payment.CreatePending(
@@ -420,6 +447,9 @@ public sealed class HandlePaymentCallbackTests
             return Task.FromResult<Payment?>(entity.Id == id ? entity : null);
         }
 
+        public Task<Payment?> GetByProviderTokenAsync(string token, CancellationToken cancellationToken = default) =>
+            Task.FromResult<Payment?>(null);
+
         public void Add(Payment p) { }
     }
 
@@ -427,6 +457,9 @@ public sealed class HandlePaymentCallbackTests
     {
         public Task<Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(id == payment.Id ? payment : null);
+
+        public Task<Payment?> GetByProviderTokenAsync(string token, CancellationToken cancellationToken = default) =>
+            Task.FromResult(token == payment.ProviderToken ? payment : null);
 
         public void Add(Payment p) { }
     }
