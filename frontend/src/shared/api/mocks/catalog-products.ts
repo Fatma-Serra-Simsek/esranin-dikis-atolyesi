@@ -228,6 +228,19 @@ const mockProducts: ProductDetail[] = [
   },
 ];
 
+/** Sepet sahte API'si stok ve fiyatı buradan okur (g5-09). */
+export function findMockVariant(
+  variantId: string,
+): { product: ProductDetail; variant: ProductDetail['variants'][number] } | undefined {
+  for (const product of mockProducts) {
+    const variant = product.variants.find((item) => item.id === variantId);
+    if (variant) {
+      return { product, variant };
+    }
+  }
+  return undefined;
+}
+
 function toSummary(product: ProductDetail): ProductSummary {
   const firstImage = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {

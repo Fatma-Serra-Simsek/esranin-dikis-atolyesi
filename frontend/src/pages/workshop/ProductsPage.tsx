@@ -80,7 +80,7 @@ export function ProductsPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Ürün yönetimi</h1>
+          <h1 className="text-2xl font-semibold sm:text-[1.75rem]">Ürün Yönetimi</h1>
           <p className="text-sm text-muted-foreground">
             Hazır ürünleri arayın, yeni ürün ekleyin veya beden-stok bilgilerini güncelleyin.
           </p>

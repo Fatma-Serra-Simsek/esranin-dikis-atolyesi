@@ -66,18 +66,15 @@ export function ProductListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Ürünler</h1>
-          {data ? (
-            <p className="mt-1 text-sm text-muted-foreground">{data.totalCount} ürün</p>
-          ) : null}
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-semibold sm:text-3xl">
+          Hazır Ürünler{data ? ` (${data.totalCount})` : ''}
+        </h1>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
             <SheetTrigger asChild>
-              <Button type="button" variant="outline" size="sm" className="lg:hidden">
+              <Button type="button" variant="outline" className="w-full lg:hidden">
                 <SlidersHorizontal className="size-4" aria-hidden="true" />
                 Filtrele
               </Button>
@@ -104,12 +101,12 @@ export function ProductListPage() {
           </Sheet>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-sm text-muted-foreground sm:inline">Sırala:</span>
+            <span className="sr-only">Sırala:</span>
             <Select
               value={sort}
               onValueChange={(value) => setFilters({ sort: value as ListProductsSort })}
             >
-              <SelectTrigger aria-label="Sıralama" className="w-40">
+              <SelectTrigger aria-label="Sıralama" className="w-full sm:w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -125,7 +122,8 @@ export function ProductListPage() {
       </div>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <aside className="hidden w-64 shrink-0 rounded-xl border border-border bg-card p-5 lg:block">
+        <aside className="hidden w-65 shrink-0 space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
+          <h2 className="font-sans text-lg font-medium">Filtreler</h2>
           <ProductFilters
             key={filterKey}
             idPrefix="desktop-product-filter"
@@ -168,7 +166,7 @@ export function ProductListPage() {
             />
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
                 {items.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

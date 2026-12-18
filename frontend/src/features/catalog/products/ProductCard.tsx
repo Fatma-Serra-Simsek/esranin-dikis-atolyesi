@@ -12,25 +12,27 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       to={`/urunler/${product.id}`}
-      className="group block overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex flex-col gap-3 rounded-xl border border-border bg-card p-2.5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-3"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-lg bg-muted sm:aspect-[16/9]">
         <ImageWithFallback
           src={product.imageUrl}
           alt={product.name}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
         {!product.inStock ? (
-          <Badge variant="secondary" className="absolute top-2 right-2">
+          <Badge variant="destructive" className="absolute top-2 right-2">
             Tükendi
           </Badge>
         ) : null}
       </div>
-      <div className="space-y-1 p-3 sm:p-4">
-        <h3 className="line-clamp-2 text-sm font-medium text-foreground sm:text-base">
+      <div className="space-y-1 px-0.5 pb-0.5">
+        <h3 className="line-clamp-2 font-sans text-sm font-medium text-foreground sm:text-base">
           {product.name}
         </h3>
-        <p className="text-sm font-semibold text-muted-foreground">{formatPrice(product.price)}</p>
+        <p className="text-sm font-semibold text-primary sm:text-base">
+          {formatPrice(product.price)}
+        </p>
       </div>
     </Link>
   );

@@ -12,10 +12,17 @@ function Toaster({ ...props }: ToasterProps) {
     <Sonner
       theme="light"
       className="toaster group"
+      toastOptions={{
+        classNames: {
+          success: 'border-success!',
+          warning: 'border-warning!',
+          error: 'border-destructive!',
+        },
+      }}
       icons={{
         success: <CircleCheckIcon className="size-4 text-success" />,
         info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
+        warning: <TriangleAlertIcon className="size-4 text-warning" />,
         error: <OctagonXIcon className="size-4 text-destructive" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
@@ -25,6 +32,7 @@ function Toaster({ ...props }: ToasterProps) {
           '--normal-text': 'var(--popover-foreground)',
           '--normal-border': 'var(--border)',
           '--border-radius': 'var(--radius)',
+          '--normal-border-width': '1.5px',
         } as React.CSSProperties
       }
       {...props}

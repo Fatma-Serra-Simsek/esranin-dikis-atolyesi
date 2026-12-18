@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  FileText,
-  LayoutDashboard,
-  Menu,
-  Package,
-  Scissors,
-  Shield,
-  ShoppingBag,
-} from 'lucide-react';
+import { LogOut, Menu, Shield } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useSession } from '@/features/identity';
 import { cn } from '@/shared/lib/utils';
@@ -22,23 +14,27 @@ import {
 } from '@/shared/ui/sheet';
 
 const NAV_ITEMS = [
-  { to: '/panel', label: 'Özet', icon: LayoutDashboard, end: true },
-  { to: '/panel/urunler', label: 'Ürünler', icon: Package, end: false },
-  { to: '/panel/kumaslar', label: 'Kumaşlar', icon: Scissors, end: false },
-  { to: '/panel/teklifler', label: 'Teklifler', icon: FileText, end: false },
-  { to: '/panel/siparisler', label: 'Siparişler', icon: ShoppingBag, end: false },
+  { to: '/panel', label: 'Özet', end: true },
+  { to: '/panel/urunler', label: 'Ürün Yönetimi', end: false },
+  { to: '/panel/kumaslar', label: 'Kumaş Yönetimi', end: false },
+  { to: '/panel/teklifler', label: 'Teklif Talepleri', end: false },
+  { to: '/panel/siparisler', label: 'Siparişler', end: false },
 ] as const;
+
+const NAV_LINK_CLASS =
+  'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-[0.9375rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
 
 type WorkshopNavListProps = {
   isAdmin: boolean;
   onNavigate?: () => void;
+  onLogout: () => void;
 };
 
-function WorkshopNavList({ isAdmin, onNavigate }: WorkshopNavListProps) {
+function WorkshopNavList({ isAdmin, onNavigate, onLogout }: WorkshopNavListProps) {
   return (
     <nav aria-label="Esra paneli menüsü" className="flex flex-1 flex-col justify-between gap-6">
-      <ul className="space-y-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+      <ul className="space-y-2">
+        {NAV_ITEMS.map(({ to, label, end }) => (
           <li key={to}>
             <NavLink
               to={to}
@@ -46,32 +42,57 @@ function WorkshopNavList({ isAdmin, onNavigate }: WorkshopNavListProps) {
               onClick={onNavigate}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  NAV_LINK_CLASS,
                   isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                 )
               }
             >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
+              {label}
             </NavLink>
           </li>
         ))}
+        <li>
+          <Link
+            to="/"
+            onClick={onNavigate}
+            className={cn(
+              NAV_LINK_CLASS,
+              'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+            )}
+          >
+            Mağazaya Dön
+          </Link>
+        </li>
       </ul>
 
-      {isAdmin ? (
-        <div className="border-t border-sidebar-border pt-4">
+      <div className="space-y-1 border-t border-sidebar-border pt-4">
+        {isAdmin ? (
           <Link
             to="/admin"
             onClick={onNavigate}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+            className={cn(
+              NAV_LINK_CLASS,
+              'text-sm text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+            )}
           >
             <Shield className="size-4 shrink-0" aria-hidden="true" />
             <span>Admin paneli</span>
           </Link>
-        </div>
-      ) : null}
+        ) : null}
+        <button
+          type="button"
+          onClick={onLogout}
+          className={cn(
+            NAV_LINK_CLASS,
+            'w-full text-left text-sm text-destructive hover:bg-destructive/10',
+          )}
+        >
+          <LogOut className="size-4 shrink-0" aria-hidden="true" />
+          <span>Çıkış yap</span>
+        </button>
+      </div>
     </nav>
   );
 }
@@ -104,61 +125,57 @@ export function WorkshopLayout() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-border bg-muted/40 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
-        <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="lg:hidden"
-                  aria-label="Menüyü aç"
-                >
-                  <Menu className="size-5" aria-hidden="true" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="flex w-64 flex-col bg-sidebar p-4">
-                <SheetHeader className="px-0 pb-2 text-left">
-                  <SheetTitle>Esra paneli</SheetTitle>
-                  <SheetDescription>Atölye yönetim menüsü</SheetDescription>
-                </SheetHeader>
-                <WorkshopNavList isAdmin={isAdmin} onNavigate={() => setMenuOpen(false)} />
-              </SheetContent>
-            </Sheet>
+    <div className="flex min-h-svh flex-col bg-background text-foreground lg:flex-row lg:items-stretch">
+      <header className="sticky top-0 z-30 border-b border-border bg-background lg:hidden">
+        <div className="relative flex h-14 items-center px-4">
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" aria-label="Menüyü aç">
+                <Menu className="size-5" aria-hidden="true" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="flex w-64 flex-col bg-sidebar p-4">
+              <SheetHeader className="px-0 pb-2 text-left">
+                <SheetTitle className="font-heading text-xl text-primary">
+                  Esra&apos;nın Paneli
+                </SheetTitle>
+                <SheetDescription>Atölye Yönetimi</SheetDescription>
+              </SheetHeader>
+              <WorkshopNavList
+                isAdmin={isAdmin}
+                onNavigate={() => setMenuOpen(false)}
+                onLogout={handleLogout}
+              />
+            </SheetContent>
+          </Sheet>
 
-            <Link to="/panel" className="text-base font-semibold tracking-tight text-foreground">
-              Esra paneli
-            </Link>
-            {user ? (
-              <span className="hidden text-xs text-muted-foreground sm:inline">
-                ({user.fullName})
-              </span>
-            ) : null}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/">Mağazaya dön</Link>
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={handleLogout}>
-              Çıkış yap
-            </Button>
-          </div>
+          <Link
+            to="/panel"
+            className="absolute left-1/2 -translate-x-1/2 font-heading text-lg font-semibold text-primary"
+          >
+            Esra&apos;nın Paneli
+          </Link>
         </div>
       </header>
 
-      <div className="flex flex-1">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-sidebar p-4 text-sidebar-foreground lg:flex">
-          <WorkshopNavList isAdmin={isAdmin} />
-        </aside>
+      <aside className="hidden w-56 shrink-0 flex-col gap-4 border-r border-sidebar-border bg-sidebar px-5 py-7 text-sidebar-foreground lg:flex">
+        <div>
+          <Link
+            to="/panel"
+            className="font-heading text-[1.375rem] font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            Esra&apos;nın Paneli
+          </Link>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Atölye Yönetimi{user ? ` · ${user.fullName}` : ''}
+          </p>
+        </div>
+        <WorkshopNavList isAdmin={isAdmin} onLogout={handleLogout} />
+      </aside>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
-          <Outlet />
-        </main>
-      </div>
+      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:px-5 lg:py-7">
+        <Outlet />
+      </main>
     </div>
   );
 }

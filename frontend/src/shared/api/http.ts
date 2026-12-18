@@ -61,6 +61,21 @@ export function configureHttpAuth(handlers: {
   unauthorizedHandler = handlers.onUnauthorized ?? null;
 }
 
+/** Misafir sepeti anahtarı başlığı (sözleşme: Cart uçları). */
+export const GUEST_TOKEN_HEADER = 'X-Guest-Token';
+
+type GuestTokenStore = {
+  read: () => string | null;
+  write: (token: string) => void;
+};
+
+let guestTokenStore: GuestTokenStore | null = null;
+
+/** Sepet feature'ı misafir anahtarının nerede saklanacağını buradan bildirir (g5-09). */
+export function configureGuestToken(store: GuestTokenStore): void {
+  guestTokenStore = store;
+}
+
 const PUBLIC_AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/register']);
 
 function buildUrl(url: string): string {
@@ -124,11 +139,24 @@ export async function httpClient<T>(url: string, options: RequestInit = {}): Pro
     headers.set('Authorization', `Bearer ${token}`);
   }
 
+  // Oturum yokken misafir sepeti anahtarı her istekte gönderilir.
+  if (!token && guestTokenStore && !headers.has(GUEST_TOKEN_HEADER)) {
+    const guestToken = guestTokenStore.read();
+    if (guestToken) {
+      headers.set(GUEST_TOKEN_HEADER, guestToken);
+    }
+  }
+
   const fullUrl = buildUrl(url);
   const response = await fetch(fullUrl, {
     ...options,
     headers,
   });
+
+  const newGuestToken = response.headers.get(GUEST_TOKEN_HEADER);
+  if (newGuestToken && guestTokenStore) {
+    guestTokenStore.write(newGuestToken);
+  }
 
   if (!response.ok) {
     const apiError = await parseErrorResponse(response);

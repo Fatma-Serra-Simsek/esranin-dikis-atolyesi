@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { CartSessionSync, MiniCartProvider } from '@/features/cart';
 import { SessionProvider } from '@/features/identity';
 import { isApiError } from '@/shared/api/http';
 import { Toaster } from '@/shared/ui/sonner';
@@ -28,7 +29,12 @@ type ProvidersProps = {
 export function Providers({ children }: ProvidersProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SessionProvider>{children}</SessionProvider>
+      <SessionProvider>
+        <MiniCartProvider>
+          <CartSessionSync />
+          {children}
+        </MiniCartProvider>
+      </SessionProvider>
       <Toaster position="top-right" />
     </QueryClientProvider>
   );

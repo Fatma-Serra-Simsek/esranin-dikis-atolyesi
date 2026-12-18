@@ -78,7 +78,7 @@ export function FabricsPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Kumaş yönetimi</h1>
+          <h1 className="text-2xl font-semibold sm:text-[1.75rem]">Kumaş Yönetimi</h1>
           <p className="text-sm text-muted-foreground">
             Kumaşları arayın, yeni kumaş ekleyin veya metre fiyatı ve stok bilgilerini güncelleyin.
           </p>

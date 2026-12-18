@@ -16,19 +16,19 @@ export function WorkshopHomePage() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Özet</h1>
+        <h1 className="text-2xl font-semibold sm:text-[1.75rem]">Atölye Özeti</h1>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {SUMMARY_CARDS.map((card) => (
           <Card key={card.title}>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+              <CardTitle className="font-sans text-sm font-normal text-muted-foreground">
                 {card.title}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-2xl font-semibold tracking-tight">{card.value}</p>
+              <p className="font-heading text-3xl font-semibold text-primary">{card.value}</p>
             </CardContent>
           </Card>
         ))}

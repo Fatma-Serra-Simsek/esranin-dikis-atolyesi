@@ -110,7 +110,7 @@ function createAuthResponse(user: CurrentUser): AuthResponse {
   };
 }
 
-function parseMockToken(authHeader: string | null): CurrentUser | null {
+export function parseMockToken(authHeader: string | null): CurrentUser | null {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null;
   }

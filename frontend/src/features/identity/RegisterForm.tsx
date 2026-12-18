@@ -157,17 +157,16 @@ export function RegisterForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" size="lg" disabled={registerMutation.isPending}>
+      <Button type="submit" className="h-11 w-full text-base" disabled={registerMutation.isPending}>
         {registerMutation.isPending ? 'Hesap oluşturuluyor...' : 'Kayıt ol'}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Zaten hesabınız var mı?{' '}
+      <p className="text-sm">
         <Link
           to={loginLink}
-          className="font-medium text-foreground underline underline-offset-4 hover:text-primary/80"
+          className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          Giriş yap
+          Zaten hesabınız var mı? Giriş Yapın
         </Link>
       </p>
     </form>

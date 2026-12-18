@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, LogOut, Menu, Shield, ShoppingBag, Store, User } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Shield, Store, User } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { CartButton, MiniCart } from '@/features/cart';
 import { useSession } from '@/features/identity';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -22,12 +23,21 @@ import {
 } from '@/shared/ui/sheet';
 
 const NAV_ITEMS = [
-  { to: '/urunler', label: 'Mağaza' },
+  { to: '/', label: 'Ana Sayfa', end: true },
+  { to: '/urunler', label: 'Ürünler', end: false },
+  { to: '/kumaslar', label: 'Kumaşlar', end: false },
+  { to: '/ozel-dikim', label: 'Özel Dikim', end: false },
+] as const;
+
+const FOOTER_LINKS = [
+  { to: '/urunler', label: 'Ürünler' },
   { to: '/kumaslar', label: 'Kumaşlar' },
   { to: '/ozel-dikim', label: 'Özel Dikim' },
 ] as const;
 
-const CART_ITEM_COUNT = 0;
+const MOBILE_LINK_CLASS =
+  'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring';
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function StorefrontLayout() {
@@ -47,7 +57,7 @@ export function StorefrontLayout() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-[4.5rem] lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -71,11 +81,12 @@ export function StorefrontLayout() {
                     <NavLink
                       key={item.to}
                       to={item.to}
+                      end={item.end}
                       onClick={() => setMobileMenuOpen(false)}
                       className={({ isActive }) =>
                         cn(
-                          'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
-                          isActive ? 'bg-muted text-foreground' : 'text-muted-foreground',
+                          MOBILE_LINK_CLASS,
+                          isActive ? 'bg-secondary text-primary' : 'text-foreground',
                         )
                       }
                     >
@@ -99,8 +110,8 @@ export function StorefrontLayout() {
                         onClick={() => setMobileMenuOpen(false)}
                         className={({ isActive }) =>
                           cn(
-                            'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
-                            isActive ? 'bg-muted text-foreground' : 'text-muted-foreground',
+                            MOBILE_LINK_CLASS,
+                            isActive ? 'bg-secondary text-primary' : 'text-foreground',
                           )
                         }
                       >
@@ -111,7 +122,7 @@ export function StorefrontLayout() {
                         <Link
                           to="/panel"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className={cn(MOBILE_LINK_CLASS, 'text-foreground')}
                         >
                           Esra paneli
                         </Link>
@@ -121,7 +132,7 @@ export function StorefrontLayout() {
                         <Link
                           to="/admin"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          className={cn(MOBILE_LINK_CLASS, 'text-foreground')}
                         >
                           Admin paneli
                         </Link>
@@ -141,14 +152,14 @@ export function StorefrontLayout() {
                       <Link
                         to="/giris"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+                        className={cn(MOBILE_LINK_CLASS, 'text-primary')}
                       >
                         Giriş yap
                       </Link>
                       <Link
                         to="/kayit"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                        className={cn(MOBILE_LINK_CLASS, 'text-foreground')}
                       >
                         Kayıt ol
                       </Link>
@@ -160,21 +171,28 @@ export function StorefrontLayout() {
 
             <Link
               to="/"
-              className="truncate text-base font-semibold tracking-tight text-foreground transition-colors hover:text-primary/80 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-ring sm:text-lg"
+              className="absolute left-1/2 shrink-0 -translate-x-1/2 rounded-md focus-visible:outline-2 focus-visible:outline-ring md:static md:translate-x-0"
             >
-              Esra&apos;nın Dikiş Atölyesi
+              <img
+                src="/logo.webp"
+                alt="Esra'nın Dikiş Atölyesi"
+                width={160}
+                height={160}
+                className="size-11 mix-blend-multiply md:size-14"
+              />
             </Link>
           </div>
 
-          <nav aria-label="Ana menü" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Ana menü" className="hidden items-center gap-2 md:flex lg:gap-5">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring',
-                    isActive ? 'bg-muted text-foreground' : 'text-muted-foreground',
+                    'rounded-lg px-2 py-2 text-[0.9375rem] font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring',
+                    isActive ? 'text-primary' : 'text-foreground',
                   )
                 }
               >
@@ -189,8 +207,8 @@ export function StorefrontLayout() {
                 to="/siparislerim"
                 className={({ isActive }) =>
                   cn(
-                    'hidden rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring md:inline-flex',
-                    isActive ? 'bg-muted text-foreground' : 'text-muted-foreground',
+                    'hidden rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring lg:inline-flex',
+                    isActive ? 'text-primary' : 'text-foreground',
                   )
                 }
               >
@@ -201,7 +219,7 @@ export function StorefrontLayout() {
             {isAuthenticated && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="hidden gap-1.5 md:inline-flex">
+                  <Button variant="ghost" className="hidden gap-1.5 md:inline-flex">
                     <User className="size-4" aria-hidden="true" />
                     <span>Hesabım</span>
                     <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -244,90 +262,42 @@ export function StorefrontLayout() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
-                <Link to="/giris">Giriş yap</Link>
+              <Button asChild className="hidden md:order-last md:inline-flex">
+                <Link to="/giris">Giriş Yap</Link>
               </Button>
             )}
 
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              aria-label={`Sepet, ${CART_ITEM_COUNT} ürün`}
-            >
-              <Link to="/sepet" className="gap-1.5">
-                <ShoppingBag className="size-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Sepet</span>
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-medium text-primary-foreground">
-                  {CART_ITEM_COUNT}
-                </span>
-              </Link>
-            </Button>
+            <CartButton />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <MiniCart />
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 md:py-7 lg:px-8">
         <Outlet />
       </main>
 
-      <footer className="border-t border-border bg-muted/40">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
-          <div className="space-y-2">
-            <p className="text-base font-semibold text-foreground">Esra&apos;nın Dikiş Atölyesi</p>
-            <p className="text-sm text-muted-foreground">
-              Özenle seçilmiş kumaşlar, hazır koleksiyonlar ve size özel dikim hizmetleri.
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">İletişim</p>
-            <address className="space-y-1 text-sm not-italic text-muted-foreground">
-              <p>Atölye Adresi: Örnek Mah. Dikiş Sok. No: 12, İstanbul</p>
-              <p>
-                E-posta:{' '}
-                <a
-                  href="mailto:iletisim@ornek.test"
-                  className="underline-offset-4 hover:text-foreground hover:underline"
+      <footer className="mx-4 mb-4 rounded-xl bg-foreground text-background md:mx-0 md:mb-0 md:mt-8 md:rounded-none">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 sm:px-6 md:flex-row md:items-center md:justify-between md:py-10 lg:px-8">
+          <p className="font-heading text-base font-semibold">
+            Esra&apos;nın Dikiş Atölyesi
+            <span className="hidden md:inline"> · Hazır Ürün &amp; Kişiye Özel Dikim</span>
+          </p>
+          <nav aria-label="Alt menü" className="flex flex-wrap items-center gap-x-1.5 text-xs">
+            {FOOTER_LINKS.map((item) => (
+              <span key={item.to} className="flex items-center gap-1.5">
+                <Link
+                  to={item.to}
+                  className="underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  iletisim@ornek.test
-                </a>
-              </p>
-              <p>Telefon: +90 5XX XXX XX XX</p>
-            </address>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Sosyal Medya</p>
-            <ul className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-              <li>
-                <a
-                  href="https://instagram.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline-offset-4 hover:text-foreground hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://pinterest.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline-offset-4 hover:text-foreground hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  Pinterest
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-muted-foreground sm:px-6">
-            © {CURRENT_YEAR} Esra&apos;nın Dikiş Atölyesi. Tüm hakları saklıdır.
-          </div>
+                  {item.label}
+                </Link>
+                <span aria-hidden="true">·</span>
+              </span>
+            ))}
+            <span>© {CURRENT_YEAR}</span>
+          </nav>
         </div>
       </footer>
     </div>

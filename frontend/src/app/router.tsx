@@ -2,13 +2,22 @@ import { createBrowserRouter } from 'react-router';
 import { RequireAuth, RequireRole } from '@/features/identity';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
+import { CartPage } from '@/pages/storefront/CartPage';
+import { CheckoutAddressPage } from '@/pages/storefront/CheckoutAddressPage';
+import { CheckoutLayout } from '@/pages/storefront/CheckoutLayout';
+import { CheckoutPaymentPage } from '@/pages/storefront/CheckoutPaymentPage';
+import { CheckoutReviewPage } from '@/pages/storefront/CheckoutReviewPage';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { DistanceSalesContractPage } from '@/pages/storefront/DistanceSalesContractPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
 import { FabricListPage } from '@/pages/storefront/FabricListPage';
 import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
+import { MyOrdersPage } from '@/pages/storefront/MyOrdersPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { OrderDetailPage } from '@/pages/storefront/OrderDetailPage';
+import { PaymentResultPage } from '@/pages/storefront/PaymentResultPage';
 import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
@@ -28,13 +37,26 @@ export const router = createBrowserRouter([
       { path: '/kumaslar', element: <FabricListPage /> },
       { path: '/kumaslar/:id', element: <FabricDetailPage /> },
       { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
-      { path: '/sepet', element: <ComingSoonPage title="Sepet" /> },
+      { path: '/sepet', element: <CartPage /> },
       { path: '/giris', element: <LoginPage /> },
       { path: '/kayit', element: <RegisterPage /> },
       { path: '/yetkisiz', element: <ForbiddenPage /> },
+      { path: '/mesafeli-satis-sozlesmesi', element: <DistanceSalesContractPage /> },
       {
         element: <RequireAuth />,
-        children: [{ path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> }],
+        children: [
+          { path: '/siparislerim', element: <MyOrdersPage /> },
+          { path: '/siparislerim/:id', element: <OrderDetailPage /> },
+          { path: '/odeme/sonuc', element: <PaymentResultPage /> },
+          {
+            element: <CheckoutLayout />,
+            children: [
+              { path: '/odeme/adres', element: <CheckoutAddressPage /> },
+              { path: '/odeme/ozet', element: <CheckoutReviewPage /> },
+              { path: '/odeme/kart', element: <CheckoutPaymentPage /> },
+            ],
+          },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
