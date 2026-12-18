@@ -33,8 +33,9 @@ export function IyzicoCheckoutForm({ content }: IyzicoCheckoutFormProps) {
       addedScripts.forEach((script) => script.remove());
       container.innerHTML = '';
       // iyzico betiği global iyziInit değişkenini bırakır; aynı sekmede ikinci form
-      // açılabilsin diye bileşen kapanırken temizlenir.
-      delete (window as unknown as Record<string, unknown>).iyziInit;
+      // açılabilsin diye bileşen kapanırken sıfırlanır. iyzico bunu silinemez
+      // (non-configurable) tanımladığı için delete hata verir; undefined atanır.
+      (window as unknown as Record<string, unknown>).iyziInit = undefined;
     };
   }, [content]);
 
