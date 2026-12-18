@@ -1,3 +1,4 @@
+using EsraAtolye.Application.Common.Logging;
 using EsraAtolye.Domain.Common;
 using EsraAtolye.Domain.Payments;
 
@@ -7,7 +8,8 @@ internal sealed class PaymentService(
     IPaymentRepository paymentRepository,
     IPaymentGateway paymentGateway,
     IPaymentUrls paymentUrls,
-    TimeProvider timeProvider) : IPaymentService
+    TimeProvider timeProvider,
+    IAppLogger<PaymentService> logger) : IPaymentService
 {
     public async Task<Result<PaymentStartResult>> StartAsync(
         PaymentStartRequest request,
@@ -37,6 +39,12 @@ internal sealed class PaymentService(
 
         if (!init.IsSuccess || string.IsNullOrWhiteSpace(init.CheckoutFormContent))
         {
+            // Sağlayıcının hata metni kişisel veri içermez; anahtar ve alıcı bilgisi loglanmaz.
+            logger.LogWarning(
+                "Ödeme başlatılamadı. PaymentId: {PaymentId}, Sağlayıcı: {Provider}, Sağlayıcı mesajı: {ProviderError}",
+                payment.Id,
+                paymentGateway.ProviderName,
+                init.ErrorMessage ?? "(boş)");
             return Result.Failure<PaymentStartResult>(PaymentsErrors.InitializationFailed);
         }
 
