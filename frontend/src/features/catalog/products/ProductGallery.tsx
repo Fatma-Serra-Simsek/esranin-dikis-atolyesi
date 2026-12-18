@@ -14,7 +14,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   if (sortedImages.length === 0) {
     return (
-      <div className="aspect-square w-full overflow-hidden rounded-xl border border-border bg-muted">
+      <div className="aspect-[14/11] w-full overflow-hidden rounded-xl bg-muted">
         <ImageWithFallback alt={productName} className="size-full object-cover" />
       </div>
     );
@@ -29,7 +29,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         {sortedImages.map((image) => (
           <div
             key={image.id}
-            className="aspect-square w-full shrink-0 snap-center overflow-hidden rounded-xl border border-border bg-muted"
+            className="aspect-[14/11] w-full shrink-0 snap-center overflow-hidden rounded-xl bg-muted"
           >
             <ImageWithFallback
               src={image.url}
@@ -42,7 +42,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
       {/* Masaüstü: büyük görsel + küçük resimler */}
       <div className="hidden space-y-3 sm:block">
-        <div className="aspect-square w-full overflow-hidden rounded-xl border border-border bg-muted">
+        <div className="aspect-[14/11] w-full overflow-hidden rounded-xl bg-muted">
           <ImageWithFallback
             src={activeImage?.url}
             alt={productName}
@@ -50,7 +50,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
           />
         </div>
         {sortedImages.length > 1 ? (
-          <div className="grid grid-cols-4 gap-3">
+          <div className="flex flex-wrap gap-3">
             {sortedImages.map((image, index) => (
               <button
                 key={image.id}
@@ -59,10 +59,10 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                 aria-label={`${productName} görsel ${index + 1}`}
                 aria-pressed={index === selectedIndex}
                 className={cn(
-                  'aspect-square overflow-hidden rounded-lg border bg-muted transition-colors',
+                  'aspect-[5/4] w-25 overflow-hidden rounded-lg border bg-muted transition-colors',
                   index === selectedIndex
-                    ? 'border-foreground ring-2 ring-ring'
-                    : 'border-border hover:border-foreground/40',
+                    ? 'border-primary ring-2 ring-ring'
+                    : 'border-transparent hover:border-primary/40',
                 )}
               >
                 <ImageWithFallback

@@ -59,17 +59,14 @@ export function FabricListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Kumaşlar</h1>
-          {data ? (
-            <p className="mt-1 text-sm text-muted-foreground">{data.totalCount} kumaş</p>
-          ) : null}
-        </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-2xl font-semibold sm:text-3xl">
+          Kumaş Kataloğu{data ? ` (${data.totalCount})` : ''}
+        </h1>
 
         <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
           <SheetTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="lg:hidden">
+            <Button type="button" variant="outline" className="w-full sm:w-auto lg:hidden">
               <SlidersHorizontal className="size-4" aria-hidden="true" />
               Filtrele
             </Button>
@@ -100,7 +97,8 @@ export function FabricListPage() {
       </div>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <aside className="hidden w-64 shrink-0 rounded-xl border border-border bg-card p-5 lg:block">
+        <aside className="hidden w-65 shrink-0 space-y-4 rounded-xl border border-border bg-card p-5 lg:block">
+          <h2 className="font-sans text-lg font-medium">Kumaş Filtreleri</h2>
           <FabricFilters
             key={filterKey}
             idPrefix="desktop-fabric-filter"

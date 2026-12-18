@@ -16,26 +16,26 @@ export function FabricCard({ fabric, selected, onSelect }: FabricCardProps) {
 
   const cardContent = (
     <>
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-lg bg-muted sm:aspect-[16/9]">
         <ImageWithFallback
           src={fabric.imageUrl}
           alt={fabric.name}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
         {!fabric.inStock ? (
-          <Badge variant="secondary" className="absolute top-2 right-2">
+          <Badge variant="destructive" className="absolute top-2 right-2">
             Tükendi
           </Badge>
         ) : null}
       </div>
-      <div className="space-y-1 p-3 sm:p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-2 text-sm font-medium text-foreground sm:text-base">
-            {fabric.name}
-          </h3>
-          <span className="shrink-0 text-xs text-muted-foreground">{fabric.type}</span>
-        </div>
-        <p className="text-sm font-semibold text-muted-foreground">
+      <div className="space-y-1 px-0.5 pb-0.5">
+        <h3 className="line-clamp-2 font-sans text-sm font-medium text-foreground sm:text-base">
+          {fabric.name}
+        </h3>
+        <p className="line-clamp-1 text-xs text-muted-foreground sm:text-sm">
+          {fabric.type} · {fabric.composition}
+        </p>
+        <p className="text-sm font-semibold text-primary sm:text-base">
           {formatPrice(fabric.pricePerMeter)} / m
         </p>
       </div>
@@ -43,8 +43,8 @@ export function FabricCard({ fabric, selected, onSelect }: FabricCardProps) {
   );
 
   const sharedClassName = cn(
-    'group block w-full overflow-hidden rounded-xl border bg-card text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-    selected ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-foreground/30',
+    'group flex w-full flex-col gap-3 rounded-xl border bg-card p-2.5 text-left transition-shadow focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-3',
+    selected ? 'border-primary ring-2 ring-primary' : 'border-border hover:shadow-md',
   );
 
   if (isSelectable) {

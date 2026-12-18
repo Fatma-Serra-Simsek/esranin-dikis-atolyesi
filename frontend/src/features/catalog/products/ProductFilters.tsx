@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { validatePriceRange } from '@/features/catalog/shared/price-range';
 import { PriceRangeFilter } from '@/features/catalog/shared/price-range-filter';
 import { useListCategories } from '@/shared/api/generated/catalog/catalog';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
@@ -59,7 +60,9 @@ export function ProductFilters({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-category`}>Kategori</Label>
+        <Label htmlFor={`${idPrefix}-category`} className="text-muted-foreground">
+          Kategori
+        </Label>
         <Select
           value={category || ALL_VALUE}
           onValueChange={(next) => setCategory(next === ALL_VALUE ? '' : next)}
@@ -78,25 +81,30 @@ export function ProductFilters({
         </Select>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor={`${idPrefix}-size`}>Beden</Label>
-        <Select
-          value={size || ALL_VALUE}
-          onValueChange={(next) => setSize(next === ALL_VALUE ? '' : next)}
-        >
-          <SelectTrigger id={`${idPrefix}-size`} className="w-full">
-            <SelectValue placeholder="Tümü" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_VALUE}>Tümü</SelectItem>
-            {PRODUCT_SIZES.map((item) => (
-              <SelectItem key={item} value={item}>
+      <fieldset className="space-y-2">
+        <legend className="mb-2 text-sm font-medium text-muted-foreground">Beden</legend>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_SIZES.map((item) => {
+            const selected = size === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setSize(selected ? '' : item)}
+                className={cn(
+                  'h-7 min-w-9 rounded-full px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                  selected
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-secondary-foreground hover:bg-secondary-hover',
+                )}
+              >
                 {item}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <PriceRangeFilter
         idPrefix={idPrefix}

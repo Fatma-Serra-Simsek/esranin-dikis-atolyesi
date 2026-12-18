@@ -5,5 +5,5 @@ export type StatusBadgeProps = {
 };
 
 export function StatusBadge({ isActive }: StatusBadgeProps) {
-  return <Badge variant={isActive ? 'default' : 'secondary'}>{isActive ? 'Aktif' : 'Pasif'}</Badge>;
+  return <Badge variant={isActive ? 'success' : 'secondary'}>{isActive ? 'Aktif' : 'Pasif'}</Badge>;
 }

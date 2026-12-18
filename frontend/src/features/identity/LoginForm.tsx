@@ -93,17 +93,16 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" size="lg" disabled={loginMutation.isPending}>
+      <Button type="submit" className="h-11 w-full text-base" disabled={loginMutation.isPending}>
         {loginMutation.isPending ? 'Giriş yapılıyor...' : 'Giriş yap'}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Hesabınız yok mu?{' '}
+      <p className="text-sm">
         <Link
           to={registerLink}
-          className="font-medium text-foreground underline underline-offset-4 hover:text-primary/80"
+          className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
         >
-          Kayıt ol
+          Hesabınız yok mu? Kayıt Olun
         </Link>
       </p>
     </form>

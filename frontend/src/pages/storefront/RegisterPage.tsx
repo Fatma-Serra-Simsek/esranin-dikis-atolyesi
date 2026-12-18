@@ -20,11 +20,13 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md py-4 sm:py-8">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">Kayıt ol</CardTitle>
-          <CardDescription>
+    <section className="mx-auto w-full max-w-md py-0 sm:py-16">
+      <Card className="gap-5 py-6 sm:py-9 [--card-spacing:--spacing(5)] sm:[--card-spacing:--spacing(9)]">
+        <CardHeader className="gap-3">
+          <CardTitle className="font-heading text-2xl font-semibold sm:text-[1.75rem]">
+            Kayıt Ol
+          </CardTitle>
+          <CardDescription className="hidden text-sm sm:block">
             Yeni müşteri hesabı oluşturarak alışverişe ve özel dikime hemen başlayın.
           </CardDescription>
         </CardHeader>

@@ -10,7 +10,7 @@ export type SizeSelectorProps = {
 export function SizeSelector({ variants, selectedSize, onSelect }: SizeSelectorProps) {
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-foreground">Beden seç</p>
+      <p className="text-sm font-semibold text-foreground">Beden seç</p>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Beden seç">
         {variants.map((variant) => {
           const outOfStock = variant.stockQuantity <= 0;
@@ -25,12 +25,12 @@ export function SizeSelector({ variants, selectedSize, onSelect }: SizeSelectorP
               disabled={outOfStock}
               onClick={() => onSelect(variant.size)}
               className={cn(
-                'inline-flex min-w-12 flex-col items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                'inline-flex h-11 min-w-12 flex-col items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
                 isSelected
                   ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-background text-foreground hover:bg-muted',
+                  : 'border-input bg-card text-foreground hover:bg-secondary',
                 outOfStock &&
-                  'cursor-not-allowed border-border/60 bg-muted/50 text-muted-foreground opacity-60 hover:bg-muted/50',
+                  'cursor-not-allowed border-border bg-card text-muted-foreground opacity-60 hover:bg-card',
               )}
             >
               <span>{variant.size}</span>
