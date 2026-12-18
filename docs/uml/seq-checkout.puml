@@ -1,0 +1,196 @@
+@startuml seq-checkout
+' Esra'nın Dikiş Atölyesi - Sıralı diyagram: satın alma (g5-15)
+' Kaynak: backend/src/EsraAtolye.Application/Ordering/Checkout (CheckoutFacade, OrderingPaymentOutcomeHandler),
+'         backend/src/EsraAtolye.Application/Payments (PaymentService, HandlePaymentCallbackCommand),
+'         backend/src/EsraAtolye.Api/Payments/IyzicoCallbackController.cs,
+'         backend/src/EsraAtolye.Infrastructure/Payments/IyzicoPaymentAdapter.cs,
+'         backend/src/EsraAtolye.Infrastructure/Common/Persistence/UnitOfWork.cs,
+'         backend/src/EsraAtolye.Application/Notifications/OrderPaidEmailHandler.cs.
+' Kurallar: G5 ortak kararları, sözleşmedeki checkout kuralları ve G1 kontrolündeki sorun 4.
+' Kapsam: hazır ürün satırı; özel sipariş ödemesi g7-10'da.
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sıralı diyagram: satın alma (hazır ürün)
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #555555
+  LifeLineBorderColor #999999
+  GroupBackgroundColor #F2F2F2
+}
+autonumber
+
+actor "Müşteri\n(tarayıcı)" as Musteri
+participant "Ön yüz" as OnYuz
+box "Ordering" #F7F7F7
+  participant CheckoutFacade
+  participant Order
+  participant "OrderingPaymentOutcomeHandler\n«IPaymentOutcomeHandler»" as OutcomeHandler
+end box
+box "Cart" #F7F7F7
+  participant ICartReader
+  participant ICartWriter
+end box
+box "Catalog" #F7F7F7
+  participant IProductVariantLookup
+  participant ICatalogStock
+end box
+box "Payments" #F7F7F7
+  participant IPaymentService
+  participant IyzicoPaymentAdapter
+  participant IyzicoCallbackController
+  participant HandlePaymentCallbackCommandHandler as CallbackHandler
+end box
+box "Common" #F7F7F7
+  participant IUnitOfWork
+end box
+box "Notifications" #F7F7F7
+  participant OrderPaidEmailHandler
+end box
+participant "iyzico" as Iyzico #E6E6E6
+participant "SMTP" as Smtp #E6E6E6
+
+== Checkout ==
+Musteri -> OnYuz : Ödeme özetinde "Ödemeye geç"
+OnYuz -> CheckoutFacade : POST /api/checkout { addressId }\n(CheckoutController üzerinden CheckoutAsync)
+activate CheckoutFacade
+CheckoutFacade -> ICartReader : GetUserCartLinesAsync(userId)
+ICartReader --> CheckoutFacade : sepet satırları
+CheckoutFacade -> IProductVariantLookup : GetByIdsAsync(variantIds)
+IProductVariantLookup --> CheckoutFacade : ad, beden, fiyat, stok, satışta mı
+note right of CheckoutFacade
+  Stok yalnızca kontrol edilir; düşmez
+  (stok rezervasyonu yok). Satışta olmayan ürün
+  ya da yetersiz stok: 409, sipariş oluşmaz.
+end note
+CheckoutFacade -> Order : Cancel()\n(kullanıcının önceki PendingPayment siparişleri)
+CheckoutFacade -> Order : Create(orderNo, userId, Together, shippingFee, adres kopyası, satırlar)
+Order --> CheckoutFacade : PendingPayment sipariş
+CheckoutFacade -> IPaymentService : StartAsync(orderId, toplam, alıcı, adres, sepet kalemleri)
+activate IPaymentService
+note right of IPaymentService
+  PaymentService: Payment.CreatePending
+  (conversationId = payments.id, basketId = orders.id).
+  Kargo ücreti 0'dan büyükse "Kargo" VIRTUAL kalemi.
+end note
+IPaymentService -> IyzicoPaymentAdapter : InitializeAsync(...)
+IyzicoPaymentAdapter -> Iyzico : CheckoutFormInitialize
+Iyzico --> IyzicoPaymentAdapter : token, checkoutFormContent
+IyzicoPaymentAdapter --> IPaymentService : GatewayInitializeResult
+IPaymentService --> CheckoutFacade : PaymentStartResult
+deactivate IPaymentService
+CheckoutFacade -> IUnitOfWork : SaveChangesAsync()
+note right of CheckoutFacade
+  Ödeme başlatılamazsa sipariş Cancelled olur:
+  409 Payments.InitializationFailed.
+end note
+CheckoutFacade --> OnYuz : 200 PaymentInitResponse (checkoutFormContent)
+deactivate CheckoutFacade
+
+== iyzico ödeme formu ==
+OnYuz -> Musteri : /odeme/kart: iyzico formu (iyzipay-checkout-form)
+Musteri -> Iyzico : Kart bilgisi ve 3D Secure
+note over Musteri, Iyzico
+  Kart bilgisi doğrudan iyzico'ya gider; sistemimizden hiçbir zaman geçmez.
+  Form iyzico'nundur. Development ve Testing ortamında Payments:Provider = Fake ise
+  FakePaymentGateway kendi formunu ("Başarılı öde" / "Başarısız öde") döner ve
+  aynı geri dönüş ucunu çağırır; Production'da Fake açılışta reddedilir.
+end note
+
+== Geri dönüş ==
+Iyzico -> IyzicoCallbackController : POST /api/payments/iyzico/callback (token)\n(tarayıcı yönlendirmesiyle)
+activate IyzicoCallbackController
+IyzicoCallbackController -> CallbackHandler : HandlePaymentCallbackCommand(token)
+activate CallbackHandler
+CallbackHandler -> IyzicoPaymentAdapter : RetrieveAsync(token)
+IyzicoPaymentAdapter -> Iyzico : CheckoutForm sorgusu (token)
+Iyzico --> IyzicoPaymentAdapter : sonuç, paidPrice, conversationId, kalem işlem numaraları
+IyzicoPaymentAdapter --> CallbackHandler : GatewayRetrieveResult (imza doğrulandı mı)
+note right of CallbackHandler
+  Formdan gelen hiçbir değere güvenilmez. Başarılı sonuç yalnızca:
+  durum SUCCESS, paidPrice kayıttaki tutara eşit, conversationId Pending
+  bir ödemeye ait ve imza doğru. Ödeme Pending değilse (tekrarlanan
+  geri dönüş) işlem tekrarlanmaz; aynı sonuç sayfasına yönlendirilir.
+end note
+
+alt Ödeme başarılı ve stok yeterli (ana akış)
+  CallbackHandler -> CallbackHandler : payment.MarkSucceeded(...)
+  CallbackHandler -> OutcomeHandler : HandleAsync(orderId, true)
+  activate OutcomeHandler
+  OutcomeHandler -> ICatalogStock : TryDecreaseAsync(satırlar)
+  ICatalogStock --> OutcomeHandler : true (stok düştü, products önbelleği temizlendi)
+  OutcomeHandler -> Order : MarkPaid(paidAt)
+  note right of Order : OrderPaid domain olayı kaydedilir
+  OutcomeHandler -> ICartWriter : ClearUserCartAsync(userId)
+  OutcomeHandler --> CallbackHandler : Approved
+  deactivate OutcomeHandler
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  activate IUnitOfWork
+  note right of IUnitOfWork
+    Tek kayıt: stok düşümü, sipariş Paid, ödeme Succeeded
+    ve sepetin boşalması aynı SaveChanges'ta.
+    Çakışmada (xmin) bir kez yeniden denenir;
+    stok hiçbir durumda eksiye düşmez.
+  end note
+  IUnitOfWork -> OrderPaidEmailHandler : OrderPaid (kayıttan sonra yayımlanır)
+  activate OrderPaidEmailHandler
+  OrderPaidEmailHandler -> Smtp : Müşteriye sipariş özeti
+  OrderPaidEmailHandler -> Smtp : Esra'ya yeni sipariş bildirimi
+  note right of OrderPaidEmailHandler
+    E-posta hatası ödemeyi geri almaz;
+    işleyici hatayı loglar, istisna fırlatmaz.
+  end note
+  deactivate OrderPaidEmailHandler
+  deactivate IUnitOfWork
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=success&orderId=…
+else Ödeme başarısız
+  CallbackHandler -> CallbackHandler : payment.MarkFailed(...)
+  CallbackHandler -> OutcomeHandler : HandleAsync(orderId, false)
+  OutcomeHandler --> CallbackHandler : Failed (payment-failed)
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  note right of CallbackHandler
+    Sipariş PendingPayment kalır;
+    sepet korunur, müşteri yeniden deneyebilir.
+  end note
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=payment-failed
+else Stok yetmedi (sorun 4a: son ürünü iki kişi aynı anda ödedi)
+  CallbackHandler -> CallbackHandler : payment.MarkSucceeded(...)
+  CallbackHandler -> OutcomeHandler : HandleAsync(orderId, true)
+  OutcomeHandler -> ICatalogStock : TryDecreaseAsync(satırlar)
+  ICatalogStock --> OutcomeHandler : false
+  OutcomeHandler -> Order : RecordRefundedPayment(paidAt)\n(Cancelled, paid_at dolu)
+  OutcomeHandler --> CallbackHandler : RefundRequired (out-of-stock-refunded)
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  CallbackHandler -> IyzicoPaymentAdapter : RefundAsync(...)
+  IyzicoPaymentAdapter -> Iyzico : Cancel (aynı gün) ya da Refund
+  Iyzico --> IyzicoPaymentAdapter : iade sonucu
+  CallbackHandler -> CallbackHandler : payment.MarkRefunded(...)
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=out-of-stock-refunded
+else İptal edilmiş siparişe gelen ödeme (sorun 4b: iki sekmede ödeme)
+  CallbackHandler -> CallbackHandler : payment.MarkSucceeded(...)
+  CallbackHandler -> OutcomeHandler : HandleAsync(orderId, true)
+  OutcomeHandler -> Order : RecordRefundedPayment(paidAt)\n(Cancelled kalır)
+  OutcomeHandler --> CallbackHandler : RefundRequired (cancelled-order-refunded)
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  CallbackHandler -> IyzicoPaymentAdapter : RefundAsync(...)
+  IyzicoPaymentAdapter -> Iyzico : Cancel (aynı gün) ya da Refund
+  Iyzico --> IyzicoPaymentAdapter : iade sonucu
+  CallbackHandler -> CallbackHandler : payment.MarkRefunded(...)
+  CallbackHandler -> IUnitOfWork : SaveChangesAsync()
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=cancelled-order-refunded
+end
+deactivate CallbackHandler
+
+IyzicoCallbackController --> Musteri : 302 /odeme/sonuc?...
+deactivate IyzicoCallbackController
+Musteri -> OnYuz : Sonuç sayfası (/odeme/sonuc)
+note over Musteri, OnYuz
+  İade durumunda mesaj: "Ürün siz ödeme yaparken tükendi; ödemeniz iade edildi."
+  ya da "Bu ödeme iptal edilmiş bir siparişe ait; iade edildi."
+  İade başarısız olursa reason=refund-pending (elle iade gerekir).
+end note
+@enduml
