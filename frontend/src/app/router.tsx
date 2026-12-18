@@ -3,7 +3,12 @@ import { RequireAuth, RequireRole } from '@/features/identity';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { CartPage } from '@/pages/storefront/CartPage';
+import { CheckoutAddressPage } from '@/pages/storefront/CheckoutAddressPage';
+import { CheckoutLayout } from '@/pages/storefront/CheckoutLayout';
+import { CheckoutPaymentPage } from '@/pages/storefront/CheckoutPaymentPage';
+import { CheckoutReviewPage } from '@/pages/storefront/CheckoutReviewPage';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { DistanceSalesContractPage } from '@/pages/storefront/DistanceSalesContractPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
 import { FabricListPage } from '@/pages/storefront/FabricListPage';
 import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
@@ -33,9 +38,20 @@ export const router = createBrowserRouter([
       { path: '/giris', element: <LoginPage /> },
       { path: '/kayit', element: <RegisterPage /> },
       { path: '/yetkisiz', element: <ForbiddenPage /> },
+      { path: '/mesafeli-satis-sozlesmesi', element: <DistanceSalesContractPage /> },
       {
         element: <RequireAuth />,
-        children: [{ path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> }],
+        children: [
+          { path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> },
+          {
+            element: <CheckoutLayout />,
+            children: [
+              { path: '/odeme/adres', element: <CheckoutAddressPage /> },
+              { path: '/odeme/ozet', element: <CheckoutReviewPage /> },
+              { path: '/odeme/kart', element: <CheckoutPaymentPage /> },
+            ],
+          },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
