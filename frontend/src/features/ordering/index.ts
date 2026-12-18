@@ -17,3 +17,6 @@ export {
   type PaymentFailureAction,
   type PaymentFailureReason,
 } from './paymentResult';
+export { OrderProgress } from './OrderProgress';
+export { formatOrderDate, ORDER_STATUS_VIEWS } from './orderStatus';
+export { OrderStatusBadge } from './OrderStatusBadge';

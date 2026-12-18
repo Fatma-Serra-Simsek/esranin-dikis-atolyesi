@@ -4,6 +4,8 @@ import type {
   AddressRequest,
   CheckoutRequest,
   OrderDetail,
+  OrderPage,
+  OrderSummary,
   PaymentInitResponse,
 } from '../generated/model';
 import { parseMockToken } from './authHandlers';
@@ -16,6 +18,8 @@ import { findMockVariant } from './catalog-products';
 
 const STORAGE_KEY = 'esra.mock.ordering';
 const MAX_ADDRESSES = 10;
+const DEFAULT_ORDER_PAGE_SIZE = 20;
+const MAX_ORDER_PAGE_SIZE = 48;
 
 export type StoredOrder = OrderDetail & { userId: string; cartCleared: boolean };
 
@@ -312,6 +316,29 @@ export const checkoutHandlers = [
     return HttpResponse.json(response, { status: 201 });
   }),
 
+  // g5-13: kullanıcının siparişleri, en yeni önce, sayfalı.
+  http.get('*/api/orders', ({ request }) => {
+    const userId = currentUserId(request);
+    if (!userId) return unauthorized();
+    const url = new URL(request.url);
+    const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+    const pageSize = Math.min(
+      MAX_ORDER_PAGE_SIZE,
+      Math.max(1, Number(url.searchParams.get('pageSize')) || DEFAULT_ORDER_PAGE_SIZE),
+    );
+
+    const orders = readOrderingStore()
+      .orders.filter((order) => order.userId === userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const response: OrderPage = {
+      items: orders.slice((page - 1) * pageSize, page * pageSize).map(toOrderSummary),
+      page,
+      pageSize,
+      totalCount: orders.length,
+    };
+    return HttpResponse.json(response);
+  }),
+
   http.get('*/api/orders/:id', ({ request, params }) => {
     const userId = currentUserId(request);
     if (!userId) return unauthorized();
@@ -330,6 +357,18 @@ export const checkoutHandlers = [
 export function toOrderDetail(order: StoredOrder): OrderDetail {
   const { userId: _userId, cartCleared: _cartCleared, ...detail } = order;
   return detail;
+}
+
+function toOrderSummary(order: StoredOrder): OrderSummary {
+  return {
+    id: order.id,
+    orderNo: order.orderNo,
+    status: order.status,
+    total: order.total,
+    itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+    productNames: order.items.map((item) => item.productName),
+    createdAt: order.createdAt,
+  };
 }
 
 /**

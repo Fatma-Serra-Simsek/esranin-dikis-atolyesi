@@ -14,7 +14,9 @@ import { FabricListPage } from '@/pages/storefront/FabricListPage';
 import { ForbiddenPage } from '@/pages/storefront/ForbiddenPage';
 import { HomePage } from '@/pages/storefront/HomePage';
 import { LoginPage } from '@/pages/storefront/LoginPage';
+import { MyOrdersPage } from '@/pages/storefront/MyOrdersPage';
 import { NotFoundPage } from '@/pages/storefront/NotFoundPage';
+import { OrderDetailPage } from '@/pages/storefront/OrderDetailPage';
 import { PaymentResultPage } from '@/pages/storefront/PaymentResultPage';
 import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
@@ -43,7 +45,8 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { path: '/siparislerim', element: <ComingSoonPage title="Siparişlerim" /> },
+          { path: '/siparislerim', element: <MyOrdersPage /> },
+          { path: '/siparislerim/:id', element: <OrderDetailPage /> },
           { path: '/odeme/sonuc', element: <PaymentResultPage /> },
           {
             element: <CheckoutLayout />,
