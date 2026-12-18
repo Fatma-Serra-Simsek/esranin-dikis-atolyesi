@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/features/identity';
 import { mergeCart } from '@/shared/api/generated/cart/cart';
-import { GUEST_TOKEN_HEADER } from '@/shared/api/http';
+import { GUEST_TOKEN_HEADER, isApiError } from '@/shared/api/http';
 import { clearGuestToken, readGuestToken } from './guestToken';
 import { cartQueryKey } from './useCart';
 
@@ -35,7 +35,12 @@ export function CartSessionSync() {
           queryClient.setQueryData(cartQueryKey, cart);
           clearGuestToken();
         })
-        .catch(() => {
+        .catch((error) => {
+          // 404/400: misafir sepeti yok (temizlenmiş ya da başka sekmede birleşmiş) veya
+          // token geçersiz; yeniden denemek işe yaramaz, token silinir. Ağ hatası ve 5xx'te saklı kalır.
+          if (isApiError(error) && (error.status === 404 || error.status === 400)) {
+            clearGuestToken();
+          }
           void queryClient.invalidateQueries({ queryKey: cartQueryKey });
         });
       return;
