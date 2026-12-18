@@ -1,11 +1,13 @@
 @startuml class-domain
-' Esra'nın Dikiş Atölyesi - Sınıf diyagramı v1: Common, Identity, Catalog (g3-13)
-' Kaynak: backend/src/EsraAtolye.Domain (Common, Catalog) ve
-'         backend/src/EsraAtolye.Infrastructure/Identity (ApplicationUser, ApplicationRole).
+' Esra'nın Dikiş Atölyesi - Sınıf diyagramı v2: Common, Identity, Catalog (g3-13; G4 güncellemesi g5-16)
+' Kaynak: backend/src/EsraAtolye.Domain (Common, Catalog),
+'         backend/src/EsraAtolye.Infrastructure/Identity (ApplicationUser, ApplicationRole),
+'         backend/src/EsraAtolye.Application/Common/Storage (IFileStorage) ve
+'         backend/src/EsraAtolye.Infrastructure/Common/Storage (LocalFileStorage).
 ' Yalnızca public üyeler gösterilir. Adlar koddakiyle birebir aynıdır.
-' Sonraki modüller: Cart, Ordering, Payments (g5-15); Tailoring, Measurement (g6-19).
+' Cart, Ordering, Payments: class-shopping.puml (g5-16); Tailoring, Measurement (g6-19).
 ' PNG üretme komutu: docs/uml/README.md
-title Esra'nın Dikiş Atölyesi — Sınıf diyagramı v1 (Common, Identity, Catalog)
+title Esra'nın Dikiş Atölyesi — Sınıf diyagramı v2 (Common, Identity, Catalog)
 hide empty members
 skinparam shadowing false
 skinparam packageStyle rectangle
@@ -16,6 +18,7 @@ skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #555555
   BackgroundColor<<kütüphane>> #E6E6E6
+  BackgroundColor<<adapter>> #EEF3FB
 }
 skinparam package {
   BackgroundColor #F7F7F7
@@ -104,11 +107,18 @@ package "Catalog" as Catalog {
     {static} +Create(categoryId : Guid, name : string?, slug : string?,\n  description : string?, price : decimal, garmentTemplateId : Guid?,\n  createdAt : DateTimeOffset, isActive : bool, id : Guid?) : Result<Product>
     +AddVariant(size : string?, stockQuantity : int) : Result<ProductVariant>
     +AddImage(url : string?, sortOrder : int) : Result<ProductImage>
+    +Update(categoryId : Guid, name : string?, description : string?,\n  price : decimal, garmentTemplateId : Guid?) : Result
+    +UpdateSlug(slug : string?) : Result
+    +SetVariants(variants : IEnumerable<(string Size, int StockQuantity)>) : Result
+    +SetImages(urls : IEnumerable<string>) : Result
+    +Activate() : Result
+    +Deactivate() : Result
   }
   class ProductVariant <<sealed>> {
     +ProductId : Guid
     +Size : string
     +StockQuantity : int
+    +DecreaseStock(quantity : int) : Result
   }
   class ProductImage <<sealed>> {
     +ProductId : Guid
@@ -130,6 +140,10 @@ package "Catalog" as Catalog {
     +IsInStock : bool
     {static} +Create(name : string?, type : string?, color : string?,\n  composition : string?, stretchLevel : StretchLevel,\n  thicknessLevel : ThicknessLevel, careInstructions : string?,\n  pricePerMeter : decimal, stockMeters : decimal,\n  isActive : bool, id : Guid?) : Result<Fabric>
     +AddImage(url : string?, sortOrder : int) : Result<FabricImage>
+    +Update(name : string?, type : string?, color : string?,\n  composition : string?, stretchLevel : StretchLevel,\n  thicknessLevel : ThicknessLevel, careInstructions : string?,\n  pricePerMeter : decimal, stockMeters : decimal) : Result
+    +SetImages(urls : IEnumerable<string>) : Result
+    +Activate() : Result
+    +Deactivate() : Result
   }
   class FabricImage <<sealed>> {
     +FabricId : Guid
@@ -157,6 +171,22 @@ package "Catalog" as Catalog {
     **GarmentTemplateId**: Tailoring modülündeki
     şablona yalnızca id bağıdır; modüller arası
     olduğu için ok çizilmez.
+  end note
+}
+
+package "Dosya depolama (Application / Infrastructure)" as Storage {
+  interface IFileStorage {
+    +SaveAsync(folder : string, fileName : string, content : Stream,\n  cancellationToken : CancellationToken) : Task<string>
+    +ExistsAsync(url : string, cancellationToken : CancellationToken) : Task<bool>
+  }
+  class LocalFileStorage <<sealed>> <<adapter>> {
+    +LocalFileStorage(rootPath : string)
+    +SaveAsync(folder : string, fileName : string, content : Stream,\n  cancellationToken : CancellationToken) : Task<string>
+    +ExistsAsync(url : string, cancellationToken : CancellationToken) : Task<bool>
+  }
+  note bottom of LocalFileStorage
+    Esra panelinde yüklenen ürün ve kumaş
+    görsellerini yerel diske yazar (G4).
   end note
 }
 
@@ -203,6 +233,9 @@ AggregateRoot <|-- Fabric : TId = Guid
 Entity <|-- ProductVariant : TId = Guid
 Entity <|-- ProductImage : TId = Guid
 Entity <|-- FabricImage : TId = Guid
+
+' Dosya depolama
+IFileStorage <|.. LocalFileStorage
 
 ' Catalog: ilişkiler
 Category "1" <-- "*" Product : CategoryId
