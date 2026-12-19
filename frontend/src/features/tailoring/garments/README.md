@@ -38,7 +38,7 @@ Renkler `src/index.css` içindeki `.garment-preview` kurallarındadır; dosyada 
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `fabric`               | Kumaş giydirilecek alan (yalnızca dolgu). Dolgu, kumaşın görselini kullanan bir `<pattern>`'dır; kumaş yoksa düz gri |
 | `ol`                   | Kenar çizgisi; kumaş dolgusundan sonra gelir, desen çizgiyi örtmez                                                   |
-| `se`, `fo`, `st`       | Dikiş, kıvrım ve çıtçıt (kesikli) çizgileri                                                                          |
+| `se`, `fo`, `st`       | Dikiş, kıvrım ve kesikli üst dikiş çizgileri                                                                         |
 | `bt`, `dot`            | Düğme                                                                                                                |
 | `fm`, `fl`, `wd`, `in` | Manken gövdesi, manken çizgileri, ayak ve yakadan görünen iç                                                         |
 
