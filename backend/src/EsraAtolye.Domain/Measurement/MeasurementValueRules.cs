@@ -58,6 +58,7 @@ public static class MeasurementValueRules
         return null;
     }
 
+    // Türkçe ondalık ayırıcı (82,5); kültür verisine bağlı kalmamak için sabit biçimle yazılır.
     private static string Format(decimal value) =>
-        value.ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"));
+        value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
 }
