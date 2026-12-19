@@ -299,6 +299,8 @@ Kıyafet şablonları, 2D tasarımlar, özel siparişler ve teklifler.
 | `code` | `text` | Hayır |  | Seçenek kodu |
 | `name` | `text` | Hayır |  | Görünen ad |
 
+`(template_id, option_group, code)` benzersizdir (UQ): aynı şablonda bir grup içinde aynı seçenek kodu iki kez olamaz.
+
 ### `template_measurements`
 
 Şablonun istediği ölçüler.

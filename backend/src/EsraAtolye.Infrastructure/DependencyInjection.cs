@@ -9,6 +9,7 @@ using EsraAtolye.Application.Ordering.Addresses;
 using EsraAtolye.Application.Ordering.Orders;
 using EsraAtolye.Application.Ordering.Shipping;
 using EsraAtolye.Application.Payments;
+using EsraAtolye.Application.Tailoring.Templates;
 using EsraAtolye.Infrastructure.Cart;
 using EsraAtolye.Infrastructure.Catalog;
 using EsraAtolye.Infrastructure.Catalog.Seed;
@@ -19,6 +20,7 @@ using EsraAtolye.Infrastructure.Identity;
 using EsraAtolye.Infrastructure.Notifications;
 using EsraAtolye.Infrastructure.Ordering;
 using EsraAtolye.Infrastructure.Payments;
+using EsraAtolye.Infrastructure.Tailoring;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -89,6 +91,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderQueries, OrderQueries>();
         services.AddScoped<IOrderReader, OrderReader>();
         services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
+        services.AddScoped<ITemplateQueries, TemplateQueries>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

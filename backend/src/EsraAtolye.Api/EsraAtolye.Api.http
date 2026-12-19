@@ -249,3 +249,14 @@ GET {{EsraAtolye.Api_HostAddress}}/api/orders/00000000-0000-0000-0000-0000000000
 Authorization: Bearer {{customerToken}}
 
 ###
+
+### Özel dikim şablonları (g6-02; giriş gerekmez)
+
+GET {{EsraAtolye.Api_HostAddress}}/api/design/templates
+
+###
+
+# Elbise şablonunun seçenekleri ve ölçüleri
+GET {{EsraAtolye.Api_HostAddress}}/api/design/templates/7e3a1c10-5d2b-4f6a-9c01-000000000002/options
+
+###

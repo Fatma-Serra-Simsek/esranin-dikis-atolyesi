@@ -7,6 +7,7 @@ using EsraAtolye.Infrastructure;
 using EsraAtolye.Infrastructure.Catalog.Seed;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
+using EsraAtolye.Infrastructure.Tailoring.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -87,6 +88,7 @@ if (app.Environment.IsDevelopment())
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     await IdentitySeeder.SeedAsync(app.Services);
     await CatalogSeeder.SeedAsync(app.Services, app.Environment.ContentRootPath);
+    await TailoringSeeder.SeedAsync(app.Services);
 }
 
 var storageRoot = CatalogSeeder.ResolveStorageRoot(app.Configuration, app.Environment.ContentRootPath);
