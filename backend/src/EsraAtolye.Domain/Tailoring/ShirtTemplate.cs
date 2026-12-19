@@ -19,6 +19,11 @@ public sealed class ShirtTemplate : GarmentTemplate
         [MeasurementCodes.ShirtLength] = true
     };
 
+    private static readonly IReadOnlyList<ConditionalMeasurementRule> Conditional =
+    [
+        new(OptionGroup.Length, "tunic", MeasurementCodes.Hip, "Tunik boy seçtiğiniz için kalça çevresi zorunlu.")
+    ];
+
     private ShirtTemplate()
     {
     }
@@ -30,4 +35,6 @@ public sealed class ShirtTemplate : GarmentTemplate
     public override IReadOnlyList<OptionGroup> AllowedOptionGroups => Groups;
 
     public override IReadOnlyDictionary<string, bool> MeasurementRules => Rules;
+
+    public override IReadOnlyList<ConditionalMeasurementRule> ConditionalMeasurementRules => Conditional;
 }

@@ -18,6 +18,11 @@ public sealed class DressTemplate : GarmentTemplate
         [MeasurementCodes.ShoulderToAnkle] = true
     };
 
+    private static readonly IReadOnlyList<ConditionalMeasurementRule> Conditional =
+    [
+        new(OptionGroup.Sleeve, "long-sleeve", MeasurementCodes.ArmLength, "Uzun kol seçtiğiniz için kol boyu zorunlu.")
+    ];
+
     private DressTemplate()
     {
     }
@@ -29,4 +34,6 @@ public sealed class DressTemplate : GarmentTemplate
     public override IReadOnlyList<OptionGroup> AllowedOptionGroups => Groups;
 
     public override IReadOnlyDictionary<string, bool> MeasurementRules => Rules;
+
+    public override IReadOnlyList<ConditionalMeasurementRule> ConditionalMeasurementRules => Conditional;
 }

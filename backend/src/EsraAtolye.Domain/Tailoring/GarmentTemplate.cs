@@ -37,6 +37,9 @@ public abstract partial class GarmentTemplate : AggregateRoot<Guid>
     /// <summary>Ölçü kodu → zorunlu mu. Koşullu zorunlu ölçüler burada isteğe bağlı görünür.</summary>
     public abstract IReadOnlyDictionary<string, bool> MeasurementRules { get; }
 
+    /// <summary>Seçeneğe bağlı zorunlu ölçüler (G6 ortak kararları); CustomDesignBuilder uygular.</summary>
+    public virtual IReadOnlyList<ConditionalMeasurementRule> ConditionalMeasurementRules => [];
+
     public Result<TemplateOption> AddOption(OptionGroup group, string code, string name, Guid? id = null)
     {
         if (!AllowedOptionGroups.Contains(group))
