@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 import {
   getGetMeasurementProfileQueryKey,
   useGetMeasurementProfile,
@@ -85,7 +86,6 @@ export function MeasurementForm({
   const queryClient = useQueryClient();
   const profile = useGetMeasurementProfile({ query: { retry: false } });
   const saveProfile = useSaveMeasurementProfile();
-  const [profileWarning, setProfileWarning] = useState(false);
   const [active, setActive] = useState<string | null>(codes[0] ?? null);
 
   const {
@@ -135,7 +135,6 @@ export function MeasurementForm({
   }, [isSubmitting, onSubmittingChange]);
 
   const onSubmit = handleSubmit(async (formValues) => {
-    setProfileWarning(false);
     const values: Record<string, number> = {};
     for (const code of codes) {
       const value = parseCm(formValues[code]);
@@ -166,8 +165,8 @@ export function MeasurementForm({
           }
         }
         if (mapped) return;
-        // Başka bir hata adımı engellemez.
-        setProfileWarning(true);
+        // Başka bir hata adımı engellemez; uyarı sonraki adımda da görünsün diye bildirimle verilir.
+        toast.warning('Ölçüleriniz profilinize kaydedilemedi.');
       }
     }
     onValid(values);
@@ -246,12 +245,6 @@ export function MeasurementForm({
         />
         Ölçülerimi profilime kaydet
       </label>
-
-      {profileWarning ? (
-        <p role="status" className="pt-2 text-sm text-warning">
-          Ölçüleriniz profilinize kaydedilemedi.
-        </p>
-      ) : null}
     </form>
   );
 }
