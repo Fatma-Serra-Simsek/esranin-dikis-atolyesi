@@ -597,6 +597,92 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.ToTable("payment_items", "payments");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.GarmentTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("character varying(21)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_garment_templates");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_garment_templates_code");
+
+                    b.ToTable("garment_templates", "tailoring");
+
+                    b.HasDiscriminator<string>("Code").IsComplete(true).HasValue("GarmentTemplate");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateMeasurement", b =>
+                {
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.Property<string>("MeasurementCode")
+                        .HasColumnType("text")
+                        .HasColumnName("measurement_code");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_required");
+
+                    b.HasKey("TemplateId", "MeasurementCode")
+                        .HasName("pk_template_measurements");
+
+                    b.ToTable("template_measurements", "tailoring");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("option_group");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_template_options");
+
+                    b.HasIndex("TemplateId", "Group", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_template_options_template_id_option_group_code");
+
+                    b.ToTable("template_options", "tailoring");
+                });
+
             modelBuilder.Entity("EsraAtolye.Infrastructure.Identity.ApplicationRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -854,6 +940,33 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.ToTable("user_tokens", "identity");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.DressTemplate", b =>
+                {
+                    b.HasBaseType("EsraAtolye.Domain.Tailoring.GarmentTemplate");
+
+                    b.ToTable("garment_templates", "tailoring");
+
+                    b.HasDiscriminator().HasValue("DRESS");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.ShirtTemplate", b =>
+                {
+                    b.HasBaseType("EsraAtolye.Domain.Tailoring.GarmentTemplate");
+
+                    b.ToTable("garment_templates", "tailoring");
+
+                    b.HasDiscriminator().HasValue("SHIRT");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.SkirtTemplate", b =>
+                {
+                    b.HasBaseType("EsraAtolye.Domain.Tailoring.GarmentTemplate");
+
+                    b.ToTable("garment_templates", "tailoring");
+
+                    b.HasDiscriminator().HasValue("SKIRT");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Cart.CartItem", b =>
                 {
                     b.HasOne("EsraAtolye.Domain.Cart.Cart", null)
@@ -922,6 +1035,26 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_payment_items_payments_payment_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateMeasurement", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.GarmentTemplate", null)
+                        .WithMany("Measurements")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_template_measurements_garment_templates_template_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateOption", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.GarmentTemplate", null)
+                        .WithMany("Options")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_template_options_garment_templates_template_id");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -1006,6 +1139,13 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
             modelBuilder.Entity("EsraAtolye.Domain.Payments.Payment", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.GarmentTemplate", b =>
+                {
+                    b.Navigation("Measurements");
+
+                    b.Navigation("Options");
                 });
 #pragma warning restore 612, 618
         }
