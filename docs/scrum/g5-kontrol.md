@@ -2,7 +2,7 @@
 
 - **Tarih:** 2026-12-18 (taslak; otomatik ve belge kontrolleri). Manuel kabul ekiple birlikte yapılınca tarih güncellenir.
 - **Katılımcılar:** Yazılacak (Serra, Melisa, Zehra). 2., 3. ve 4. bölümdeki kontrolleri asistan çalıştırdı.
-- **G6'ya geçiş kararı:** **Verilmedi.** 1. bölümdeki manuel kabul ve 5. bölümdeki açık maddeler bitince takım lideri karar verir.
+- **G6'ya geçiş kararı:** **Verildi (19 Aralık 2026, takım lideri).** 6. bölümde açık kalan maddeler (manuel kabul, secret scanning sonucu, Esra'nın onayı bekleyen tasarım kararları, katılımcılar) kararla kapanmadı; açık olarak duruyor.
 
 ## 1. Manuel kabul (gerçek API; masaüstü ve 360 px)
 
@@ -65,4 +65,4 @@ Sorun 4 (4a: son ürünü iki kişi aynı anda öderse; 4b: iptal edilmiş sipar
 - [ ] Katılımcıların yazılması.
 - [ ] Bu PR'ın birleşmesi.
 - [ ] Plan tablosunda G5 görevlerinin "Bitti" yapılması.
-- [ ] G6'ya geçiş kararı.
+- [x] G6'ya geçiş kararı (19 Aralık 2026, takım lideri).
