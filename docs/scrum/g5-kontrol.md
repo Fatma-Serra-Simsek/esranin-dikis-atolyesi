@@ -47,21 +47,21 @@ Sorun 4 (4a: son ürünü iki kişi aynı anda öderse; 4b: iptal edilmiş sipar
 | g5-15 | [seq-checkout.puml](../uml/seq-checkout.puml), [seq-checkout.png](../uml/seq-checkout.png) | Kodla tutarsız yerler bu kontrolde düzeltildi (5. bölüm) |
 | g5-16 | [class-shopping.puml](../uml/class-shopping.puml), [class-domain.puml](../uml/class-domain.puml) | Üyeler kodla aynı |
 | g5-17 | [ADR-012](../adr/0012-moduller-arasi-iletisim.md) | Arayüz ve olay adları kodla aynı; README listesinde var |
-| g5-18 | [docs/design/](../design/README.md) (10a–12) | PNG'ler ve prototip repoda (PR #34). Kartın iki kriteri açık (5. bölüm) |
+| g5-18 | [docs/design/](../design/README.md) (10a–12) | PNG'ler ve prototip repoda (PR #34). Kart 19 Aralık kararına göre güncellendi; değişen ekranlar g6-21'e aktarıldı (5. bölüm) |
 
 ## 5. Bulunan sorunlar ve nasıl kapatıldıkları
 
 - **Sıralı diyagram (g5-15) kodla uyuşmuyordu:** checkout yanıtı 200 yazıyordu (kod ve sözleşme 201); istek gövdesinde `shippingMode` yoktu ve sipariş `Together` sabitiyle çiziliyordu; başarısız yönlendirmelerde `orderId` eksikti; 400 yanıtları (geçersiz istek, doğrulanamayan geri dönüş) yoktu; kargo kalemi notu PaymentService'teydi, kalem CheckoutFacade'de oluşuyor. `.puml` düzeltildi, PNG PlantUML 1.2026.10 ile `PLANTUML_LIMIT_SIZE=8192` verilerek yeniden üretildi. Eski PNG 4096 px'te kesilmişti; iyzico ve SMTP katılımcıları artık görünüyor.
 - **g5-19 testlerinde hata çıkmadı;** düzeltme gerekmedi.
-- **g5-18 kartı:** "Figma'da hazır" kriteri, tasarım kaynağının HTML prototip olması kararıyla (PR #34, karar 1) karşılanmıyor; kartın güncellenmesi takım liderinde. "G4 kontrolünde ve G5'te değişen ekranlar tasarıma işlendi" kriteri açık.
-- **Ölçü sınırları:** gereksinim raporu BR-09 sınırların "model tipine göre" tanımlanmasını istiyor; g5-18'deki karar 7 tek bir sınır seti veriyor. G6'da ölçü doğrulaması yazılmadan önce netleşmeli.
+- **g5-18 kartı:** "Figma'da hazır" kriteri, tasarım kaynağının HTML prototip olması kararıyla (PR #34, karar 1) karşılanmıyordu. **Kapandı (19 Aralık, takım lideri kararı):** bundan sonra bütün tasarımların kaynağı HTML prototiptir; g5-18, g6-21 ve g7-15 kartları ile `docs/design/README.md` ve `docs/wireframes/README.md` buna göre güncellendi. "G4 kontrolünde ve G5'te değişen ekranlar" işi g6-21'e aktarıldı.
+- **Ölçü sınırları:** gereksinim raporu BR-09 sınırların "model tipine göre" tanımlanmasını istiyor; g5-18'deki karar 7 tek bir sınır seti veriyordu. **Kapandı (19 Aralık, takım lideri kararı):** rapor değişmez; sınırlar modele göre tanımlanır. G6 Görev Kartları'ndaki ölçü tablosu etek, elbise ve gömlek için ayrı aralıklarla yeniden yazıldı; başlangıç değerleri karar 7'den alındı ("Elbise boyu" yerine "Boy", bel–göğüs için 20 cm kuralı dahil). g6-03, g6-07 ve g6-12 kartları güncellendi; Esra değerleri G6 başlamadan modele göre düzeltir.
 
 ## 6. Açık kalanlar
 
 - [ ] 1. bölümdeki manuel kabul (ekip; iyzico adımı anahtarı olan makinede).
 - [ ] GitHub secret scanning sonucunun 3. bölüme yazılması.
-- [ ] g5-18 kartının güncellenmesi ve açık kriterin kapanması ya da sonraki göreve aktarılması.
-- [ ] Esra'nın onayı bekleyen tasarım kararları (omuz ve boy sınırları, bel–göğüs 20 cm eşiği, gizli fermuarın yeri).
+- [x] g5-18 kartının güncellenmesi ve açık kriterin sonraki göreve (g6-21) aktarılması.
+- [ ] Esra'nın onayı bekleyen tasarım kararları (model bazlı ölçü sınırları, omuz ve boy sınırları, bel–göğüs 20 cm eşiği, gizli fermuarın yeri).
 - [ ] Katılımcıların yazılması.
 - [ ] Bu PR'ın birleşmesi.
 - [ ] Plan tablosunda G5 görevlerinin "Bitti" yapılması.

@@ -2,8 +2,9 @@
 
 **Figma:** [Esra Atolye – Wireframes](https://www.figma.com/design/3s1OpZhG8PodpbWuvqUXar/) → `Tasarım sistemi` ve `Tasarımlar` sayfaları
 
-- 00–09b ve 14–16 ekranlarının kaynağı Figma'dır. Düzenleme yalnızca Figma'da yapılır; PNG'leri Figma'dan 1x dışa aktarılır.
-- 10a–12 ekranlarının (özel dikim) kaynağı [ozel-dikim-prototip.html](ozel-dikim-prototip.html) dosyasıdır; Figma'da karşılıkları yoktur. Dosya indirilip tarayıcıda açılır ve tıklanarak gezilir. PNG'leri bu dosyadan 1x alınır. Dosya tasarım kaynağıdır, uygulama kodu olarak kullanılmaz.
+- **19 Aralık 2026 kararı:** Bundan sonra bütün tasarımların kaynağı HTML prototiptir. Figma dosyası dondurulmuştur; yeni ekranlar ve değişen ekranlar Figma'da değil, bu klasördeki HTML prototip dosyalarında yapılır.
+- 10a–12 ekranlarının (özel dikim) kaynağı [ozel-dikim-prototip.html](ozel-dikim-prototip.html) dosyasıdır. Dosya indirilip tarayıcıda açılır ve tıklanarak gezilir. PNG'leri bu dosyadan 1x alınır. Prototip dosyaları tasarım kaynağıdır, uygulama kodu olarak kullanılmaz.
+- 00–09b ve 14–16 ekranlarının PNG'leri Figma'dan alınmıştır. Bu ekranlardan biri değişirse HTML prototipte yeniden çizilir ve PNG'si prototipten alınır (g6-21'den itibaren); Figma'daki karşılığı güncellenmez.
 - Tasarımı yapılan ekranın tek kaynağı tasarımdır; o ekranın `docs/wireframes/` altındaki taslağı artık güncellenmez.
 - Masaüstü çerçeveleri 1440×900 (içerik en fazla 1280 px), mobil çerçeveleri 360×800'dür. 10a–10e mobil PNG'leri sayfanın tamamını gösterdiği için daha uzundur; alttaki düğme çubuğu gerçekte ekranın altına sabittir. Tasarım sistemi sayfası 1440 px genişliğindedir.
 - Figma'daki `05b Mini sepet — tasarım / Mobil` çerçevesi burada `05b-Mini-sepet-Mobil.png` adını alır (wireframe'lerdeki adlandırmayla aynı; Türkçe karakterler ve boşluklar sadeleştirilir).
@@ -80,7 +81,7 @@ Taslaklardan (`docs/wireframes/` 10a–12) ayrılan ya da taslakta belirsiz kala
 | Fermuar | Gizli fermuardır; yalnızca arka görünüşte ince dikiş çizgisi ve çekme ucuyla görünür |
 | Kumaş | Seçilen kumaş 10c, 10e ve 12'de elbisenin üzerinde gösterilir. Metre fiyatı bilgi içindir; tahmini dikim fiyatı gösterilmez (BR-01) |
 | Boy ölçüsü | "Elbise boyu" yerine "Boy": omuzdan ayak bileğine. Elbisenin uzunluğu 10b'deki mini, midi, maxi seçiminden gelir |
-| Ölçü sınırları | Göğüs 76–134, bel 58–118, kalça 82–144 cm (beden tablosunun uçlarına 10 cm pay). Omuz 30–55 ve boy 110–165 cm tahmindir; Esra'nın onayı gerekir |
+| Ölçü sınırları | Göğüs 76–134, bel 58–118, kalça 82–144 cm (beden tablosunun uçlarına 10 cm pay). Omuz 30–55 ve boy 110–165 cm tahmindir; Esra'nın onayı gerekir. Gereksinim raporundaki BR-09 gereği sınırlar modele göre tanımlanır (19 Aralık kararı); bu değerler başlangıç değeridir ve model bazlı tablo G6 Görev Kartları'nın ortak kararlarındadır |
 | Oran kuralı | Bel, göğüsten 20 cm'den fazla büyükse hata verilir (BR-09). Eşik öneridir |
 | "Nasıl ölçülür?" | v0.1'de yalnızca göğüs çevresinde vardır (FR-6.4). Diğer ölçülerde tek cümlelik açıklama yazar |
 | Ölçü rehberi | Üst menüden de açılır, giriş gerektirmez. Menüden açılınca yalnızca anlatır; ölçü adımında açılınca değeri forma aktarır |
