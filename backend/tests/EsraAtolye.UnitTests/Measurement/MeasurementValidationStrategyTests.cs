@@ -51,29 +51,52 @@ public sealed class MeasurementValidationStrategyTests
         Assert.Equal("SHIRT", new ShirtMeasurementValidationStrategy().TemplateCode);
     }
 
-    [Theory]
-    [InlineData("waist")]
-    [InlineData("hip")]
-    [InlineData("skirt-length")]
-    public void Skirt_rejects_missing_required_measurement(string code)
+    // Her strateji için zorunlu ölçülerin her biri eksikken hata verilir.
+    public static TheoryData<string, string> RequiredCases => new()
     {
-        var values = new Dictionary<string, decimal>(ValidSkirt);
+        { "SKIRT", "waist" },
+        { "SKIRT", "hip" },
+        { "SKIRT", "skirt-length" },
+        { "DRESS", "bust" },
+        { "DRESS", "waist" },
+        { "DRESS", "hip" },
+        { "DRESS", "shoulder-width" },
+        { "DRESS", "shoulder-to-ankle" },
+        { "SHIRT", "bust" },
+        { "SHIRT", "waist" },
+        { "SHIRT", "shoulder-width" },
+        { "SHIRT", "arm-length" },
+        { "SHIRT", "shirt-length" }
+    };
+
+    [Theory]
+    [MemberData(nameof(RequiredCases))]
+    public void Missing_required_measurement_is_rejected(string templateCode, string code)
+    {
+        var values = new Dictionary<string, decimal>(ValidFor(templateCode));
         values.Remove(code);
 
-        var errors = new SkirtMeasurementValidationStrategy().Validate(values);
+        var errors = Create(templateCode).Validate(values);
 
         Assert.Single(errors);
         Assert.EndsWith("zorunlu.", Assert.Single(errors[code]));
     }
 
-    [Fact]
-    public void Skirt_rejects_measurement_that_does_not_belong_to_the_model()
+    // Her strateji için modele ait olmayan bir ölçü reddedilir.
+    [Theory]
+    [InlineData("SKIRT", "bust")]
+    [InlineData("SKIRT", "shoulder-to-ankle")]
+    [InlineData("DRESS", "neck")]
+    [InlineData("DRESS", "skirt-length")]
+    [InlineData("SHIRT", "shoulder-to-ankle")]
+    [InlineData("SHIRT", "skirt-length")]
+    public void Measurement_that_does_not_belong_to_the_model_is_rejected(string templateCode, string code)
     {
-        var values = new Dictionary<string, decimal>(ValidSkirt) { ["bust"] = 90m };
+        var values = new Dictionary<string, decimal>(ValidFor(templateCode)) { [code] = 60m };
 
-        var errors = new SkirtMeasurementValidationStrategy().Validate(values);
+        var errors = Create(templateCode).Validate(values);
 
-        Assert.Equal(["Bu ölçü bu modelde kullanılmıyor."], errors["bust"]);
+        Assert.Equal(["Bu ölçü bu modelde kullanılmıyor."], errors[code]);
     }
 
     [Fact]
@@ -183,6 +206,13 @@ public sealed class MeasurementValidationStrategyTests
 
         Assert.Empty(new ShirtMeasurementValidationStrategy().Validate(values));
     }
+
+    private static Dictionary<string, decimal> ValidFor(string templateCode) => templateCode switch
+    {
+        "SKIRT" => ValidSkirt,
+        "DRESS" => ValidDress,
+        _ => ValidShirt
+    };
 
     private static IMeasurementValidationStrategy Create(string templateCode) => templateCode switch
     {
