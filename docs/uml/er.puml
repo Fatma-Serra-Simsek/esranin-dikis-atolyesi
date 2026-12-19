@@ -257,7 +257,7 @@ package "Measurement" as Measurement {
   entity "measurement_profiles" as measurement_profiles {
     * id : uuid <<PK>>
     --
-    * user_id : uuid <<FK>>
+    * user_id : uuid <<FK>> <<UQ>>
     * name : text
     * updated_at : timestamptz
   }
