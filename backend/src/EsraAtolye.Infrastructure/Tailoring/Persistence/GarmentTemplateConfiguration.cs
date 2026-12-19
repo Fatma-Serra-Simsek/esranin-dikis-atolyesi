@@ -25,6 +25,7 @@ internal sealed class GarmentTemplateConfiguration : IEntityTypeConfiguration<Ga
 
         builder.Ignore(t => t.AllowedOptionGroups);
         builder.Ignore(t => t.MeasurementRules);
+        builder.Ignore(t => t.ConditionalMeasurementRules);
 
         builder.HasMany(t => t.Options)
             .WithOne()
