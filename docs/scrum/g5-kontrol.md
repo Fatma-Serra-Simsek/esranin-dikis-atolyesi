@@ -37,7 +37,7 @@ Sorun 4 (4a: son ürünü iki kişi aynı anda öderse; 4b: iptal edilmiş sipar
 | Production'da Fake sağlayıcı | Kapalı; `IyzicoCallbackEndpointTests.Fake_payment_provider_is_refused_outside_development_and_testing` geçiyor |
 | ER sözlüğü | Güncel: `orders.paid_at`, `payments.status` (Refunded dahil), `ix_carts_user_id` kodla aynı |
 | API sözleşmesi (`docs/api/openapi.yaml`) | Geçerli (6 uyarı, 0 hata) |
-| Backend (yerel) | `dotnet build` 0 uyarı; 7 mimari, 185 birim, 196 entegrasyon testi geçti (PostgreSQL ile) |
+| Backend (yerel) | `dotnet build` 0 uyarı; 7 mimari, 185 birim, 197 entegrasyon testi geçti (PostgreSQL ile) |
 | Ön yüz (yerel) | `lint`, `typecheck`, `format:check`, `build` hatasız |
 
 ## 4. Belgeler
@@ -51,7 +51,7 @@ Sorun 4 (4a: son ürünü iki kişi aynı anda öderse; 4b: iptal edilmiş sipar
 
 ## 5. Bulunan sorunlar ve nasıl kapatıldıkları
 
-- **Sıralı diyagram (g5-15) kodla uyuşmuyordu:** checkout yanıtı 200 yazıyordu (kod ve sözleşme 201); istek gövdesinde `shippingMode` yoktu ve sipariş `Together` sabitiyle çiziliyordu; başarısız yönlendirmelerde `orderId` eksikti; 400 yanıtları (geçersiz istek, doğrulanamayan geri dönüş) yoktu; kargo kalemi notu PaymentService'teydi, kalem CheckoutFacade'de oluşuyor. `.puml` düzeltildi, PNG PlantUML 1.2026.10 ile `PLANTUML_LIMIT_SIZE=8192` verilerek yeniden üretildi. Eski PNG 4096 px'te kesilmişti; iyzico ve SMTP katılımcıları artık görünüyor.
+- **Sıralı diyagram (g5-15) kodla uyuşmuyordu:** checkout yanıtı 200 yazıyordu (kod ve sözleşme 201); istek gövdesinde `shippingMode` yoktu ve sipariş `Together` sabitiyle çiziliyordu; başarısız yönlendirmelerde `orderId` eksikti; 400 yanıtları (geçersiz istek, doğrulanamayan geri dönüş) yoktu; kargo kalemi notu PaymentService'teydi, kalem CheckoutFacade'de oluşuyor. `.puml` düzeltildi, PNG, `docs/uml/README.md`'deki komutla (PlantUML 1.2026.10, `PLANTUML_LIMIT_SIZE=16384`, `-charset UTF-8`) yeniden üretildi; çıktı 8192 ile üretilenle bayt bayt aynı. Eski PNG 4096 px'te kesilmişti; iyzico ve SMTP katılımcıları artık görünüyor.
 - **g5-19 testlerinde hata çıkmadı;** düzeltme gerekmedi.
 - **g5-18 kartı:** "Figma'da hazır" kriteri, tasarım kaynağının HTML prototip olması kararıyla (PR #34, karar 1) karşılanmıyordu. **Kapandı (19 Aralık, takım lideri kararı):** bundan sonra bütün tasarımların kaynağı HTML prototiptir; g5-18, g6-21 ve g7-15 kartları ile `docs/design/README.md` ve `docs/wireframes/README.md` buna göre güncellendi. "G4 kontrolünde ve G5'te değişen ekranlar" işi g6-21'e aktarıldı.
 - **Ölçü sınırları:** gereksinim raporu BR-09 sınırların "model tipine göre" tanımlanmasını istiyor; g5-18'deki karar 7 tek bir sınır seti veriyordu. **Kapandı (19 Aralık, takım lideri kararı):** rapor değişmez; sınırlar modele göre tanımlanır. G6 Görev Kartları'ndaki ölçü tablosu etek, elbise ve gömlek için ayrı aralıklarla yeniden yazıldı; başlangıç değerleri karar 7'den alındı ("Elbise boyu" yerine "Boy", bel–göğüs için 20 cm kuralı dahil). g6-03, g6-07 ve g6-12 kartları güncellendi; Esra değerleri G6 başlamadan modele göre düzeltir.
