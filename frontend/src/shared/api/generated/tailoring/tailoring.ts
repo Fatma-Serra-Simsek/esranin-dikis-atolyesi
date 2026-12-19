@@ -484,7 +484,7 @@ export const getListCustomOrdersQueryKey = (params?: ListCustomOrdersParams) => 
 
 export const getListCustomOrdersQueryOptions = <
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -507,12 +507,12 @@ export const getListCustomOrdersQueryOptions = <
 };
 
 export type ListCustomOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof listCustomOrders>>>;
-export type ListCustomOrdersQueryError = ErrorType<UnauthorizedResponse>;
+export type ListCustomOrdersQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>;
 
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params: undefined | ListCustomOrdersParams,
   options: {
@@ -532,7 +532,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -552,7 +552,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -564,7 +564,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
