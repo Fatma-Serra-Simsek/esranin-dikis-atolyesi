@@ -4,6 +4,7 @@ using EsraAtolye.Application.Common.Logging;
 using EsraAtolye.Application.Common.Persistence;
 using EsraAtolye.Application.Common.Storage;
 using EsraAtolye.Application.Identity;
+using EsraAtolye.Application.Measurement;
 using EsraAtolye.Application.Notifications;
 using EsraAtolye.Application.Ordering.Addresses;
 using EsraAtolye.Application.Ordering.Orders;
@@ -17,6 +18,7 @@ using EsraAtolye.Infrastructure.Common.Logging;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Common.Storage;
 using EsraAtolye.Infrastructure.Identity;
+using EsraAtolye.Infrastructure.Measurement;
 using EsraAtolye.Infrastructure.Notifications;
 using EsraAtolye.Infrastructure.Ordering;
 using EsraAtolye.Infrastructure.Payments;
@@ -92,6 +94,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderReader, OrderReader>();
         services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
         services.AddScoped<ITemplateQueries, TemplateQueries>();
+        services.AddScoped<IMeasurementProfileRepository, MeasurementProfileRepository>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

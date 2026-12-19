@@ -387,7 +387,7 @@ Kullanıcının ölçü profili.
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
-| `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
+| `user_id` | `uuid` | Hayır | FK (modül dışı), UQ | Identity.users.id; kullanıcı başına tek profil (sözleşme) |
 | `name` | `text` | Hayır |  | Profil adı |
 | `updated_at` | `timestamptz` | Hayır |  | Son güncelleme |
 

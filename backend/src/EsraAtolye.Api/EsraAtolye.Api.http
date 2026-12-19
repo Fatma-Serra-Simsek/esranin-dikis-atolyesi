@@ -260,3 +260,25 @@ GET {{EsraAtolye.Api_HostAddress}}/api/design/templates
 GET {{EsraAtolye.Api_HostAddress}}/api/design/templates/7e3a1c10-5d2b-4f6a-9c01-000000000002/options
 
 ###
+
+### Ölçü profili (g6-03; giriş gerekir)
+
+GET {{EsraAtolye.Api_HostAddress}}/api/measurements/profile
+Authorization: Bearer {{customerToken}}
+
+###
+
+# Gönderilen ölçüler eklenir ya da güncellenir; gönderilmeyenler silinmez.
+PUT {{EsraAtolye.Api_HostAddress}}/api/measurements/profile
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "name": "Benim ölçülerim",
+  "values": [
+    { "measurementCode": "waist", "valueCm": 72.5 },
+    { "measurementCode": "hip", "valueCm": 98 }
+  ]
+}
+
+###

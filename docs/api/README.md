@@ -83,3 +83,12 @@ Sözleşme ile ekran taslakları arasındaki uyuşmazlıklar için takım lideri
 | Değişti (kırıcı) | `OrderItem`: `kind` ve `customOrderId` eklendi; `productVariantId` ve `size` null olabilir. `OrderDetail`'e `shippingMode` eklendi. |
 | Eklendi | `POST /api/cart/custom-orders` (`addCustomOrderToCart`, G7'de yazılır). |
 | Kaldırıldı (kırıcı) | `POST /api/custom-orders/{id}/pay` (`payCustomOrder`) ve `PaymentInitResponse.customOrderId` kaldırıldı; `PaymentInitResponse.orderId` zorunlu ve null olamaz. `approveCustomOrderQuote` açıklamasına "Onaylanan teklif sepete eklenerek ödenir" notu eklendi. |
+
+## G6 eklemeleri (g6-03, g6-06)
+
+Davranış ve alan listesi değişmediği için `info.version` artırılmadı (0.2.0). Ön yüz tarafının onayı G6 PR'ında alınır.
+
+| Görev | Tür | Değişiklik |
+| --- | --- | --- |
+| g6-03 | Açıklama | `MeasurementValue.measurementCode` açıklamasına ölçü kodu listesi eklendi. |
+| g6-03 | Açıklama | `saveMeasurementProfile` açıklamasına PUT'un birleştirme davranışı (gönderilmeyen ölçüler silinmez) eklendi. |
