@@ -227,6 +227,7 @@ export const getSaveMeasurementProfileUrl = () => {
 };
 
 /**
+ * Kullanıcı başına tek profil vardır. Gönderilen ölçü kodları eklenir ya da güncellenir; gönderilmeyen ölçüler silinmez (ör. etek için kaydedilen ölçüler elbise ölçülerini silmez). Profil bir modele bağlı olmadığı için yalnızca aralık (her ölçünün modellerdeki en geniş aralığı) ve oran kuralları uygulanır; hatalar values.<kod> anahtarıyla döner.
  * @summary Ölçü profilini oluşturur veya günceller
  */
 export const saveMeasurementProfile = async (
@@ -288,7 +289,10 @@ export type SaveMeasurementProfileMutationError = ErrorType<
 >;
 export type SaveMeasurementProfileMutationVariables = { data: MeasurementProfileRequest };
 
-/** @summary Ölçü profilini oluşturur veya günceller */
+/**
+ * Kullanıcı başına tek profil vardır. Gönderilen ölçü kodları eklenir ya da güncellenir; gönderilmeyen ölçüler silinmez (ör. etek için kaydedilen ölçüler elbise ölçülerini silmez). Profil bir modele bağlı olmadığı için yalnızca aralık (her ölçünün modellerdeki en geniş aralığı) ve oran kuralları uygulanır; hatalar values.<kod> anahtarıyla döner.
+ * @summary Ölçü profilini oluşturur veya günceller
+ */
 export const useSaveMeasurementProfile = <
   TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
   TContext = unknown,
