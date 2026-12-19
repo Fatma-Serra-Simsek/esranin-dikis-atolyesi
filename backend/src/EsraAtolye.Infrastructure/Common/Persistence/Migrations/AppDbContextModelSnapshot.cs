@@ -22,6 +22,8 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("custom_order_no_seq", "tailoring");
+
             modelBuilder.HasSequence("order_no_seq", "ordering");
 
             modelBuilder.Entity("EsraAtolye.Domain.Cart.Cart", b =>
@@ -646,6 +648,150 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.ToTable("payment_items", "payments");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomDesign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FabricId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fabric_id");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_designs");
+
+                    b.HasIndex("TemplateId")
+                        .HasDatabaseName("ix_custom_designs_template_id");
+
+                    b.ToTable("custom_designs", "tailoring");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomDesignSelection", b =>
+                {
+                    b.Property<Guid>("DesignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("design_id");
+
+                    b.Property<Guid>("OptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("option_id");
+
+                    b.HasKey("DesignId", "OptionId")
+                        .HasName("pk_custom_design_selections");
+
+                    b.HasIndex("OptionId")
+                        .HasDatabaseName("ix_custom_design_selections_option_id");
+
+                    b.ToTable("custom_design_selections", "tailoring");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DesignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("design_id");
+
+                    b.Property<string>("Measurements")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("measurements");
+
+                    b.Property<string>("OrderNo")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("order_no");
+
+                    b.Property<string>("ShippingAddress")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("shipping_address");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TrackingNo")
+                        .HasColumnType("text")
+                        .HasColumnName("tracking_no");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_orders");
+
+                    b.HasIndex("DesignId")
+                        .HasDatabaseName("ix_custom_orders_design_id");
+
+                    b.HasIndex("OrderNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_custom_orders_order_no");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_custom_orders_user_id_created_at");
+
+                    b.ToTable("custom_orders", "tailoring");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomOrderStatusChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by");
+
+                    b.Property<Guid>("CustomOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("custom_order_id");
+
+                    b.Property<string>("FromStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("from_status");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("to_status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_order_status_history");
+
+                    b.HasIndex("CustomOrderId")
+                        .HasDatabaseName("ix_custom_order_status_history_custom_order_id");
+
+                    b.ToTable("custom_order_status_history", "tailoring");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Tailoring.GarmentTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -675,6 +821,49 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.HasDiscriminator<string>("Code").IsComplete(true).HasValue("GarmentTemplate");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.Quote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("CustomOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("custom_order_id");
+
+                    b.Property<int>("DeliveryDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("delivery_days");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("price");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quotes");
+
+                    b.HasIndex("CustomOrderId")
+                        .HasDatabaseName("ix_quotes_custom_order_id");
+
+                    b.ToTable("quotes", "tailoring");
                 });
 
             modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateMeasurement", b =>
@@ -1096,6 +1285,63 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .HasConstraintName("fk_payment_items_payments_payment_id");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomDesign", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.GarmentTemplate", null)
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_designs_garment_template_template_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomDesignSelection", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.CustomDesign", null)
+                        .WithMany("Selections")
+                        .HasForeignKey("DesignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_design_selections_custom_designs_design_id");
+
+                    b.HasOne("EsraAtolye.Domain.Tailoring.TemplateOption", null)
+                        .WithMany()
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_design_selections_template_option_option_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomOrder", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.CustomDesign", null)
+                        .WithMany()
+                        .HasForeignKey("DesignId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_orders_custom_designs_design_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomOrderStatusChange", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.CustomOrder", null)
+                        .WithMany("StatusHistory")
+                        .HasForeignKey("CustomOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_custom_order_status_history_custom_orders_custom_order_id");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.Quote", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Tailoring.CustomOrder", null)
+                        .WithMany("Quotes")
+                        .HasForeignKey("CustomOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quotes_custom_orders_custom_order_id");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Tailoring.TemplateMeasurement", b =>
                 {
                     b.HasOne("EsraAtolye.Domain.Tailoring.GarmentTemplate", null)
@@ -1203,6 +1449,18 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
             modelBuilder.Entity("EsraAtolye.Domain.Payments.Payment", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomDesign", b =>
+                {
+                    b.Navigation("Selections");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Tailoring.CustomOrder", b =>
+                {
+                    b.Navigation("Quotes");
+
+                    b.Navigation("StatusHistory");
                 });
 
             modelBuilder.Entity("EsraAtolye.Domain.Tailoring.GarmentTemplate", b =>
