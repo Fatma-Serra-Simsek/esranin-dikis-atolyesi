@@ -15,6 +15,7 @@ import {
 } from '@/shared/ui/alert-dialog';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Skeleton } from '@/shared/ui/skeleton';
+import { GarmentPreview } from '../../garments/GarmentPreview';
 import { TEMPLATE_DESCRIPTIONS } from '../../templates';
 import { stepPath } from '../steps';
 import { useCustomDesign } from '../useCustomDesign';
@@ -112,7 +113,12 @@ export function ModelStep() {
                     selected ? 'bg-secondary' : 'bg-muted',
                   )}
                 >
-                  <img src="/placeholder.svg" alt="" className="h-28 w-auto opacity-70 sm:h-40" />
+                  <GarmentPreview
+                    templateCode={template.code}
+                    selections={{}}
+                    title={`${template.name} çizimi`}
+                    className="h-full max-w-full py-2"
+                  />
                 </span>
                 <span
                   className={cn(
