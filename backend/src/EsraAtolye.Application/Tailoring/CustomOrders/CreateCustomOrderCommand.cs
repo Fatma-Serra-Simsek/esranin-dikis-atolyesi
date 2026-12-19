@@ -113,8 +113,10 @@ internal sealed class CreateCustomOrderCommandHandler(
         var built = builder.Build();
         if (built.IsFailure)
         {
-            var designErrors = ((DesignValidationError)built.Error).Errors;
-            return Result.Failure<CustomOrderDetailDto>(new ValidationError(designErrors));
+            // Builder yalnızca DesignValidationError döndürür; başka bir hata gelirse olduğu gibi iletilir.
+            return built.Error is DesignValidationError designError
+                ? Result.Failure<CustomOrderDetailDto>(new ValidationError(designError.Errors))
+                : Result.Failure<CustomOrderDetailDto>(built.Error);
         }
 
         // 5. Ölçüler (Strategy)

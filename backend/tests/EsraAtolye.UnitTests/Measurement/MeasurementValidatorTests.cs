@@ -47,4 +47,19 @@ public sealed class MeasurementValidatorTests
         var error = Assert.IsType<ValidationError>(result.Error);
         Assert.Equal(["values.hip", "values.waist"], error.Errors.Keys.Order().ToArray());
     }
+
+    [Fact]
+    public void ValidateProfile_applies_the_ratio_rule_to_values_merged_with_the_current_profile()
+    {
+        // Profilde bel 101 var; yalnızca göğüs 80 gönderilirse birleşmiş değerlerde bel > göğüs + 20 olur.
+        var current = new Dictionary<string, decimal> { ["waist"] = 101m };
+
+        var result = Validator.ValidateProfile(new Dictionary<string, decimal> { ["bust"] = 80m }, current);
+
+        var error = Assert.IsType<ValidationError>(result.Error);
+        Assert.Equal(["values.waist"], error.Errors.Keys);
+
+        // Gönderilen değer profildekinin yerine geçer.
+        Assert.True(Validator.ValidateProfile(new Dictionary<string, decimal> { ["waist"] = 90m, ["bust"] = 80m }, current).IsSuccess);
+    }
 }

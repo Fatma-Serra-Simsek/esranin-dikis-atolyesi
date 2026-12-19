@@ -36,6 +36,12 @@ public interface IMeasurementProfileRepository
     Task<MeasurementProfile?> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
 
     void Add(MeasurementProfile profile);
+
+    /// <summary>
+    /// Değişiklikleri kaydeder. Aynı kullanıcının profili ya da aynı ölçü bu arada eşzamanlı bir istekle eklendiyse
+    /// (benzersizlik ihlali) kaydetmez ve false döner; çağıran izlemeyi temizleyip yeniden dener.
+    /// </summary>
+    Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed record GetMeasurementProfileQuery(Guid UserId) : IQuery<Result<MeasurementProfileDto>>;
@@ -110,27 +116,51 @@ internal sealed class SaveMeasurementProfileCommandHandler(
     {
         var values = command.Values!.ToDictionary(v => v.MeasurementCode, v => v.ValueCm, StringComparer.Ordinal);
 
-        var validation = measurementValidator.ValidateProfile(values);
-        if (validation.IsFailure)
+        // Aynı kullanıcının eşzamanlı ilk PUT'u benzersiz user_id'ye takılırsa bir kez yeniden denenir:
+        // ikinci denemede profil artık vardır ve istek ona birleştirilir.
+        const int maxAttempts = 2;
+        for (var attempt = 1; ; attempt++)
         {
-            return Result.Failure<MeasurementProfileDto>(validation.Error);
-        }
+            if (attempt > 1)
+            {
+                unitOfWork.ClearTracker();
+            }
 
-        var now = timeProvider.GetUtcNow();
-        var profile = await repository.GetByUserIdAsync(command.UserId, cancellationToken);
-        if (profile is null)
-        {
-            profile = MeasurementProfile.Create(command.UserId, command.Name!, now);
-            repository.Add(profile);
-        }
-        else
-        {
-            profile.Rename(command.Name!, now);
-        }
+            var profile = await repository.GetByUserIdAsync(command.UserId, cancellationToken);
+            var current = profile?.Values.ToDictionary(v => v.MeasurementCode, v => v.ValueCm, StringComparer.Ordinal);
 
-        profile.Upsert(values, now);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+            var validation = measurementValidator.ValidateProfile(values, current);
+            if (validation.IsFailure)
+            {
+                return Result.Failure<MeasurementProfileDto>(validation.Error);
+            }
 
-        return Result.Success(MeasurementProfileDto.FromEntity(profile));
+            var now = timeProvider.GetUtcNow();
+            if (profile is null)
+            {
+                profile = MeasurementProfile.Create(command.UserId, command.Name!, now);
+                repository.Add(profile);
+            }
+            else
+            {
+                profile.Rename(command.Name!, now);
+            }
+
+            profile.Upsert(values, now);
+
+            if (attempt < maxAttempts)
+            {
+                if (!await repository.TrySaveChangesAsync(cancellationToken))
+                {
+                    continue;
+                }
+            }
+            else
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+
+            return Result.Success(MeasurementProfileDto.FromEntity(profile));
+        }
     }
 }

@@ -13,8 +13,13 @@ public interface IMeasurementValidator
     /// <summary>Şablon koduna göre stratejiyi seçer: eksik zorunlu, modele ait olmayan, aralık dışı ölçü ve oran.</summary>
     Result ValidateForTemplate(string templateCode, IReadOnlyDictionary<string, decimal> values);
 
-    /// <summary>Yalnızca aralık ve oran kuralları; profil bir modele bağlı olmadığı için her ölçünün üç modeldeki en geniş aralığı kullanılır.</summary>
-    Result ValidateProfile(IReadOnlyDictionary<string, decimal> values);
+    /// <summary>
+    /// Yalnızca aralık ve oran kuralları; profil bir modele bağlı olmadığı için her ölçünün üç modeldeki en geniş aralığı kullanılır.
+    /// Aralık gönderilen ölçülere, oran ise <paramref name="current"/> ile birleşmiş değerlere uygulanır (PUT birleştirir).
+    /// </summary>
+    Result ValidateProfile(
+        IReadOnlyDictionary<string, decimal> values,
+        IReadOnlyDictionary<string, decimal>? current = null);
 }
 
 internal sealed class MeasurementValidator : IMeasurementValidator
@@ -51,7 +56,9 @@ internal sealed class MeasurementValidator : IMeasurementValidator
         return ToResult(strategy.Validate(values), TemplateKeyPrefix);
     }
 
-    public Result ValidateProfile(IReadOnlyDictionary<string, decimal> values)
+    public Result ValidateProfile(
+        IReadOnlyDictionary<string, decimal> values,
+        IReadOnlyDictionary<string, decimal>? current = null)
     {
         ArgumentNullException.ThrowIfNull(values);
 
@@ -73,7 +80,13 @@ internal sealed class MeasurementValidator : IMeasurementValidator
 
         if (!errors.ContainsKey(MeasurementCodes.Waist))
         {
-            var ratioMessage = MeasurementValueRules.CheckRatios(values);
+            var merged = new Dictionary<string, decimal>(current ?? new Dictionary<string, decimal>(), StringComparer.Ordinal);
+            foreach (var (code, value) in values)
+            {
+                merged[code] = value;
+            }
+
+            var ratioMessage = MeasurementValueRules.CheckRatios(merged);
             if (ratioMessage is not null)
             {
                 errors[MeasurementCodes.Waist] = [ratioMessage];

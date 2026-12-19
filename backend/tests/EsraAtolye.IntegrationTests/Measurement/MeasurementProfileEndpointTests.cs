@@ -195,6 +195,78 @@ public sealed class MeasurementProfileEndpointTests(WebApplicationFactory<Progra
         Assert.True(errors.TryGetProperty("values", out _));
     }
 
+    [Fact]
+    public async Task Put_applies_the_ratio_rule_to_values_merged_with_the_stored_profile()
+    {
+        using var appFactory = TailoringTestHost.Create(factory);
+        await TailoringTestHost.EnsureDatabaseReadyAsync(appFactory);
+        using var client = appFactory.CreateClient();
+        var (_, token, _) = await ShoppingTestHost.RegisterUserAsync(client);
+
+        using (var first = ShoppingTestHost.Authorized(HttpMethod.Put, Url, token, new
+        {
+            name = "Benim ölçülerim",
+            values = new object[] { new { measurementCode = "waist", valueCm = 101 } }
+        }))
+        using (var res = await client.SendAsync(first))
+        {
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        }
+
+        // Yalnızca göğüs gönderilir; kayıtlı bel 101 ile birlikte bel > göğüs + 20 olur.
+        using var second = ShoppingTestHost.Authorized(HttpMethod.Put, Url, token, new
+        {
+            name = "Benim ölçülerim",
+            values = new object[] { new { measurementCode = "bust", valueCm = 80 } }
+        });
+        using var secondRes = await client.SendAsync(second);
+
+        Assert.Equal(HttpStatusCode.BadRequest, secondRes.StatusCode);
+        using var doc = JsonDocument.Parse(await secondRes.Content.ReadAsStringAsync());
+        Assert.True(doc.RootElement.GetProperty("errors").TryGetProperty("values.waist", out _));
+    }
+
+    [Fact]
+    public async Task Concurrent_first_puts_of_the_same_user_both_succeed_and_are_merged()
+    {
+        using var appFactory = TailoringTestHost.Create(factory);
+        await TailoringTestHost.EnsureDatabaseReadyAsync(appFactory);
+        using var client = appFactory.CreateClient();
+        var (_, token, _) = await ShoppingTestHost.RegisterUserAsync(client);
+
+        // Profil yokken aynı anda gönderilen iki PUT benzersiz user_id'ye takılmadan 200 dönmelidir.
+        using var waist = ShoppingTestHost.Authorized(HttpMethod.Put, Url, token, new
+        {
+            name = "Benim ölçülerim",
+            values = new object[] { new { measurementCode = "waist", valueCm = 70 } }
+        });
+        using var hip = ShoppingTestHost.Authorized(HttpMethod.Put, Url, token, new
+        {
+            name = "Benim ölçülerim",
+            values = new object[] { new { measurementCode = "hip", valueCm = 96 } }
+        });
+        var responses = await Task.WhenAll(client.SendAsync(waist), client.SendAsync(hip));
+        try
+        {
+            Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        }
+        finally
+        {
+            foreach (var response in responses)
+            {
+                response.Dispose();
+            }
+        }
+
+        using var get = ShoppingTestHost.Authorized(HttpMethod.Get, Url, token);
+        using var getRes = await client.SendAsync(get);
+        using var doc = JsonDocument.Parse(await getRes.Content.ReadAsStringAsync());
+        var codes = doc.RootElement.GetProperty("values").EnumerateArray()
+            .Select(v => v.GetProperty("measurementCode").GetString()!)
+            .ToArray();
+        Assert.Equal(["waist", "hip"], codes);
+    }
+
     private static StringContent JsonContent(object body) =>
         new(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
 }
