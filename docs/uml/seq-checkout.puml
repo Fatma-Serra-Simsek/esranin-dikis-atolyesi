@@ -55,7 +55,7 @@ participant "SMTP" as Smtp #E6E6E6
 
 == Checkout ==
 Musteri -> OnYuz : Ödeme özetinde "Ödemeye geç"
-OnYuz -> CheckoutFacade : POST /api/checkout { addressId }\n(CheckoutController üzerinden CheckoutAsync)
+OnYuz -> CheckoutFacade : POST /api/checkout { addressId, shippingMode }\n(CheckoutController üzerinden CheckoutAsync)
 activate CheckoutFacade
 CheckoutFacade -> ICartReader : GetUserCartLinesAsync(userId)
 ICartReader --> CheckoutFacade : sepet satırları
@@ -65,16 +65,20 @@ note right of CheckoutFacade
   Stok yalnızca kontrol edilir; düşmez
   (stok rezervasyonu yok). Satışta olmayan ürün
   ya da yetersiz stok: 409, sipariş oluşmaz.
+  Geçersiz istek (ör. bilinmeyen shippingMode): 400.
 end note
 CheckoutFacade -> Order : Cancel()\n(kullanıcının önceki PendingPayment siparişleri)
-CheckoutFacade -> Order : Create(orderNo, userId, Together, shippingFee, adres kopyası, satırlar)
+CheckoutFacade -> Order : Create(orderNo, userId, shippingMode ?? Together, shippingFee, adres kopyası, satırlar)
 Order --> CheckoutFacade : PendingPayment sipariş
+note right of CheckoutFacade
+  Sepet kalemleri burada oluşur: her sipariş satırı bir kalem;
+  gönderimin kargo ücreti 0'dan büyükse "Kargo" VIRTUAL kalemi.
+end note
 CheckoutFacade -> IPaymentService : StartAsync(orderId, toplam, alıcı, adres, sepet kalemleri)
 activate IPaymentService
 note right of IPaymentService
   PaymentService: Payment.CreatePending
   (conversationId = payments.id, basketId = orders.id).
-  Kargo ücreti 0'dan büyükse "Kargo" VIRTUAL kalemi.
 end note
 IPaymentService -> IyzicoPaymentAdapter : InitializeAsync(...)
 IyzicoPaymentAdapter -> Iyzico : CheckoutFormInitialize
@@ -87,7 +91,7 @@ note right of CheckoutFacade
   Ödeme başlatılamazsa sipariş Cancelled olur:
   409 Payments.InitializationFailed.
 end note
-CheckoutFacade --> OnYuz : 200 PaymentInitResponse (checkoutFormContent)
+CheckoutFacade --> OnYuz : 201 PaymentInitResponse (checkoutFormContent)
 deactivate CheckoutFacade
 
 == iyzico ödeme formu ==
@@ -114,6 +118,7 @@ note right of CallbackHandler
   durum SUCCESS, paidPrice kayıttaki tutara eşit, conversationId Pending
   bir ödemeye ait ve imza doğru. Ödeme Pending değilse (tekrarlanan
   geri dönüş) işlem tekrarlanmaz; aynı sonuç sayfasına yönlendirilir.
+  Doğrulanamazsa 400 Payments.InvalidCallback; ödeme Pending kalır.
 end note
 
 alt Ödeme başarılı ve stok yeterli (ana akış)
@@ -155,7 +160,7 @@ else Ödeme başarısız
     Sipariş PendingPayment kalır;
     sepet korunur, müşteri yeniden deneyebilir.
   end note
-  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=payment-failed
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&orderId=…&reason=payment-failed
 else Stok yetmedi (sorun 4a: son ürünü iki kişi aynı anda ödedi)
   CallbackHandler -> CallbackHandler : payment.MarkSucceeded(...)
   CallbackHandler -> OutcomeHandler : HandleAsync(orderId, true)
@@ -169,7 +174,7 @@ else Stok yetmedi (sorun 4a: son ürünü iki kişi aynı anda ödedi)
   Iyzico --> IyzicoPaymentAdapter : iade sonucu
   CallbackHandler -> CallbackHandler : payment.MarkRefunded(...)
   CallbackHandler -> IUnitOfWork : SaveChangesAsync()
-  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=out-of-stock-refunded
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&orderId=…&reason=out-of-stock-refunded
 else İptal edilmiş siparişe gelen ödeme (sorun 4b: iki sekmede ödeme)
   CallbackHandler -> CallbackHandler : payment.MarkSucceeded(...)
   CallbackHandler -> OutcomeHandler : HandleAsync(orderId, true)
@@ -181,7 +186,7 @@ else İptal edilmiş siparişe gelen ödeme (sorun 4b: iki sekmede ödeme)
   Iyzico --> IyzicoPaymentAdapter : iade sonucu
   CallbackHandler -> CallbackHandler : payment.MarkRefunded(...)
   CallbackHandler -> IUnitOfWork : SaveChangesAsync()
-  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&reason=cancelled-order-refunded
+  CallbackHandler --> IyzicoCallbackController : /odeme/sonuc?status=failed&orderId=…&reason=cancelled-order-refunded
 end
 deactivate CallbackHandler
 

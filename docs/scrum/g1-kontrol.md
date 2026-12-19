@@ -80,6 +80,6 @@ Sözleşme kararlarının ayrıntısı: [docs/api/README.md](../api/README.md#g�
 | Esra'nın taslak yorumları | Alındı (takım lideri bildirdi, 2026-12-15) | Kapandı (g2-15) |
 | Dal koruması | Çalışıyor: Melisa'nın PR #11'i onay gelene kadar "blocked" kaldı | Kapandı |
 | Takım liderinin atlama izni | Kalacak; tek kod sahibi olduğu için kendi PR'ını onaylayamıyor (takım lideri, 2026-12-15) | Kapandı (g2-15) |
-| Ödeme kuralları (sorun 4) | Karar verilmedi | G5 kartları yazılmadan önce; g5-06 bu karar olmadan başlamaz |
+| Ödeme kuralları (sorun 4) | Karar G5 Görev Kartları'ndaki ortak kararlarda verildi: stok ödeme başarılı olunca düşer; son ürünü iki kişi aynı anda öderse geç kalanın ödemesi iade edilir, sipariş Cancelled olur (4a); iptal edilmiş siparişe gelen ödeme iade edilir (4b). g5-06'da uygulandı (PR #30), g5-19 testleriyle doğrulandı (4a testi 10 kez arka arkaya geçti) | Kapandı (G5) |
 | G2'ye geçiş, ClickUp'ta g1-10 | Geçildi; g1-10 kapatıldı | Kapandı |
 | Backend CI (2026-12-10) | `Microsoft.Bcl.Cryptography` 10.0.2 için NU1903 güvenlik uyarısı `main` dahil bütün PR'larda `restore` adımını kırdı. Paket yamalı 10.0.16 sürümüne sabitlendi | Kapandı (PR #16) |
