@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Domain.Ordering;
 using EsraAtolye.Domain.Payments;
@@ -39,6 +40,15 @@ public sealed class PurchaseRulesTests(WebApplicationFactory<Program> factory)
         return (order, payment, stock);
     }
 
+    private static async Task<int> CartItemCountAsync(HttpClient client, string token)
+    {
+        using var req = Authorized(HttpMethod.Get, "/api/cart", token);
+        using var res = await client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        return doc.RootElement.GetProperty("itemCount").GetInt32();
+    }
+
     [Fact]
     public async Task Successful_purchase_writes_payment_item_transactions_including_shipping_and_sends_two_emails()
     {
@@ -61,6 +71,7 @@ public sealed class PurchaseRulesTests(WebApplicationFactory<Program> factory)
         Assert.NotNull(order.PaidAt);
         Assert.Equal(3, stock);
         Assert.Equal(PaymentStatus.Succeeded, payment.Status);
+        Assert.Equal(0, await CartItemCountAsync(client, token)); // sepet boşaldı
 
         // 17 Aralık kararı: her sipariş satırı ve kargo ayrı kalem; hepsinin işlem numarası kayıtlı.
         Assert.Equal(2, payment.Items.Count);
@@ -74,6 +85,30 @@ public sealed class PurchaseRulesTests(WebApplicationFactory<Program> factory)
         Assert.Equal(2, emails.Count);
         Assert.Contains(emails, m => m.ToEmail == email);
         Assert.Contains(emails, m => m.ToEmail == "esra@example.test");
+    }
+
+    [Fact]
+    public async Task Failed_payment_keeps_order_pending_and_cart_intact()
+    {
+        using var appFactory = await CreateReadyFactoryAsync();
+        using var client = CreateClient(appFactory);
+        var (_, token, _) = await RegisterUserAsync(client);
+        var addressId = await CreateAddressAsync(client, token);
+        var (_, variantId) = await SeedVariantAsync(appFactory, price: 450m, stock: 4);
+        await AddToCartAsync(client, token, variantId, 2);
+        var (orderId, paymentId, _) = await CheckoutAsync(client, token, addressId);
+
+        using var cb = await CallbackAsync(client, paymentId, "fail");
+        Assert.Equal(HttpStatusCode.Redirect, cb.StatusCode);
+        Assert.Contains($"status=failed&orderId={orderId}&reason=payment-failed", cb.Headers.Location?.ToString());
+
+        var (order, payment, stock) = await LoadAsync(appFactory, orderId, paymentId, variantId);
+        Assert.Equal(OrderStatus.PendingPayment, order.Status);
+        Assert.Null(order.PaidAt);
+        Assert.Equal(PaymentStatus.Failed, payment.Status);
+        Assert.Equal(4, stock);
+        Assert.Equal(2, await CartItemCountAsync(client, token)); // sepet duruyor
+        Assert.Empty(appFactory.Services.GetRequiredService<InMemoryEmailSender>().SentEmails);
     }
 
     [Fact]
