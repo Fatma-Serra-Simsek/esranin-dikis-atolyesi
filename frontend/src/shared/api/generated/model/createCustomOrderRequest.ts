@@ -13,6 +13,10 @@ export interface CreateCustomOrderRequest {
   fabricId: string;
   /** Teslimat adresi (kullanıcının kayıtlı adreslerinden biri). Sipariş anındaki haliyle kopyalanır. */
   addressId: string;
+  /**
+   * Seçilen şablon seçenekleri; şablonun her grubundan bir seçenek zorunludur (BR-07).
+   * @minItems 1
+   */
   optionIds: string[];
   /**
    * Şablonun zorunlu ölçülerinin tümü gönderilmelidir.

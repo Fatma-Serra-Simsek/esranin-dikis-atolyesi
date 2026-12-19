@@ -717,6 +717,11 @@ paths:
       - Measurement
       operationId: saveMeasurementProfile
       summary: Ölçü profilini oluşturur veya günceller
+      description: >-
+        Kullanıcı başına tek profil vardır. Gönderilen ölçü kodları eklenir ya da güncellenir; gönderilmeyen
+        ölçüler silinmez (ör. etek için kaydedilen ölçüler elbise ölçülerini silmez). Profil bir modele bağlı
+        olmadığı için yalnızca aralık (her ölçünün modellerdeki en geniş aralığı) ve oran kuralları uygulanır;
+        hatalar values.<kod> anahtarıyla döner.
       requestBody:
         required: true
         content:
@@ -775,6 +780,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomOrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/custom-orders/{id}:
@@ -3392,6 +3399,11 @@ components:
       properties:
         measurementCode:
           type: string
+          description: >-
+            Ölçü kodu (İngilizce, küçük harf ve kısa çizgili): bust (Göğüs çevresi), waist (Bel çevresi),
+            hip (Kalça çevresi), shoulder-width (Omuz genişliği), arm-length (Kol boyu), neck (Boyun çevresi),
+            skirt-length (Etek boyu), shoulder-to-ankle (Boy, omuzdan ayak bileğine), shirt-length (Gömlek boyu).
+            Hangi modelin hangi ölçüyü istediği getDesignTemplateOptions yanıtındaki measurements listesindedir.
           example: waist
         valueCm:
           type: number
@@ -3623,6 +3635,8 @@ components:
           items:
             type: string
             format: uuid
+          minItems: 1
+          description: Seçilen şablon seçenekleri; şablonun her grubundan bir seçenek zorunludur (BR-07).
           example:
           - f1c2a3b4-0011-4e5f-8a9b-abcdef123456
         measurements:

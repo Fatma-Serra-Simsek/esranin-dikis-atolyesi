@@ -299,6 +299,8 @@ Kıyafet şablonları, 2D tasarımlar, özel siparişler ve teklifler.
 | `code` | `text` | Hayır |  | Seçenek kodu |
 | `name` | `text` | Hayır |  | Görünen ad |
 
+`(template_id, option_group, code)` benzersizdir (UQ): aynı şablonda bir grup içinde aynı seçenek kodu iki kez olamaz.
+
 ### `template_measurements`
 
 Şablonun istediği ölçüler.
@@ -346,6 +348,8 @@ Tasarımda seçilen şablon seçenekleri.
 | `status` | `text` | Hayır |  | Durum: AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
+`order_no` biçimi `OZ-YYYY-NNNNNN`; sayı `tailoring.custom_order_no_seq` dizisinden gelir. `(user_id, created_at)` sütunlarında müşterinin sipariş listesi için indeks vardır.
+
 ### `quotes`
 
 Atölyenin özel siparişe verdiği fiyat teklifleri.
@@ -385,7 +389,7 @@ Kullanıcının ölçü profili.
 | Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
 | --- | --- | --- | --- | --- |
 | `id` | `uuid` | Hayır | PK | Birincil anahtar |
-| `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
+| `user_id` | `uuid` | Hayır | FK (modül dışı), UQ | Identity.users.id; kullanıcı başına tek profil (sözleşme) |
 | `name` | `text` | Hayır |  | Profil adı |
 | `updated_at` | `timestamptz` | Hayır |  | Son güncelleme |
 

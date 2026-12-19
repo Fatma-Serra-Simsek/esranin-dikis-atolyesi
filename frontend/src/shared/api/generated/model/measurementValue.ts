@@ -7,6 +7,7 @@
  */
 
 export interface MeasurementValue {
+  /** Ölçü kodu (İngilizce, küçük harf ve kısa çizgili): bust (Göğüs çevresi), waist (Bel çevresi), hip (Kalça çevresi), shoulder-width (Omuz genişliği), arm-length (Kol boyu), neck (Boyun çevresi), skirt-length (Etek boyu), shoulder-to-ankle (Boy, omuzdan ayak bileğine), shirt-length (Gömlek boyu). Hangi modelin hangi ölçüyü istediği getDesignTemplateOptions yanıtındaki measurements listesindedir. */
   measurementCode: string;
   /** @minimum 0 */
   valueCm: number;
