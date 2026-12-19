@@ -1,3 +1,10 @@
+export {
+  GARMENT_OPTION_CODES,
+  GarmentPreview,
+  OPTION_NAMES,
+  TEMPLATE_NAMES,
+  type GarmentPreviewProps,
+} from './garments';
 export { CustomDesignProvider } from './wizard/CustomDesignProvider';
 export { useCustomDesign } from './wizard/useCustomDesign';
 export { WizardNav, type WizardNavProps } from './wizard/WizardNav';

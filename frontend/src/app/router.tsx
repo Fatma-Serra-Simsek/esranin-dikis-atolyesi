@@ -79,6 +79,18 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // g6-09: çizim kontrol sayfası yalnızca geliştirmede rotaya eklenir (üretim derlemesinde yok).
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: '/_gelistirme/kaliplar',
+              lazy: async () => ({
+                Component: (await import('@/pages/storefront/GarmentGalleryPage'))
+                  .GarmentGalleryPage,
+              }),
+            },
+          ]
+        : []),
       { path: '*', element: <NotFoundPage /> },
     ],
   },
