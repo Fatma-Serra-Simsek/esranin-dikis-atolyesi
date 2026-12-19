@@ -348,6 +348,8 @@ Tasarımda seçilen şablon seçenekleri.
 | `status` | `text` | Hayır |  | Durum: AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
+`order_no` biçimi `OZ-YYYY-NNNNNN`; sayı `tailoring.custom_order_no_seq` dizisinden gelir. `(user_id, created_at)` sütunlarında müşterinin sipariş listesi için indeks vardır.
+
 ### `quotes`
 
 Atölyenin özel siparişe verdiği fiyat teklifleri.

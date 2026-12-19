@@ -22,6 +22,9 @@ public static class TailoringErrors
     public static readonly Error OptionNotFound =
         Error.Validation("Tailoring.OptionNotFound", "Seçilen seçenek bu modele ait değil.");
 
+    public static readonly Error CustomOrderNotFound =
+        Error.NotFound("Tailoring.CustomOrderNotFound", "Özel sipariş bulunamadı.");
+
     public static readonly Error InvalidStatusTransition =
         Error.Conflict("Tailoring.InvalidStatusTransition", "Özel sipariş bu durumda bu işleme izin vermiyor.");
 

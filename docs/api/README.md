@@ -92,3 +92,4 @@ Davranış ve alan listesi değişmediği için `info.version` artırılmadı (0
 | --- | --- | --- |
 | g6-03 | Açıklama | `MeasurementValue.measurementCode` açıklamasına ölçü kodu listesi eklendi. |
 | g6-03 | Açıklama | `saveMeasurementProfile` açıklamasına PUT'un birleştirme davranışı (gönderilmeyen ölçüler silinmez) eklendi. |
+| g6-06 | Kısıt | `CreateCustomOrderRequest.optionIds` alanına `minItems: 1` ve açıklama eklendi (BR-07; G3 incelemesindeki notla aynı değişiklik). İstek gövdesinin alanları değişmediği için kırıcı sayılmadı. |

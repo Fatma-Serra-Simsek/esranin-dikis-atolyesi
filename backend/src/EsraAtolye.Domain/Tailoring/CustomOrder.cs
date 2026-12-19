@@ -10,7 +10,6 @@ namespace EsraAtolye.Domain.Tailoring;
 /// </summary>
 public sealed class CustomOrder : AggregateRoot<Guid>
 {
-    private readonly List<MeasurementEntry> _measurements = [];
     private readonly List<Quote> _quotes = [];
     private readonly List<CustomOrderStatusChange> _statusHistory = [];
 
@@ -42,7 +41,7 @@ public sealed class CustomOrder : AggregateRoot<Guid>
     public Guid DesignId { get; private set; }
 
     /// <summary>Ölçülerin sipariş anındaki kopyası.</summary>
-    public IReadOnlyList<MeasurementEntry> Measurements => _measurements;
+    public IReadOnlyList<MeasurementEntry> Measurements { get; private set; } = [];
 
     public ShippingAddress ShippingAddress { get; private set; } = null!;
 
@@ -77,7 +76,7 @@ public sealed class CustomOrder : AggregateRoot<Guid>
         ArgumentNullException.ThrowIfNull(shippingAddress);
 
         var order = new CustomOrder(Guid.NewGuid(), orderNo.Trim(), userId, design.Id, shippingAddress, createdAt);
-        order._measurements.AddRange(measurements);
+        order.Measurements = measurements.ToArray();
         order._statusHistory.Add(new CustomOrderStatusChange(order.Id, null, order.Status, userId, createdAt));
         order.RaiseDomainEvent(new QuoteRequested(order.Id, order.OrderNo, userId, createdAt));
         return order;

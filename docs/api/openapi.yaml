@@ -3633,6 +3633,8 @@ components:
           items:
             type: string
             format: uuid
+          minItems: 1
+          description: Seçilen şablon seçenekleri; şablonun her grubundan bir seçenek zorunludur (BR-07).
           example:
           - f1c2a3b4-0011-4e5f-8a9b-abcdef123456
         measurements:

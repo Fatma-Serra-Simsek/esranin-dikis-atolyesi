@@ -10,6 +10,7 @@ using EsraAtolye.Application.Ordering.Addresses;
 using EsraAtolye.Application.Ordering.Orders;
 using EsraAtolye.Application.Ordering.Shipping;
 using EsraAtolye.Application.Payments;
+using EsraAtolye.Application.Tailoring.CustomOrders;
 using EsraAtolye.Application.Tailoring.Templates;
 using EsraAtolye.Infrastructure.Cart;
 using EsraAtolye.Infrastructure.Catalog;
@@ -95,6 +96,13 @@ public static class DependencyInjection
         services.AddScoped<IOrderNumberGenerator, OrderNumberGenerator>();
         services.AddScoped<ITemplateQueries, TemplateQueries>();
         services.AddScoped<IMeasurementProfileRepository, MeasurementProfileRepository>();
+        services.AddScoped<IFabricLookup, FabricLookup>();
+        services.AddScoped<IAddressLookup, AddressLookup>();
+        services.AddScoped<IGarmentTemplateRepository, GarmentTemplateRepository>();
+        services.AddScoped<ICustomDesignRepository, CustomDesignRepository>();
+        services.AddScoped<ICustomOrderRepository, CustomOrderRepository>();
+        services.AddScoped<ICustomOrderQueries, CustomOrderQueries>();
+        services.AddScoped<ICustomOrderNumberGenerator, CustomOrderNumberGenerator>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
