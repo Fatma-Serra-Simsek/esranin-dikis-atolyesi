@@ -331,6 +331,55 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.ToTable("product_variants", "catalog");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Measurement.MeasurementProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_measurement_profiles");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_measurement_profiles_user_id");
+
+                    b.ToTable("measurement_profiles", "measurement");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Measurement.MeasurementValue", b =>
+                {
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("MeasurementCode")
+                        .HasColumnType("text")
+                        .HasColumnName("measurement_code");
+
+                    b.Property<decimal>("ValueCm")
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("value_cm");
+
+                    b.HasKey("ProfileId", "MeasurementCode")
+                        .HasName("pk_measurement_values");
+
+                    b.ToTable("measurement_values", "measurement");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Ordering.Address", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1017,6 +1066,16 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .HasConstraintName("fk_product_variants_products_product_id");
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Measurement.MeasurementValue", b =>
+                {
+                    b.HasOne("EsraAtolye.Domain.Measurement.MeasurementProfile", null)
+                        .WithMany("Values")
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_measurement_values_measurement_profiles_profile_id");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Ordering.OrderItem", b =>
                 {
                     b.HasOne("EsraAtolye.Domain.Ordering.Order", null)
@@ -1129,6 +1188,11 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("EsraAtolye.Domain.Measurement.MeasurementProfile", b =>
+                {
+                    b.Navigation("Values");
                 });
 
             modelBuilder.Entity("EsraAtolye.Domain.Ordering.Order", b =>
