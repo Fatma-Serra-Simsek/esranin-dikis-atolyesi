@@ -16,11 +16,11 @@ export function FabricCard({ fabric, selected, onSelect }: FabricCardProps) {
 
   const cardContent = (
     <>
-      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-lg bg-muted sm:aspect-[16/9]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
         <ImageWithFallback
           src={fabric.imageUrl}
           alt={fabric.name}
-          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
         {!fabric.inStock ? (
           <Badge variant="destructive" className="absolute top-2 right-2">
@@ -29,7 +29,7 @@ export function FabricCard({ fabric, selected, onSelect }: FabricCardProps) {
         ) : null}
       </div>
       <div className="space-y-1 px-0.5 pb-0.5">
-        <h3 className="line-clamp-2 font-sans text-sm font-medium text-foreground sm:text-base">
+        <h3 className="line-clamp-2 font-heading text-base font-medium text-foreground sm:text-lg">
           {fabric.name}
         </h3>
         <p className="line-clamp-1 text-xs text-muted-foreground sm:text-sm">

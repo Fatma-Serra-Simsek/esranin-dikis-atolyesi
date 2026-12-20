@@ -14,7 +14,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   if (sortedImages.length === 0) {
     return (
-      <div className="aspect-[14/11] w-full overflow-hidden rounded-xl bg-muted">
+      <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-muted">
         <ImageWithFallback alt={productName} className="size-full object-cover" />
       </div>
     );
@@ -29,7 +29,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
         {sortedImages.map((image) => (
           <div
             key={image.id}
-            className="aspect-[14/11] w-full shrink-0 snap-center overflow-hidden rounded-xl bg-muted"
+            className="aspect-[4/5] w-full shrink-0 snap-center overflow-hidden rounded-xl bg-muted"
           >
             <ImageWithFallback
               src={image.url}
@@ -42,7 +42,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
       {/* Masaüstü: büyük görsel + küçük resimler */}
       <div className="hidden space-y-3 sm:block">
-        <div className="aspect-[14/11] w-full overflow-hidden rounded-xl bg-muted">
+        <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-muted">
           <ImageWithFallback
             src={activeImage?.url}
             alt={productName}
@@ -59,7 +59,7 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
                 aria-label={`${productName} görsel ${index + 1}`}
                 aria-pressed={index === selectedIndex}
                 className={cn(
-                  'aspect-[5/4] w-25 overflow-hidden rounded-lg border bg-muted transition-colors',
+                  'aspect-[4/5] w-20 overflow-hidden rounded-lg border bg-muted transition-colors',
                   index === selectedIndex
                     ? 'border-primary ring-2 ring-ring'
                     : 'border-transparent hover:border-primary/40',
