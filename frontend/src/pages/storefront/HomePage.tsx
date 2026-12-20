@@ -90,17 +90,17 @@ export function HomePage() {
           aria-label="Atölye hakkında"
           className={cn(
             FULL_BLEED,
-            'marquee overflow-hidden bg-secondary py-3 text-secondary-foreground',
+            'marquee overflow-hidden border-y border-border bg-background py-3.5 text-foreground',
           )}
         >
-          <div className="marquee-track flex w-max gap-10" aria-hidden="true">
+          <div className="marquee-track flex w-max gap-12" aria-hidden="true">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
               <span
                 key={index}
-                className="flex shrink-0 items-center gap-10 font-heading text-base whitespace-nowrap italic md:text-lg"
+                className="flex shrink-0 items-center gap-12 text-[0.6875rem] font-medium tracking-[0.28em] whitespace-nowrap uppercase md:text-xs"
               >
                 {item}
-                <span className="text-primary">✦</span>
+                <span className="size-1 rotate-45 bg-primary" />
               </span>
             ))}
           </div>

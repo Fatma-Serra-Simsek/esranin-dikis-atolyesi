@@ -39,8 +39,38 @@ function cropBox(code: TemplateCode, group: OptionGroup, option: string | undefi
  * Tasarımın 2D çizimi (g6-09; ADR-008). SVG bir kez yerleştirilir; seçim değişince yalnızca
  * katmanların hidden özniteliği değişir (NFR-03).
  */
-// Kıyafet çizimleri yaklaşık x 80-320, y 55-575 aralığında; karo bunu tek parça kaplar.
-const FABRIC_TILE = { x: -100, y: 20, size: 600 } as const;
+// Kumaş karosunun çizimdeki boyu (kıyafet yaklaşık 230 birim genişliğinde).
+const FABRIC_TILE = 100;
+
+// Örnek kumaşlar için public/images/kumas-dokulari altında, fotoğraftan üretilmiş
+// ışığı düzleştirilmiş dikişsiz dokular var. Listede olmayan kumaşta fotoğrafın ortası kullanılır.
+const FABRIC_SWATCHES = new Set([
+  'acik-mavi-ince-denim-1',
+  'antrasit-gri-yunlu-kase-1',
+  'beyaz-pamuklu-poplin-1',
+  'bordo-krep-1',
+  'desenli-yazlik-viskon-1',
+  'dogal-bej-keten-1',
+  'ekru-ham-keten-1',
+  'gri-suprem-penye-1',
+  'hardal-sari-viskon-1',
+  'kahverengi-fitilli-kadife-1',
+  'kamel-bej-yunlu-kumas-1',
+  'kirmizi-saten-1',
+  'koyu-lacivert-denim-1',
+  'lacivert-ince-sifon-1',
+  'mavi-cizgili-pamuklu-1',
+  'murdum-mor-kadife-1',
+  'pudra-pembe-sifon-1',
+  'siyah-dokumlu-krep-1',
+  'siyah-esnek-penye-1',
+  'zumrut-yesil-saten-1',
+]);
+
+function swatchFor(fabricImageUrl: string | null | undefined): string {
+  const match = fabricImageUrl?.match(/\/uploads\/fabrics\/([^/?]+)\.webp$/);
+  return match && FABRIC_SWATCHES.has(match[1]) ? `/images/kumas-dokulari/${match[1]}.webp` : '';
+}
 
 export function GarmentPreview({
   templateCode,
@@ -99,6 +129,7 @@ export function GarmentPreview({
   }, [selections, templateCode, title]);
 
   const imageUrl = fabricImageUrl ? assetUrl(fabricImageUrl) : '';
+  const swatchUrl = swatchFor(fabricImageUrl);
   const style = imageUrl
     ? ({ '--garment-fabric': `url(#${patternId})` } as CSSProperties)
     : undefined;
@@ -113,21 +144,26 @@ export function GarmentPreview({
       {imageUrl ? (
         <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
           <defs>
-            {/* Tek karo tüm kıyafeti kaplar; kumaş parça parça tekrarlanmaz. */}
+            {/* Kumaş, gerçek ölçeğe yakın küçük ve dikişsiz bir doku karosu olarak döşenir;
+                böylece desen ve renk manken üzerinde bütün olarak görünür. */}
             <pattern
               id={patternId}
               patternUnits="userSpaceOnUse"
-              x={FABRIC_TILE.x}
-              y={FABRIC_TILE.y}
-              width={FABRIC_TILE.size}
-              height={FABRIC_TILE.size}
+              width={FABRIC_TILE}
+              height={FABRIC_TILE}
             >
-              <image
-                href={imageUrl}
-                width={FABRIC_TILE.size}
-                height={FABRIC_TILE.size}
-                preserveAspectRatio="xMidYMid slice"
-              />
+              {swatchUrl ? (
+                <image href={swatchUrl} width={FABRIC_TILE} height={FABRIC_TILE} />
+              ) : (
+                <svg width={FABRIC_TILE} height={FABRIC_TILE} viewBox="300 300 400 400">
+                  <image
+                    href={imageUrl}
+                    width="1000"
+                    height="1000"
+                    preserveAspectRatio="xMidYMid slice"
+                  />
+                </svg>
+              )}
             </pattern>
           </defs>
         </svg>
