@@ -14,7 +14,6 @@ const MARQUEE_ITEMS = [
   'Ölçünüze özel dikim',
   'Atölye kumaşlarıyla kendi tasarımınız',
   'Her seçim anında çizimde',
-  'Fiyatı Esra belirler, siz onaylarsınız',
   'Doğal kumaşlı hazır koleksiyon',
 ];
 
