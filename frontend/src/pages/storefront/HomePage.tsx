@@ -1,8 +1,10 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Lock, MessageCircle, Ruler, Scissors } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ProductCard } from '@/features/catalog/products';
-import { useListProducts } from '@/shared/api/generated/catalog/catalog';
-import type { ProductSummary } from '@/shared/api/generated/model';
+import { useListCategories, useListProducts } from '@/shared/api/generated/catalog/catalog';
+import type { Category, ProductSummary } from '@/shared/api/generated/model';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { LoadingState } from '@/shared/ui/LoadingState';
@@ -14,152 +16,200 @@ const MARQUEE_ITEMS = [
   'Her seçim anında çizimde',
   'Fiyatı Esra belirler, siz onaylarsınız',
   'Doğal kumaşlı hazır koleksiyon',
-  'Ölçü profiliniz sonraki siparişe hazır',
 ];
 
-const STEPS = [
+const SERVICES = [
   {
-    title: 'Modelinizi seçin',
-    text: 'Etek, elbise ya da gömlek; yaka, kol ve boyu siz belirleyin.',
+    icon: Ruler,
+    title: 'Ölçünüze özel',
+    text: 'Ölçüleriniz kontrol edilir, profilinize kaydedilir',
   },
-  {
-    title: 'Kumaşınızı giydirin',
-    text: 'Atölyedeki kumaşlardan birini seçin, çizimde hemen görün.',
-  },
-  { title: 'Ölçülerinizi girin', text: 'Ölçüleriniz kontrol edilir, profilinize kaydedilir.' },
-  {
-    title: 'Teklifi onaylayın',
-    text: 'Esra fiyatı ve teslim süresini bildirir; onaylarsanız dikim başlar.',
-  },
+  { icon: Scissors, title: 'Atölye kumaşları', text: 'Keten, saten, şifon ve daha fazlası' },
+  { icon: MessageCircle, title: 'Kişisel teklif', text: 'Fiyatı ve teslim süresini Esra bildirir' },
+  { icon: Lock, title: 'Güvenli ödeme', text: 'Ödeme iyzico altyapısıyla alınır' },
 ];
+
+/** Ekranın iki kenarına kadar uzanan bölümler (ana içerik kutusundan taşar). */
+const FULL_BLEED = 'relative left-1/2 w-screen -translate-x-1/2';
 
 export function HomePage() {
-  const { data, isLoading, isError, refetch } = useListProducts({
-    sort: 'newest',
-    pageSize: 4,
-  });
+  const categories = useListCategories();
+  const activeCategories = ((categories.data ?? []) as Category[])
+    .filter((category) => category.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const [selected, setSelected] = useState<string | undefined>(undefined);
+  const category = selected ?? activeCategories[0]?.slug;
+  const products = useListProducts(
+    { category, sort: 'newest', pageSize: 4 },
+    { query: { enabled: categories.isSuccess } },
+  );
 
   return (
     <div className="space-y-14 md:space-y-20">
-      <section className="grid items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12">
-        <div className="space-y-6">
-          <h1 className="font-heading text-4xl leading-[1.05] font-semibold text-foreground sm:text-5xl lg:text-6xl">
-            Size göre dikilen kıyafetler, atölyeden kapınıza
-          </h1>
-          <p className="max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
-            Hazır koleksiyondan seçin ya da modelinizi, kumaşınızı ve ölçülerinizi belirleyip
-            Esra&apos;dan kişisel teklif alın.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link to="/ozel-dikim">Kendi tasarımını yap</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/urunler">Koleksiyonu incele</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="overflow-hidden rounded-3xl bg-muted">
+      <div>
+        <section className={cn(FULL_BLEED, '-mt-4 md:-mt-7')}>
           <img
-            src="/images/hero.webp"
-            alt="Terzi mankenlerinde yeşil saten elbise, keten gömlek ve çiçekli viskon etek"
-            width={1800}
-            height={1200}
-            className="aspect-[3/2] size-full object-cover"
+            src="/images/vitrin.webp"
+            alt=""
+            width={2400}
+            height={1000}
             fetchPriority="high"
+            className="absolute inset-0 size-full object-cover object-[72%_center]"
           />
-        </div>
-      </section>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent"
+          />
+          <div className="relative mx-auto flex min-h-[30rem] max-w-7xl items-center px-4 py-16 sm:px-6 md:min-h-[36rem] lg:px-8">
+            <div className="max-w-lg space-y-6 text-white">
+              <p className="text-sm text-white/85">Esra&apos;nın Dikiş Atölyesi</p>
+              <h1 className="font-heading text-4xl leading-[1.08] font-medium sm:text-5xl lg:text-6xl">
+                Ölçünüze göre dikilir, size göre tasarlanır.
+              </h1>
+              <p className="max-w-sm text-base leading-relaxed text-white/85 md:text-lg">
+                Modelinizi ve kumaşınızı seçin, ölçülerinizi girin; Esra size özel teklif versin.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button asChild size="lg" className="rounded-none px-7">
+                  <Link to="/ozel-dikim">Kendi tasarımını yap</Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="rounded-none border-white bg-white px-7 text-foreground hover:bg-white/90"
+                >
+                  <Link to="/urunler">Koleksiyonu incele</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <section
-        aria-label="Atölye hakkında"
-        className="marquee -mx-4 overflow-hidden bg-secondary-foreground py-4 text-secondary sm:-mx-6 md:py-5 lg:-mx-8 xl:mx-0 xl:rounded-2xl"
-      >
-        <div className="marquee-track flex w-max gap-10 md:gap-14" aria-hidden="true">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
-            <span
-              key={index}
-              className="flex shrink-0 items-center gap-10 font-heading text-lg whitespace-nowrap italic md:gap-14 md:text-2xl"
-            >
-              {item}
-              <span className="text-primary" aria-hidden="true">
-                ✦
+        <section
+          aria-label="Atölye hakkında"
+          className={cn(
+            FULL_BLEED,
+            'marquee overflow-hidden bg-secondary py-3 text-secondary-foreground',
+          )}
+        >
+          <div className="marquee-track flex w-max gap-10" aria-hidden="true">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
+              <span
+                key={index}
+                className="flex shrink-0 items-center gap-10 font-heading text-base whitespace-nowrap italic md:text-lg"
+              >
+                {item}
+                <span className="text-primary">✦</span>
               </span>
-            </span>
-          ))}
-        </div>
-        <p className="sr-only">{MARQUEE_ITEMS.join('. ')}.</p>
-      </section>
+            ))}
+          </div>
+          <p className="sr-only">{MARQUEE_ITEMS.join('. ')}.</p>
+        </section>
+      </div>
 
-      <section className="space-y-6">
-        <div className="flex items-end justify-between gap-3">
-          <h2 className="font-heading text-2xl font-semibold md:text-4xl">Yeni gelenler</h2>
+      <section className="grid gap-6 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-10">
+        <div className="space-y-4">
+          <h2 className="font-heading text-2xl md:text-3xl">Kategoriler</h2>
+          <ul className="flex gap-2 overflow-x-auto pb-1 md:flex-col md:gap-0.5 md:overflow-visible">
+            {activeCategories.map((item) => (
+              <li key={item.id} className="shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={item.slug === category}
+                  onClick={() => setSelected(item.slug)}
+                  className={cn(
+                    'rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring md:rounded-sm md:border-0 md:px-0 md:py-1',
+                    item.slug === category
+                      ? 'border-foreground font-medium text-foreground'
+                      : 'border-border text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {item.name}
+                </button>
+              </li>
+            ))}
+          </ul>
           <Link
             to="/urunler"
-            className="inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-ring"
+            className="hidden w-fit border-b border-foreground pb-0.5 text-xs font-medium tracking-[0.12em] uppercase hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-ring md:inline-block"
           >
-            Tüm ürünler
-            <ArrowRight className="size-4" aria-hidden="true" />
+            Tümünü gör
           </Link>
         </div>
 
-        {isLoading ? (
-          <LoadingState variant="cards" rows={4} label="Yeni ürünler yükleniyor" />
-        ) : isError ? (
-          <ErrorState onRetry={() => void refetch()} />
+        {categories.isLoading || products.isLoading ? (
+          <LoadingState variant="cards" rows={4} label="Ürünler yükleniyor" />
+        ) : categories.isError || products.isError ? (
+          <ErrorState onRetry={() => void products.refetch()} />
         ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
-            {((data?.items ?? []) as ProductSummary[]).map((product) => (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+            {((products.data?.items ?? []) as ProductSummary[]).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </section>
 
-      <section className="grid items-center gap-8 rounded-3xl bg-secondary p-6 md:grid-cols-2 md:gap-12 md:p-12">
-        <div className="space-y-4">
-          <h2 className="font-heading text-2xl font-semibold md:text-4xl">
-            Özel dikim nasıl işler?
-          </h2>
-          <ol className="space-y-5">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-4">
-                <span
-                  aria-hidden="true"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary font-heading text-primary"
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <p className="font-medium text-foreground">{step.title}</p>
-                  <p className="text-sm text-muted-foreground">{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <Button asChild size="lg" className="mt-2">
-            <Link to="/ozel-dikim">Tasarıma başla</Link>
+      <section className="space-y-6">
+        <div className="max-w-xl space-y-2">
+          <h2 className="font-heading text-3xl md:text-5xl">Dikmeden önce görün</h2>
+          <p className="text-muted-foreground">
+            Seçtiğiniz model ve kumaş her adımda çizimde görünür; ölçüleriniz kontrol edilir, fiyatı
+            Esra size özel belirler.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr] md:gap-0">
+          <img
+            src="/images/atolye-elbise.webp"
+            alt="Terzi mankeninde keten yazlık elbise"
+            width={1200}
+            height={1500}
+            loading="lazy"
+            className="col-span-2 aspect-[4/3] size-full object-cover md:col-span-1 md:aspect-auto md:h-[34rem]"
+          />
+          <img
+            src="/images/manken-mezura.webp"
+            alt="Boynunda sarı mezura asılı terzi mankeni"
+            width={900}
+            height={1200}
+            loading="lazy"
+            className="aspect-[3/4] size-full object-cover md:aspect-auto md:h-[34rem]"
+          />
+          <img
+            src="/images/kumas-kivrim.webp"
+            alt="Pudra pembe pamuklu kumaşın kıvrımları"
+            width={900}
+            height={1200}
+            loading="lazy"
+            className="aspect-[3/4] size-full object-cover md:aspect-auto md:h-[34rem]"
+          />
+        </div>
+        <div className="flex justify-end">
+          <Button asChild size="lg" className="rounded-none px-8">
+            <Link to="/ozel-dikim">
+              Özel dikime başla
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </Button>
         </div>
-        <Link
-          to="/kumaslar"
-          className="group block space-y-3 rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <div className="overflow-hidden rounded-2xl">
-            <img
-              src="/images/kumas-seridi.webp"
-              alt="Pudra şifon, keten, zümrüt saten, çiçekli viskon ve denim kumaş örnekleri"
-              width={2400}
-              height={600}
-              loading="lazy"
-              className="aspect-[2/1] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-            />
-          </div>
-          <p className="inline-flex items-center gap-1 font-medium text-primary group-hover:text-primary-hover">
-            Atölyedeki kumaşları görün
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </p>
-        </Link>
+      </section>
+
+      <section className={cn(FULL_BLEED, '-mb-4 bg-muted md:-mb-7')}>
+        <ul className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {SERVICES.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-start gap-3">
+              <Icon
+                className="mt-0.5 size-6 shrink-0 text-secondary-foreground"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-sm font-medium">{title}</p>
+                <p className="text-sm text-muted-foreground">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
