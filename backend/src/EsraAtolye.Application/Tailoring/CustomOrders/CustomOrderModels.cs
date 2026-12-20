@@ -24,7 +24,7 @@ public sealed record CustomOrderDetailDto(
     CustomOrderStatus Status,
     CustomDesignDto Design,
     IReadOnlyList<MeasurementEntry> Measurements,
-    ShippingAddress ShippingAddress,
+    ShippingAddress? ShippingAddress,
     string? TrackingNo,
     IReadOnlyList<QuoteDto> Quotes,
     IReadOnlyList<CustomOrderStatusChangeDto> StatusHistory,

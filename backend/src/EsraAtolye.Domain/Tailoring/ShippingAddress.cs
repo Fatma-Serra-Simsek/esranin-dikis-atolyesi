@@ -2,7 +2,10 @@ using EsraAtolye.Domain.Common;
 
 namespace EsraAtolye.Domain.Tailoring;
 
-/// <summary>Özel siparişin teslimat adresi; kullanıcının adresinin sipariş anındaki kopyası (snapshot).</summary>
+/// <summary>
+/// Özel siparişin teslimat adresi; kullanıcının adresinin kopyası (snapshot). Teklif talebinde alınmaz;
+/// g7-02'de ödeme anında siparişin teslimat adresinden kopyalanır (20 Aralık kararı).
+/// </summary>
 public sealed record ShippingAddress(
     string FullName,
     string Phone,

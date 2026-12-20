@@ -106,12 +106,12 @@ public sealed class CustomOrderStateTests
     }
 
     [Fact]
-    public void Create_copies_measurements_and_address()
+    public void Create_copies_measurements_and_starts_without_shipping_address()
     {
         var order = NewOrder();
 
         Assert.Equal([new MeasurementEntry("waist", 72m), new MeasurementEntry("hip", 98m)], order.Measurements);
-        Assert.Equal("Kadıköy", order.ShippingAddress.District);
+        Assert.Null(order.ShippingAddress);
     }
 
     [Fact]
@@ -237,13 +237,11 @@ public sealed class CustomOrderStateTests
         }
 
         var design = builder.Build().Value.Design;
-        var address = ShippingAddress.Create("Ayşe Yılmaz", "+90 555 111 22 33", "İstanbul", "Kadıköy", "Moda Cad. No:10");
         return CustomOrder.Create(
             "OZ-2026-000001",
             CustomerId,
             design,
             [new MeasurementEntry("waist", 72m), new MeasurementEntry("hip", 98m)],
-            address,
             CreatedAt);
     }
 

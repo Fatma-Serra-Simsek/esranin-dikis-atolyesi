@@ -130,14 +130,8 @@ internal sealed class CreateCustomOrderCommandHandler(
 
         // 6. Sipariş: tasarım ve sipariş tek SaveChanges'ta kaydedilir.
         var orderNo = await numberGenerator.NextAsync(cancellationToken);
-        var shippingAddress = ShippingAddress.Create(
-            address.FullName,
-            address.Phone,
-            address.City,
-            address.District,
-            address.AddressLine);
         var design = built.Value.Design;
-        var order = CustomOrder.Create(orderNo, command.UserId, design, built.Value.Measurements, shippingAddress, now);
+        var order = CustomOrder.Create(orderNo, command.UserId, design, built.Value.Measurements, now);
 
         designRepository.Add(design);
         orderRepository.Add(order);

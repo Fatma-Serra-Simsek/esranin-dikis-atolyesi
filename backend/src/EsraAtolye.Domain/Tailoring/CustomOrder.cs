@@ -5,7 +5,8 @@ namespace EsraAtolye.Domain.Tailoring;
 
 /// <summary>
 /// Özel sipariş. İşi durum nesnesine devreder (State deseni); durum için switch ya da if-else yoktur.
-/// Ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. G7'deki teklif, onay, ödeme ve
+/// Ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; boş başlar ve g7-02'de
+/// ödeme anında siparişin teslimat adresinden doldurulur (20 Aralık kararı). G7'deki teklif, onay, ödeme ve
 /// durum yönetimi bu metotların üzerine yazılır.
 /// </summary>
 public sealed class CustomOrder : AggregateRoot<Guid>
@@ -22,13 +23,11 @@ public sealed class CustomOrder : AggregateRoot<Guid>
         string orderNo,
         Guid userId,
         Guid designId,
-        ShippingAddress shippingAddress,
         DateTimeOffset createdAt) : base(id)
     {
         OrderNo = orderNo;
         UserId = userId;
         DesignId = designId;
-        ShippingAddress = shippingAddress;
         Status = CustomOrderStatus.AwaitingQuote;
         CreatedAt = createdAt;
     }
@@ -43,7 +42,8 @@ public sealed class CustomOrder : AggregateRoot<Guid>
     /// <summary>Ölçülerin sipariş anındaki kopyası.</summary>
     public IReadOnlyList<MeasurementEntry> Measurements { get; private set; } = [];
 
-    public ShippingAddress ShippingAddress { get; private set; } = null!;
+    /// <summary>Teslimat adresinin kopyası; ödemeden önce boştur (g7-02'de ödeme anında doldurulur).</summary>
+    public ShippingAddress? ShippingAddress { get; private set; }
 
     public string? TrackingNo { get; private set; }
 
@@ -66,16 +66,14 @@ public sealed class CustomOrder : AggregateRoot<Guid>
         Guid userId,
         CustomDesign design,
         IEnumerable<MeasurementEntry> measurements,
-        ShippingAddress shippingAddress,
         DateTimeOffset createdAt)
     {
         Guard.AgainstNullOrEmpty(orderNo);
         Guard.AgainstNullOrEmpty(userId);
         ArgumentNullException.ThrowIfNull(design);
         ArgumentNullException.ThrowIfNull(measurements);
-        ArgumentNullException.ThrowIfNull(shippingAddress);
 
-        var order = new CustomOrder(Guid.NewGuid(), orderNo.Trim(), userId, design.Id, shippingAddress, createdAt);
+        var order = new CustomOrder(Guid.NewGuid(), orderNo.Trim(), userId, design.Id, createdAt);
         order.Measurements = measurements.ToArray();
         order._statusHistory.Add(new CustomOrderStatusChange(order.Id, null, order.Status, userId, createdAt));
         order.RaiseDomainEvent(new QuoteRequested(order.Id, order.OrderNo, userId, createdAt));

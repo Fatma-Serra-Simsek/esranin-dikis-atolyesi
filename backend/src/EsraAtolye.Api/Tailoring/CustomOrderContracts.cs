@@ -41,8 +41,11 @@ public sealed record CustomOrderShippingAddressResponse(
     string District,
     string AddressLine)
 {
-    public static CustomOrderShippingAddressResponse FromValueObject(ShippingAddress address) =>
-        new(address.FullName, address.Phone, address.City, address.District, address.AddressLine);
+    /// <summary>Ödemeden önce adres yoktur; null döner.</summary>
+    public static CustomOrderShippingAddressResponse? FromValueObject(ShippingAddress? address) =>
+        address is null
+            ? null
+            : new(address.FullName, address.Phone, address.City, address.District, address.AddressLine);
 }
 
 public sealed record QuoteResponse(Guid Id, decimal Price, int DeliveryDays, string? Note, DateTimeOffset ValidUntil, DateTimeOffset CreatedAt)
@@ -63,7 +66,7 @@ public sealed record CustomOrderDetailResponse(
     string Status,
     CustomDesignResponse Design,
     IReadOnlyList<MeasurementValueResponse> Measurements,
-    CustomOrderShippingAddressResponse ShippingAddress,
+    CustomOrderShippingAddressResponse? ShippingAddress,
     string? TrackingNo,
     IReadOnlyList<QuoteResponse> Quotes,
     IReadOnlyList<CustomOrderStatusChangeResponse> StatusHistory,
