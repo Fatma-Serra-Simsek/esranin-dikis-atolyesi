@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -361,7 +361,7 @@ export const getCreateCustomOrderUrl = () => {
 };
 
 /**
- * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
+ * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; ödeme adımında seçilir ve ödeme anında özel siparişe kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
  * @summary Özel dikim siparişi oluşturur
  */
 export const createCustomOrder = async (
@@ -424,7 +424,7 @@ export type CreateCustomOrderMutationError = ErrorType<
 export type CreateCustomOrderMutationVariables = { data: CreateCustomOrderRequest };
 
 /**
- * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
+ * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; ödeme adımında seçilir ve ödeme anında özel siparişe kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
  * @summary Özel dikim siparişi oluşturur
  */
 export const useCreateCustomOrder = <
@@ -484,7 +484,7 @@ export const getListCustomOrdersQueryKey = (params?: ListCustomOrdersParams) => 
 
 export const getListCustomOrdersQueryOptions = <
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -507,12 +507,12 @@ export const getListCustomOrdersQueryOptions = <
 };
 
 export type ListCustomOrdersQueryResult = NonNullable<Awaited<ReturnType<typeof listCustomOrders>>>;
-export type ListCustomOrdersQueryError = ErrorType<UnauthorizedResponse>;
+export type ListCustomOrdersQueryError = ErrorType<BadRequestResponse | UnauthorizedResponse>;
 
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params: undefined | ListCustomOrdersParams,
   options: {
@@ -532,7 +532,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -552,7 +552,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {
@@ -564,7 +564,7 @@ export function useListCustomOrders<
 /** @summary Kullanıcının özel siparişlerini listeler */
 export function useListCustomOrders<
   TData = Awaited<ReturnType<typeof listCustomOrders>>,
-  TError = ErrorType<UnauthorizedResponse>,
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
 >(
   params?: ListCustomOrdersParams,
   options?: {

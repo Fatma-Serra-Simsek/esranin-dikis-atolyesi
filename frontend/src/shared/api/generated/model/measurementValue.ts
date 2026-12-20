@@ -3,10 +3,11 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 
 export interface MeasurementValue {
+  /** Ölçü kodu (İngilizce, küçük harf ve kısa çizgili): bust (Göğüs çevresi), waist (Bel çevresi), hip (Kalça çevresi), shoulder-width (Omuz genişliği), arm-length (Kol boyu), neck (Boyun çevresi), skirt-length (Etek boyu), shoulder-to-ankle (Boy, omuzdan ayak bileğine), shirt-length (Gömlek boyu). Hangi modelin hangi ölçüyü istediği getDesignTemplateOptions yanıtındaki measurements listesindedir. */
   measurementCode: string;
   /** @minimum 0 */
   valueCm: number;

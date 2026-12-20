@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import { faker } from '@faker-js/faker';
 
@@ -12,6 +12,7 @@ import type {
   CustomOrderPage,
   GarmentTemplate,
   Quote,
+  ShippingAddress,
   TemplateOptions,
   WorkshopCustomOrderDetail,
   WorkshopCustomOrderPage,
@@ -49,6 +50,19 @@ export const getGetDesignTemplateOptionsResponseMock = (
   ...overrideResponse,
 });
 
+export const getCreateCustomOrderResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
+  ...overrideResponse,
+});
+
 export const getCreateCustomOrderResponseMock = (
   overrideResponse: Partial<Extract<CustomOrderDetail, object>> = {},
 ): CustomOrderDetail => ({
@@ -72,13 +86,10 @@ export const getCreateCustomOrderResponseMock = (
   measurements: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({ measurementCode: 'waist', valueCm: 72.5 }),
   ),
-  shippingAddress: {
-    fullName: 'Ayşe Yılmaz',
-    phone: '+90 555 111 22 33',
-    city: 'İstanbul',
-    district: 'Kadıköy',
-    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-  },
+  shippingAddress: faker.helpers.arrayElement([
+    { ...getCreateCustomOrderResponseShippingAddressMock() },
+    null,
+  ]),
   trackingNo: 'YK123456789TR',
   quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -125,6 +136,19 @@ export const getListCustomOrdersResponseMock = (): CustomOrderPage => ({
   },
 });
 
+export const getGetCustomOrderResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
+  ...overrideResponse,
+});
+
 export const getGetCustomOrderResponseMock = (
   overrideResponse: Partial<Extract<CustomOrderDetail, object>> = {},
 ): CustomOrderDetail => ({
@@ -148,13 +172,10 @@ export const getGetCustomOrderResponseMock = (
   measurements: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({ measurementCode: 'waist', valueCm: 72.5 }),
   ),
-  shippingAddress: {
-    fullName: 'Ayşe Yılmaz',
-    phone: '+90 555 111 22 33',
-    city: 'İstanbul',
-    district: 'Kadıköy',
-    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-  },
+  shippingAddress: faker.helpers.arrayElement([
+    { ...getGetCustomOrderResponseShippingAddressMock() },
+    null,
+  ]),
   trackingNo: 'YK123456789TR',
   quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -174,6 +195,19 @@ export const getGetCustomOrderResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  ...overrideResponse,
+});
+
+export const getApproveCustomOrderQuoteResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
   ...overrideResponse,
 });
 
@@ -200,13 +234,10 @@ export const getApproveCustomOrderQuoteResponseMock = (
   measurements: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({ measurementCode: 'waist', valueCm: 72.5 }),
   ),
-  shippingAddress: {
-    fullName: 'Ayşe Yılmaz',
-    phone: '+90 555 111 22 33',
-    city: 'İstanbul',
-    district: 'Kadıköy',
-    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-  },
+  shippingAddress: faker.helpers.arrayElement([
+    { ...getApproveCustomOrderQuoteResponseShippingAddressMock() },
+    null,
+  ]),
   trackingNo: 'YK123456789TR',
   quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -226,6 +257,19 @@ export const getApproveCustomOrderQuoteResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  ...overrideResponse,
+});
+
+export const getRejectCustomOrderQuoteResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
   ...overrideResponse,
 });
 
@@ -252,13 +296,10 @@ export const getRejectCustomOrderQuoteResponseMock = (
   measurements: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({ measurementCode: 'waist', valueCm: 72.5 }),
   ),
-  shippingAddress: {
-    fullName: 'Ayşe Yılmaz',
-    phone: '+90 555 111 22 33',
-    city: 'İstanbul',
-    district: 'Kadıköy',
-    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-  },
+  shippingAddress: faker.helpers.arrayElement([
+    { ...getRejectCustomOrderQuoteResponseShippingAddressMock() },
+    null,
+  ]),
   trackingNo: 'YK123456789TR',
   quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
     () => ({
@@ -308,6 +349,19 @@ export const getListWorkshopQuoteRequestsResponseMock = (): WorkshopCustomOrderP
   },
 });
 
+export const getGetWorkshopCustomOrderResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
+  ...overrideResponse,
+});
+
 export const getGetWorkshopCustomOrderResponseMock = (): WorkshopCustomOrderDetail => ({
   ...{
     id: 'b3e4c5d6-0013-4a7b-8c1d-cdef12345678',
@@ -331,13 +385,10 @@ export const getGetWorkshopCustomOrderResponseMock = (): WorkshopCustomOrderDeta
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
     ).map(() => ({ measurementCode: 'waist', valueCm: 72.5 })),
-    shippingAddress: {
-      fullName: 'Ayşe Yılmaz',
-      phone: '+90 555 111 22 33',
-      city: 'İstanbul',
-      district: 'Kadıköy',
-      addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-    },
+    shippingAddress: faker.helpers.arrayElement([
+      { ...getGetWorkshopCustomOrderResponseShippingAddressMock() },
+      null,
+    ]),
     trackingNo: 'YK123456789TR',
     quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({
@@ -381,6 +432,19 @@ export const getCreateWorkshopQuoteResponseMock = (
   ...overrideResponse,
 });
 
+export const getUpdateWorkshopCustomOrderStatusResponseShippingAddressMock = (
+  overrideResponse: Partial<ShippingAddress> = {},
+): ShippingAddress => ({
+  ...{
+    fullName: 'Ayşe Yılmaz',
+    phone: '+90 555 111 22 33',
+    city: 'İstanbul',
+    district: 'Kadıköy',
+    addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+  },
+  ...overrideResponse,
+});
+
 export const getUpdateWorkshopCustomOrderStatusResponseMock = (): WorkshopCustomOrderDetail => ({
   ...{
     id: 'b3e4c5d6-0013-4a7b-8c1d-cdef12345678',
@@ -404,13 +468,10 @@ export const getUpdateWorkshopCustomOrderStatusResponseMock = (): WorkshopCustom
       { length: faker.number.int({ min: 1, max: 10 }) },
       (_, i) => i + 1,
     ).map(() => ({ measurementCode: 'waist', valueCm: 72.5 })),
-    shippingAddress: {
-      fullName: 'Ayşe Yılmaz',
-      phone: '+90 555 111 22 33',
-      city: 'İstanbul',
-      district: 'Kadıköy',
-      addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
-    },
+    shippingAddress: faker.helpers.arrayElement([
+      { ...getUpdateWorkshopCustomOrderStatusResponseShippingAddressMock() },
+      null,
+    ]),
     trackingNo: 'YK123456789TR',
     quotes: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
       () => ({

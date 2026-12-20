@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { CustomDesign } from './customDesign';
 import type { CustomOrderStatus } from './customOrderStatus';
@@ -19,7 +19,8 @@ export interface CustomOrderDetail {
   design: CustomDesign;
   /** Ölçülerin sipariş anındaki kopyası. */
   measurements: MeasurementValue[];
-  shippingAddress: ShippingAddress;
+  /** Ödemeden önce boş; ödemede siparişin teslimat adresi kopyalanır. */
+  shippingAddress?: ShippingAddress | null;
   /** @nullable */
   trackingNo?: string | null;
   quotes: Quote[];

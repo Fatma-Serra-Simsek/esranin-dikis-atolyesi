@@ -249,3 +249,70 @@ GET {{EsraAtolye.Api_HostAddress}}/api/orders/00000000-0000-0000-0000-0000000000
 Authorization: Bearer {{customerToken}}
 
 ###
+
+### Özel dikim şablonları (g6-02; giriş gerekmez)
+
+GET {{EsraAtolye.Api_HostAddress}}/api/design/templates
+
+###
+
+# Elbise şablonunun seçenekleri ve ölçüleri
+GET {{EsraAtolye.Api_HostAddress}}/api/design/templates/7e3a1c10-5d2b-4f6a-9c01-000000000002/options
+
+###
+
+### Ölçü profili (g6-03; giriş gerekir)
+
+GET {{EsraAtolye.Api_HostAddress}}/api/measurements/profile
+Authorization: Bearer {{customerToken}}
+
+###
+
+# Gönderilen ölçüler eklenir ya da güncellenir; gönderilmeyenler silinmez.
+PUT {{EsraAtolye.Api_HostAddress}}/api/measurements/profile
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "name": "Benim ölçülerim",
+  "values": [
+    { "measurementCode": "waist", "valueCm": 72.5 },
+    { "measurementCode": "hip", "valueCm": 98 }
+  ]
+}
+
+###
+
+### Teklif talebi (g6-06; giriş gerekir). Seçenek kimlikleri getDesignTemplateOptions yanıtından alınır.
+### Teslimat adresi talepte gönderilmez; ödemede seçilir (20 Aralık kararı).
+
+POST {{EsraAtolye.Api_HostAddress}}/api/custom-orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "templateId": "7e3a1c10-5d2b-4f6a-9c01-000000000001",
+  "fabricId": "00000000-0000-0000-0000-000000000001",
+  "optionIds": [
+    "7e3a1c10-5d2b-4f6a-9c02-000000001301",
+    "7e3a1c10-5d2b-4f6a-9c02-000000001401",
+    "7e3a1c10-5d2b-4f6a-9c02-000000001501"
+  ],
+  "measurements": [
+    { "measurementCode": "waist", "valueCm": 72.5 },
+    { "measurementCode": "hip", "valueCm": 98 },
+    { "measurementCode": "skirt-length", "valueCm": 60 }
+  ]
+}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/custom-orders?page=1&pageSize=24
+Authorization: Bearer {{customerToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/custom-orders/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{customerToken}}
+
+###

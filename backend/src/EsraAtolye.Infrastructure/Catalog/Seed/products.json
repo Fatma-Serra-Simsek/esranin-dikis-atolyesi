@@ -6,7 +6,7 @@
     "slug": "keten-yazlik-elbise",
     "description": "Nefes alan keten kumaştan, rahat kesimli yazlık elbise (örnek ürün).",
     "price": 1249.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000002",
     "isActive": true,
     "createdAt": "2026-12-01T10:00:00Z",
     "variants": [
@@ -26,7 +26,7 @@
     "slug": "krep-midi-elbise",
     "description": "Dökümlü krep kumaştan, belden oturtmalı midi boy elbise (örnek ürün).",
     "price": 1599.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000002",
     "isActive": true,
     "createdAt": "2026-12-02T10:00:00Z",
     "variants": [
@@ -46,7 +46,7 @@
     "slug": "saten-davet-elbisesi",
     "description": "Parlak dokulu saten kumaştan, zarif yaka detaylı uzun elbise (örnek ürün).",
     "price": 1899.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000002",
     "isActive": true,
     "createdAt": "2026-12-03T10:00:00Z",
     "variants": [
@@ -65,7 +65,7 @@
     "slug": "poplin-gomlek",
     "description": "Klasik yakalı, günlük kullanıma uygun pamuklu poplin gömlek (örnek ürün).",
     "price": 699.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000003",
     "isActive": true,
     "createdAt": "2026-12-04T10:00:00Z",
     "variants": [
@@ -84,7 +84,7 @@
     "slug": "keten-dugmeli-gomlek",
     "description": "Doğal dokulu, bol kesimli keten gömlek (örnek ürün).",
     "price": 749.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000003",
     "isActive": true,
     "createdAt": "2026-12-05T10:00:00Z",
     "variants": [
@@ -123,7 +123,7 @@
     "slug": "pileli-midi-etek",
     "description": "Yüksek belli, hareketli pile detaylarına sahip midi etek (örnek ürün).",
     "price": 849.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000001",
     "isActive": true,
     "createdAt": "2026-12-07T10:00:00Z",
     "variants": [
@@ -143,7 +143,7 @@
     "slug": "kalem-etek",
     "description": "Ofis ve günlük şıklık için astarlı, düz kesim kalem etek (örnek ürün).",
     "price": 779.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000001",
     "isActive": true,
     "createdAt": "2026-12-08T10:00:00Z",
     "variants": [
@@ -162,7 +162,7 @@
     "slug": "klos-viskon-etek",
     "description": "Yumuşak viskon dokulu, geniş kloş kesimli günlük etek (örnek ürün).",
     "price": 799.90,
-    "garmentTemplateId": null,
+    "garmentTemplateId": "7e3a1c10-5d2b-4f6a-9c01-000000000001",
     "isActive": true,
     "createdAt": "2026-12-09T10:00:00Z",
     "variants": [
