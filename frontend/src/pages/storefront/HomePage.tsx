@@ -51,22 +51,22 @@ export function HomePage() {
           <img
             src="/images/vitrin.webp"
             alt=""
-            width={2400}
-            height={1000}
+            width={1942}
+            height={809}
             fetchPriority="high"
-            className="absolute inset-0 size-full object-cover object-[72%_center]"
+            className="absolute inset-0 size-full object-cover object-[78%_center]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent"
+            className="absolute inset-0 bg-gradient-to-r from-background/85 via-background/40 to-transparent md:from-background/50 md:via-transparent"
           />
           <div className="relative mx-auto flex min-h-[30rem] max-w-7xl items-center px-4 py-16 sm:px-6 md:min-h-[36rem] lg:px-8">
-            <div className="max-w-lg space-y-6 text-white">
-              <p className="text-sm text-white/85">Esra&apos;nın Dikiş Atölyesi</p>
+            <div className="max-w-lg space-y-6 text-foreground">
+              <p className="text-sm text-muted-foreground">Esra&apos;nın Dikiş Atölyesi</p>
               <h1 className="font-heading text-4xl leading-[1.08] font-medium sm:text-5xl lg:text-6xl">
                 Ölçünüze göre dikilir, size göre tasarlanır.
               </h1>
-              <p className="max-w-sm text-base leading-relaxed text-white/85 md:text-lg">
+              <p className="max-w-sm text-base leading-relaxed text-muted-foreground md:text-lg">
                 Modelinizi ve kumaşınızı seçin, ölçülerinizi girin; Esra size özel teklif versin.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -77,7 +77,7 @@ export function HomePage() {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="rounded-none border-white bg-white px-7 text-foreground hover:bg-white/90"
+                  className="rounded-none border-foreground bg-transparent px-7 text-foreground hover:bg-foreground hover:text-background"
                 >
                   <Link to="/urunler">Koleksiyonu incele</Link>
                 </Button>
