@@ -343,7 +343,7 @@ Tasarımda seçilen şablon seçenekleri.
 | `user_id` | `uuid` | Hayır | FK (modül dışı) | Identity.users.id |
 | `design_id` | `uuid` | Hayır | FK | custom_designs.id |
 | `measurements` | `jsonb` | Hayır |  | Ölçülerin sipariş anındaki kopyası (snapshot) |
-| `shipping_address` | `jsonb` | Hayır |  | Teslimat adresinin sipariş anındaki kopyası (snapshot) |
+| `shipping_address` | `jsonb` | Evet |  | Teslimat adresinin kopyası (snapshot). Teklif talebinde boştur; ödeme anında siparişin teslimat adresi kopyalanır (g7-02; 20 Aralık kararı) |
 | `tracking_no` | `text` | Evet |  | Kargo takip numarası; Shipped durumuna geçerken zorunlu |
 | `status` | `text` | Hayır |  | Durum: AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
@@ -453,7 +453,7 @@ Asistanın kullandığı sık sorulan sorular.
 
 Görev kartındaki asgari sütun listesine, takım lideri incelemesinde (PR #7) şu sütunlar eklendi:
 
-- `custom_orders.shipping_address` ve `custom_orders.tracking_no`: özel sipariş de kargolandığı için teslimat adresi (snapshot) ve kargo takip numarası gerekiyor; hazır ürün siparişiyle aynı yapı.
+- `custom_orders.shipping_address` ve `custom_orders.tracking_no`: özel sipariş de kargolandığı için teslimat adresi (snapshot) ve kargo takip numarası gerekiyor; hazır ürün siparişiyle aynı yapı. 20 Aralık kararıyla `custom_orders.shipping_address` boş olabilir: adres teklif talebinde değil, ödemede seçilir.
 
 Bunların dışında yalnızca şu kısıtlar eklendi:
 

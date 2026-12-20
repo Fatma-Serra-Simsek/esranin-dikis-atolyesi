@@ -35,7 +35,6 @@ public sealed class CustomOrdersController(IDispatcher dispatcher) : ControllerB
                 userId,
                 request.TemplateId,
                 request.FabricId,
-                request.AddressId,
                 request.OptionIds,
                 request.Measurements?.Select(m => new MeasurementValueDto(m.MeasurementCode, m.ValueCm)).ToArray()),
             cancellationToken);

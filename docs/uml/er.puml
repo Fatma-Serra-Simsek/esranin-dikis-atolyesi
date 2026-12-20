@@ -226,7 +226,7 @@ package "Tailoring" as Tailoring {
     * user_id : uuid <<FK>>
     * design_id : uuid <<FK>>
     * measurements : jsonb
-    * shipping_address : jsonb
+      shipping_address : jsonb
       tracking_no : text
     * status : text
     * created_at : timestamptz

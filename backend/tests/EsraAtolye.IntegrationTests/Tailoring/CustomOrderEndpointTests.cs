@@ -34,7 +34,6 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
         WebApplicationFactory<Program> App,
         HttpClient Client,
         string Token,
-        Guid AddressId,
         Guid FabricId,
         Guid OutOfStockFabricId,
         Guid InactiveFabricId) : IDisposable
@@ -52,7 +51,6 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
         await TailoringTestHost.EnsureDatabaseReadyAsync(app);
         var client = ShoppingTestHost.CreateClient(app);
         var (_, token, _) = await ShoppingTestHost.RegisterUserAsync(client);
-        var addressId = await ShoppingTestHost.CreateAddressAsync(client, token);
 
         var suffix = Guid.NewGuid().ToString("N")[..8];
         var inStock = Fabric.Create($"Lacivert Krep {suffix}", "Krep", "Lacivert", "%100 polyester",
@@ -69,14 +67,13 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
             await db.SaveChangesAsync();
         }
 
-        return new Setup(app, client, token, addressId, inStock.Id, outOfStock.Id, inactive.Id);
+        return new Setup(app, client, token, inStock.Id, outOfStock.Id, inactive.Id);
     }
 
-    private static object DressRequest(Setup s, Guid? fabricId = null, Guid? addressId = null, Guid[]? optionIds = null, object[]? measurements = null) => new
+    private static object DressRequest(Setup s, Guid? fabricId = null, Guid[]? optionIds = null, object[]? measurements = null) => new
     {
         templateId = TailoringTestHost.DressId,
         fabricId = fabricId ?? s.FabricId,
-        addressId = addressId ?? s.AddressId,
         optionIds = optionIds ?? DressDefaults,
         measurements = measurements ?? DressMeasurements
     };
@@ -130,39 +127,42 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
             var waist = root.GetProperty("measurements").EnumerateArray()
                 .Single(m => m.GetProperty("measurementCode").GetString() == "waist");
             Assert.Equal(72.5m, waist.GetProperty("valueCm").GetDecimal());
-            Assert.Equal("Kadıköy", root.GetProperty("shippingAddress").GetProperty("district").GetString());
+
+            // 20 Aralık kararı: teslimat adresi talepte alınmaz; ödemeden önce boştur.
+            Assert.Equal(JsonValueKind.Null, root.GetProperty("shippingAddress").ValueKind);
         }
     }
 
     [Fact]
-    public async Task Order_keeps_its_address_copy_when_the_address_changes_later()
+    public async Task Order_keeps_its_measurement_copy_when_the_profile_changes_later()
     {
         using var s = await SetupAsync();
+        await PutProfileAsync(s, DressMeasurements);
         var (_, created) = await PostAsync(s, DressRequest(s));
         var orderId = created.RootElement.GetProperty("id").GetGuid();
         created.Dispose();
 
-        using (var update = ShoppingTestHost.Authorized(HttpMethod.Put, $"/api/addresses/{s.AddressId}", s.Token, new
-        {
-            title = "Ev",
-            fullName = "Ayşe Yılmaz",
-            phone = "+90 555 111 22 33",
-            city = "İzmir",
-            district = "Karşıyaka",
-            addressLine = "Yeni Cad. No:1",
-            isDefault = true
-        }))
-        using (var res = await s.Client.SendAsync(update))
-        {
-            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        }
+        await PutProfileAsync(s, [new { measurementCode = "waist", valueCm = 80 }]);
 
         var (status, body) = await GetAsync(s, $"{Url}/{orderId}");
         using (body)
         {
             Assert.Equal(HttpStatusCode.OK, status);
-            Assert.Equal("Kadıköy", body.RootElement.GetProperty("shippingAddress").GetProperty("district").GetString());
+            var waist = body.RootElement.GetProperty("measurements").EnumerateArray()
+                .Single(m => m.GetProperty("measurementCode").GetString() == "waist");
+            Assert.Equal(72.5m, waist.GetProperty("valueCm").GetDecimal());
         }
+    }
+
+    private static async Task PutProfileAsync(Setup s, object[] values)
+    {
+        using var req = ShoppingTestHost.Authorized(HttpMethod.Put, "/api/measurements/profile", s.Token, new
+        {
+            name = "Benim ölçülerim",
+            values
+        });
+        using var res = await s.Client.SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
     }
 
     [Fact]
@@ -290,7 +290,6 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
         {
             templateId = Guid.NewGuid(),
             fabricId = s.FabricId,
-            addressId = s.AddressId,
             optionIds = DressDefaults,
             measurements = DressMeasurements
         };
@@ -301,22 +300,6 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
         {
             Assert.Equal(HttpStatusCode.NotFound, status);
             Assert.Equal("Tailoring.TemplateNotFound", response.RootElement.GetProperty("code").GetString());
-        }
-    }
-
-    [Fact]
-    public async Task Address_of_another_user_returns_404()
-    {
-        using var s = await SetupAsync();
-        var (_, otherToken, _) = await ShoppingTestHost.RegisterUserAsync(s.Client);
-        var otherAddress = await ShoppingTestHost.CreateAddressAsync(s.Client, otherToken, "Diğer");
-
-        var (status, body) = await PostAsync(s, DressRequest(s, addressId: otherAddress));
-
-        using (body)
-        {
-            Assert.Equal(HttpStatusCode.NotFound, status);
-            Assert.Equal("Ordering.AddressNotFound", body.RootElement.GetProperty("code").GetString());
         }
     }
 

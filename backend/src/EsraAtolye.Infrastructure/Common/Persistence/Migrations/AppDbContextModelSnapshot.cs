@@ -723,7 +723,6 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         .HasColumnName("order_no");
 
                     b.Property<string>("ShippingAddress")
-                        .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("shipping_address");
 

@@ -97,7 +97,6 @@ public static class DependencyInjection
         services.AddScoped<ITemplateQueries, TemplateQueries>();
         services.AddScoped<IMeasurementProfileRepository, MeasurementProfileRepository>();
         services.AddScoped<IFabricLookup, FabricLookup>();
-        services.AddScoped<IAddressLookup, AddressLookup>();
         services.AddScoped<IGarmentTemplateRepository, GarmentTemplateRepository>();
         services.AddScoped<ICustomDesignRepository, CustomDesignRepository>();
         services.AddScoped<ICustomOrderRepository, CustomOrderRepository>();

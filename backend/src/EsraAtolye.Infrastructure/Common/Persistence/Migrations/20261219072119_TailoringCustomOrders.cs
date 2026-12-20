@@ -75,7 +75,7 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     design_id = table.Column<Guid>(type: "uuid", nullable: false),
                     measurements = table.Column<string>(type: "jsonb", nullable: false),
-                    shipping_address = table.Column<string>(type: "jsonb", nullable: false),
+                    shipping_address = table.Column<string>(type: "jsonb", nullable: true),
                     tracking_no = table.Column<string>(type: "text", nullable: true),
                     status = table.Column<string>(type: "text", nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)

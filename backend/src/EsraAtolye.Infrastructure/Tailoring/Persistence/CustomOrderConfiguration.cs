@@ -72,12 +72,12 @@ internal sealed class CustomOrderConfiguration : IEntityTypeConfiguration<Custom
                     entries => entries.Aggregate(0, (hash, entry) => HashCode.Combine(hash, entry.GetHashCode())),
                     entries => entries.ToArray()))
             .IsRequired();
+        // Ödemeden önce boş; g7-02'de ödeme anında siparişin teslimat adresi kopyalanır (20 Aralık kararı).
         builder.Property(o => o.ShippingAddress)
             .HasColumnType("jsonb")
             .HasConversion(
                 address => JsonSerializer.Serialize(address, JsonOptions),
-                json => JsonSerializer.Deserialize<ShippingAddress>(json, JsonOptions)!)
-            .IsRequired();
+                json => JsonSerializer.Deserialize<ShippingAddress>(json, JsonOptions)!);
         builder.Property(o => o.TrackingNo);
         builder.Property(o => o.Status).HasConversion<string>().IsRequired();
         builder.Property(o => o.CreatedAt).IsRequired();

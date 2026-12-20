@@ -284,6 +284,7 @@ Content-Type: application/json
 ###
 
 ### Teklif talebi (g6-06; giriş gerekir). Seçenek kimlikleri getDesignTemplateOptions yanıtından alınır.
+### Teslimat adresi talepte gönderilmez; ödemede seçilir (20 Aralık kararı).
 
 POST {{EsraAtolye.Api_HostAddress}}/api/custom-orders
 Authorization: Bearer {{customerToken}}
@@ -292,7 +293,6 @@ Content-Type: application/json
 {
   "templateId": "7e3a1c10-5d2b-4f6a-9c01-000000000001",
   "fabricId": "00000000-0000-0000-0000-000000000001",
-  "addressId": "00000000-0000-0000-0000-000000000001",
   "optionIds": [
     "7e3a1c10-5d2b-4f6a-9c02-000000001301",
     "7e3a1c10-5d2b-4f6a-9c02-000000001401",

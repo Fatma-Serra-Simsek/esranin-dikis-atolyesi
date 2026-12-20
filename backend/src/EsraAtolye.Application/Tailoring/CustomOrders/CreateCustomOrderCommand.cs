@@ -2,21 +2,21 @@ using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Messaging;
 using EsraAtolye.Application.Common.Persistence;
 using EsraAtolye.Application.Measurement;
-using EsraAtolye.Application.Ordering.Addresses;
 using EsraAtolye.Domain.Catalog;
 using EsraAtolye.Domain.Common;
 using EsraAtolye.Domain.Tailoring;
 using FluentValidation;
-using OrderingErrors = EsraAtolye.Domain.Ordering.OrderingErrors;
 
 namespace EsraAtolye.Application.Tailoring.CustomOrders;
 
-/// <summary>Teklif talebi (createCustomOrder; FR-5.1, FR-5.2). Ölçüler ve adres sipariş anındaki haliyle kopyalanır.</summary>
+/// <summary>
+/// Teklif talebi (createCustomOrder; FR-5.1, FR-5.2). Ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi
+/// talepte alınmaz; ödeme adımında seçilir ve g7-02'de ödeme anında kopyalanır (20 Aralık kararı).
+/// </summary>
 public sealed record CreateCustomOrderCommand(
     Guid UserId,
     Guid TemplateId,
     Guid FabricId,
-    Guid AddressId,
     IReadOnlyList<Guid>? OptionIds,
     IReadOnlyList<MeasurementValueDto>? Measurements) : ICommand<Result<CustomOrderDetailDto>>;
 
@@ -27,7 +27,6 @@ internal sealed class CreateCustomOrderCommandValidator : AbstractValidator<Crea
         RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.TemplateId).NotEmpty().WithMessage("Model seçilmedi.");
         RuleFor(x => x.FabricId).NotEmpty().WithMessage("Kumaş seçilmedi.");
-        RuleFor(x => x.AddressId).NotEmpty().WithMessage("Teslimat adresi seçilmedi.");
 
         // BR-07: en az bir özelleştirme (sözleşme: optionIds minItems 1).
         RuleFor(x => x.OptionIds)
@@ -56,7 +55,6 @@ internal sealed class CreateCustomOrderCommandValidator : AbstractValidator<Crea
 internal sealed class CreateCustomOrderCommandHandler(
     IGarmentTemplateRepository templateRepository,
     IFabricLookup fabricLookup,
-    IAddressLookup addressLookup,
     IMeasurementValidator measurementValidator,
     ICustomOrderNumberGenerator numberGenerator,
     ICustomDesignRepository designRepository,
@@ -89,14 +87,7 @@ internal sealed class CreateCustomOrderCommandHandler(
             return Result.Failure<CustomOrderDetailDto>(Field(CustomDesignBuilder.FabricIdKey, OutOfStockMessage));
         }
 
-        // 3. Adres
-        var address = await addressLookup.GetForUserAsync(command.AddressId, command.UserId, cancellationToken);
-        if (address is null)
-        {
-            return Result.Failure<CustomOrderDetailDto>(OrderingErrors.AddressNotFound);
-        }
-
-        // 4. Tasarım (Builder)
+        // 3. Tasarım (Builder)
         var now = timeProvider.GetUtcNow();
         var measurements = command.Measurements!
             .Select(m => new MeasurementEntry(m.MeasurementCode, m.ValueCm))
@@ -119,7 +110,7 @@ internal sealed class CreateCustomOrderCommandHandler(
                 : Result.Failure<CustomOrderDetailDto>(built.Error);
         }
 
-        // 5. Ölçüler (Strategy)
+        // 4. Ölçüler (Strategy)
         var measurementResult = measurementValidator.ValidateForTemplate(
             template.Code,
             measurements.ToDictionary(m => m.Code, m => m.ValueCm, StringComparer.Ordinal));
@@ -128,7 +119,7 @@ internal sealed class CreateCustomOrderCommandHandler(
             return Result.Failure<CustomOrderDetailDto>(measurementResult.Error);
         }
 
-        // 6. Sipariş: tasarım ve sipariş tek SaveChanges'ta kaydedilir.
+        // 5. Sipariş (adres boş): tasarım ve sipariş tek SaveChanges'ta kaydedilir.
         var orderNo = await numberGenerator.NextAsync(cancellationToken);
         var design = built.Value.Design;
         var order = CustomOrder.Create(orderNo, command.UserId, design, built.Value.Measurements, now);

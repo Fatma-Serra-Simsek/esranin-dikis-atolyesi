@@ -8,7 +8,6 @@ namespace EsraAtolye.Api.Tailoring;
 public sealed record CreateCustomOrderRequest(
     Guid TemplateId,
     Guid FabricId,
-    Guid AddressId,
     IReadOnlyList<Guid>? OptionIds,
     IReadOnlyList<MeasurementValueRequest>? Measurements);
 
