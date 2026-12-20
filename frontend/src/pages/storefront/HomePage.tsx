@@ -161,7 +161,7 @@ export function HomePage() {
         <div className="grid grid-cols-2 gap-2 md:grid-cols-[2fr_1fr_1fr] md:gap-0">
           <img
             src="/images/atolye-elbise.webp"
-            alt="Terzi mankeninde keten yazlık elbise"
+            alt="Beyaz keten ceket, yelek ve pantolondan oluşan takım"
             width={1200}
             height={1500}
             loading="lazy"
@@ -169,7 +169,7 @@ export function HomePage() {
           />
           <img
             src="/images/manken-mezura.webp"
-            alt="Boynunda sarı mezura asılı terzi mankeni"
+            alt="Boynunda mezura asılı terzi mankeni"
             width={900}
             height={1200}
             loading="lazy"
@@ -177,7 +177,7 @@ export function HomePage() {
           />
           <img
             src="/images/kumas-kivrim.webp"
-            alt="Pudra pembe pamuklu kumaşın kıvrımları"
+            alt="Adaçayı yeşili keten kumaşın kıvrımları"
             width={900}
             height={1200}
             loading="lazy"
