@@ -55,7 +55,10 @@ export function StorefrontLayout() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background text-foreground">
+    <div className="flex min-h-svh flex-col overflow-x-clip bg-background text-foreground">
+      <p className="bg-foreground px-4 py-2 text-center text-xs text-background sm:text-[0.8125rem]">
+        Özel dikim taleplerinize 24 saat içinde teklif vermeyi hedefliyoruz
+      </p>
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
         <div className="relative mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-[4.5rem] lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
@@ -183,7 +186,7 @@ export function StorefrontLayout() {
             </Link>
           </div>
 
-          <nav aria-label="Ana menü" className="hidden items-center gap-2 md:flex lg:gap-5">
+          <nav aria-label="Ana menü" className="hidden items-center gap-3 md:flex lg:gap-8">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
@@ -191,7 +194,7 @@ export function StorefrontLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-lg px-2 py-2 text-[0.9375rem] font-medium transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring',
+                    'rounded-sm px-2 py-2 text-[0.8125rem] font-medium tracking-[0.12em] uppercase transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring',
                     isActive ? 'text-primary' : 'text-foreground',
                   )
                 }

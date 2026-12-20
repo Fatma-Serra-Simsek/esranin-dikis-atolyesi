@@ -225,3 +225,25 @@
   stroke: var(--garment-line);
   stroke-width: 1.6px;
 }
+
+/* Ana sayfa kayan yazı şeridi. Hareket azaltma tercihinde durur. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}

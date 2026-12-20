@@ -84,7 +84,7 @@ export function FabricDetailPage() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,27fr)_minmax(0,35fr)] md:gap-10">
         <div className="space-y-3">
-          <div className="aspect-[9/8] w-full overflow-hidden rounded-xl bg-muted">
+          <div className="aspect-square w-full overflow-hidden rounded-xl bg-muted">
             <ImageWithFallback
               src={activeImage?.url}
               alt={fabric.name}
@@ -101,7 +101,7 @@ export function FabricDetailPage() {
                   aria-label={`${fabric.name} görsel ${index + 1}`}
                   aria-pressed={index === selectedIndex}
                   className={cn(
-                    'aspect-[5/4] w-25 overflow-hidden rounded-lg border bg-muted transition-colors',
+                    'aspect-square w-20 overflow-hidden rounded-lg border bg-muted transition-colors',
                     index === selectedIndex
                       ? 'border-primary ring-2 ring-ring'
                       : 'border-transparent hover:border-primary/40',
