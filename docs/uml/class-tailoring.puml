@@ -1,0 +1,324 @@
+@startuml class-tailoring
+' Esra'nın Dikiş Atölyesi - Sınıf diyagramı: Tailoring ve Measurement desenleri (g6-19)
+' Kaynak: backend/src/EsraAtolye.Domain/Tailoring, Tailoring/States, Measurement ve
+'         backend/src/EsraAtolye.Application (IMeasurementValidator, IFabricLookup).
+' Yalnızca public üyeler gösterilir; adlar koddakiyle birebir aynıdır.
+' Durum geçişleri: state-custom-order.puml (g6-18). Common, Catalog: class-domain.puml.
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sınıf diyagramı: Tailoring ve Measurement (Factory Method, Builder, Strategy, State)
+hide empty members
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<factory>> #FFF4E0
+  BackgroundColor<<builder>> #EAF6EA
+  BackgroundColor<<strategy>> #EEF3FB
+  BackgroundColor<<state>> #F6EEF6
+  BackgroundColor<<olay>> #F2F2F2
+}
+skinparam package {
+  BackgroundColor #F7F7F7
+  BorderColor #999999
+}
+
+package "Domain.Tailoring" {
+  abstract class GarmentTemplate {
+    +Code : string
+    +Name : string
+    +Options : IReadOnlyCollection<TemplateOption>
+    +Measurements : IReadOnlyCollection<TemplateMeasurement>
+    +{abstract} AllowedOptionGroups : IReadOnlyList<OptionGroup>
+    +{abstract} MeasurementRules : IReadOnlyDictionary<string, bool>
+    +ConditionalMeasurementRules : IReadOnlyList<ConditionalMeasurementRule>
+    +AddOption(group : OptionGroup, code : string, name : string, id : Guid?) : Result<TemplateOption>
+    +SyncMeasurements() : void
+    +FindOption(optionId : Guid) : Result<TemplateOption>
+  }
+  class SkirtTemplate
+  class DressTemplate
+  class ShirtTemplate
+  class GarmentTemplateFactory <<factory>> {
+    {static} +Create(code : string, name : string, id : Guid?) : Result<GarmentTemplate>
+  }
+  class TemplateOption {
+    +TemplateId : Guid
+    +Group : OptionGroup
+    +Code : string
+    +Name : string
+  }
+  class TemplateMeasurement {
+    +TemplateId : Guid
+    +MeasurementCode : string
+    +IsRequired : bool
+  }
+  class ConditionalMeasurementRule <<record>> {
+    +Group : OptionGroup
+    +OptionCode : string
+    +MeasurementCode : string
+    +Message : string
+  }
+
+  class CustomDesignBuilder <<builder>> {
+    +CustomDesignBuilder(userId : Guid, createdAt : DateTimeOffset)
+    +WithTemplate(template : GarmentTemplate) : CustomDesignBuilder
+    +WithOption(optionId : Guid) : CustomDesignBuilder
+    +WithFabric(fabricId : Guid) : CustomDesignBuilder
+    +WithMeasurements(entries : IEnumerable<MeasurementEntry>) : CustomDesignBuilder
+    +Build() : Result<BuiltDesign>
+  }
+  class BuiltDesign <<record>> {
+    +Design : CustomDesign
+    +Measurements : IReadOnlyList<MeasurementEntry>
+  }
+  class CustomDesign {
+    +UserId : Guid
+    +TemplateId : Guid
+    +FabricId : Guid
+    +Selections : IReadOnlyCollection<CustomDesignSelection>
+    +CreatedAt : DateTimeOffset
+  }
+  class CustomDesignSelection {
+    +DesignId : Guid
+    +OptionId : Guid
+  }
+  class MeasurementEntry <<record>> {
+    +Code : string
+    +ValueCm : decimal
+  }
+  class DesignValidationError <<record>> {
+    +Errors : IReadOnlyDictionary<string, string[]>
+  }
+
+  class CustomOrder {
+    +OrderNo : string
+    +UserId : Guid
+    +DesignId : Guid
+    +Measurements : IReadOnlyList<MeasurementEntry>
+    +ShippingAddress : ShippingAddress?
+    +TrackingNo : string?
+    +Status : CustomOrderStatus
+    +Quotes : IReadOnlyCollection<Quote>
+    +StatusHistory : IReadOnlyCollection<CustomOrderStatusChange>
+    +CreatedAt : DateTimeOffset
+    +LatestQuote : Quote?
+    {static} +Create(orderNo : string, userId : Guid, design : CustomDesign, measurements : IEnumerable<MeasurementEntry>, createdAt : DateTimeOffset) : CustomOrder
+    +ProvideQuote(price : decimal, deliveryDays : int, note : string?, validUntil : DateTimeOffset, changedBy : Guid, now : DateTimeOffset) : Result<Quote>
+    +Approve(changedBy : Guid, now : DateTimeOffset) : Result
+    +Reject(changedBy : Guid, now : DateTimeOffset) : Result
+    +Expire(changedBy : Guid, now : DateTimeOffset) : Result
+    +Cancel(changedBy : Guid, now : DateTimeOffset) : Result
+    +MarkPaid(changedBy : Guid, now : DateTimeOffset) : Result
+    +StartCutting(changedBy : Guid, now : DateTimeOffset) : Result
+    +StartSewing(changedBy : Guid, now : DateTimeOffset) : Result
+    +Ship(trackingNo : string?, changedBy : Guid, now : DateTimeOffset) : Result
+    +Complete(changedBy : Guid, now : DateTimeOffset) : Result
+  }
+  class Quote {
+    +CustomOrderId : Guid
+    +Price : decimal
+    +DeliveryDays : int
+    +Note : string?
+    +ValidUntil : DateTimeOffset
+    +CreatedBy : Guid
+    +CreatedAt : DateTimeOffset
+    +IsExpiredAt(now : DateTimeOffset) : bool
+  }
+  class ShippingAddress <<record>> {
+    +FullName : string
+    +Phone : string
+    +City : string
+    +District : string
+    +AddressLine : string
+  }
+  class CustomOrderStatusChange {
+    +CustomOrderId : Guid
+    +FromStatus : CustomOrderStatus?
+    +ToStatus : CustomOrderStatus
+    +ChangedBy : Guid
+    +ChangedAt : DateTimeOffset
+  }
+  enum CustomOrderStatus {
+    AwaitingQuote
+    Quoted
+    Approved
+    Paid
+    Cutting
+    Sewing
+    Shipped
+    Completed
+    Rejected
+    Cancelled
+    Expired
+  }
+
+  package "States" <<state>> {
+    interface ICustomOrderState <<state>> {
+      +Status : CustomOrderStatus
+      +ProvideQuote(order, draft : QuoteDraft, changedBy, now) : Result<Quote>
+      +Approve(order, changedBy, now) : Result
+      +Reject(order, changedBy, now) : Result
+      +Expire(order, changedBy, now) : Result
+      +Cancel(order, changedBy, now) : Result
+      +MarkPaid(order, changedBy, now) : Result
+      +StartCutting(order, changedBy, now) : Result
+      +StartSewing(order, changedBy, now) : Result
+      +Ship(order, trackingNo : string?, changedBy, now) : Result
+      +Complete(order, changedBy, now) : Result
+    }
+    abstract class CustomOrderStateBase <<state>>
+    class "AwaitingQuoteState\nQuotedState\nApprovedState\nPaidState\nCuttingState\nSewingState\nShippedState\nCompletedState\nRejectedState\nCancelledState\nExpiredState" as ConcreteStates <<state>>
+    class CustomOrderStateRegistry {
+      {static} +For(status : CustomOrderStatus) : ICustomOrderState
+    }
+    class QuoteDraft <<record>> {
+      +Price : decimal
+      +DeliveryDays : int
+      +Note : string?
+      +ValidUntil : DateTimeOffset
+    }
+  }
+
+  package "Olaylar" {
+    class QuoteRequested <<olay>> {
+      +CustomOrderId : Guid
+      +OrderNo : string
+      +UserId : Guid
+      +OccurredAt : DateTimeOffset
+    }
+    class QuoteProvided <<olay>> {
+      +CustomOrderId : Guid
+      +OrderNo : string
+      +UserId : Guid
+      +QuoteId : Guid
+      +Price : decimal
+      +ValidUntil : DateTimeOffset
+      +OccurredAt : DateTimeOffset
+    }
+    class CustomOrderStatusChanged <<olay>> {
+      +CustomOrderId : Guid
+      +OrderNo : string
+      +UserId : Guid
+      +FromStatus : CustomOrderStatus
+      +ToStatus : CustomOrderStatus
+      +ChangedBy : Guid
+      +OccurredAt : DateTimeOffset
+    }
+  }
+}
+
+package "Domain.Measurement" {
+  interface IMeasurementValidationStrategy <<strategy>> {
+    +TemplateCode : string
+    +Specs : IReadOnlyDictionary<string, MeasurementSpec>
+    +Validate(values : IReadOnlyDictionary<string, decimal>) : IReadOnlyDictionary<string, string[]>
+  }
+  abstract class MeasurementValidationStrategyBase <<strategy>> {
+    +{abstract} TemplateCode : string
+    +{abstract} Specs : IReadOnlyDictionary<string, MeasurementSpec>
+    +Validate(values : IReadOnlyDictionary<string, decimal>) : IReadOnlyDictionary<string, string[]>
+  }
+  class SkirtMeasurementValidationStrategy <<strategy>>
+  class DressMeasurementValidationStrategy <<strategy>>
+  class ShirtMeasurementValidationStrategy <<strategy>>
+  class MeasurementSpec <<record>> {
+    +Range : MeasurementRange
+    +IsRequired : bool
+  }
+  class MeasurementRange <<record>> {
+    +Min : decimal
+    +Max : decimal
+    +Contains(value : decimal) : bool
+  }
+  class MeasurementProfile {
+    +UserId : Guid
+    +Name : string
+    +UpdatedAt : DateTimeOffset
+    +Values : IReadOnlyCollection<MeasurementValue>
+    {static} +Create(userId : Guid, name : string, now : DateTimeOffset, id : Guid?) : MeasurementProfile
+    +Rename(name : string, now : DateTimeOffset) : void
+    +Upsert(values : IReadOnlyDictionary<string, decimal>, now : DateTimeOffset) : void
+  }
+  class MeasurementValue {
+    +ProfileId : Guid
+    +MeasurementCode : string
+    +ValueCm : decimal
+  }
+}
+
+package "Application (modüller arası arayüzler)" {
+  interface IMeasurementValidator {
+    +ValidateForTemplate(templateCode : string, values : IReadOnlyDictionary<string, decimal>) : Result
+    +ValidateProfile(values, current) : Result
+  }
+  interface IFabricLookup {
+    +GetAsync(fabricId : Guid) : Task<FabricSnapshot?>
+    +GetByIdsAsync(fabricIds : IReadOnlyCollection<Guid>) : Task<IReadOnlyDictionary<Guid, FabricSnapshot>>
+  }
+  class CreateCustomOrderCommandHandler
+}
+
+' Factory Method
+GarmentTemplate <|-- SkirtTemplate
+GarmentTemplate <|-- DressTemplate
+GarmentTemplate <|-- ShirtTemplate
+GarmentTemplateFactory ..> GarmentTemplate : «create»
+GarmentTemplate "1" *-- "*" TemplateOption
+GarmentTemplate "1" *-- "*" TemplateMeasurement
+GarmentTemplate ..> ConditionalMeasurementRule
+
+' Builder
+CustomDesignBuilder ..> GarmentTemplate : kullanır
+CustomDesignBuilder ..> BuiltDesign : «create»
+CustomDesignBuilder ..> DesignValidationError : hata
+BuiltDesign o-- CustomDesign
+BuiltDesign o-- "*" MeasurementEntry
+CustomDesign "1" *-- "*" CustomDesignSelection
+
+' State
+CustomOrder ..> CustomOrderStateRegistry : durumu sorar
+CustomOrderStateRegistry --> "11" ICustomOrderState
+ICustomOrderState <|.. CustomOrderStateBase
+CustomOrderStateBase <|-- ConcreteStates
+ICustomOrderState ..> QuoteDraft
+CustomOrder "1" *-- "*" Quote
+CustomOrder "1" *-- "*" CustomOrderStatusChange
+CustomOrder o-- "0..1" ShippingAddress
+CustomOrder o-- "*" MeasurementEntry
+CustomOrder --> CustomOrderStatus
+CustomOrder ..> QuoteRequested : yayınlar
+CustomOrder ..> QuoteProvided : yayınlar
+CustomOrder ..> CustomOrderStatusChanged : yayınlar
+CustomOrder ..> CustomDesign : DesignId
+
+' Strategy
+IMeasurementValidationStrategy <|.. MeasurementValidationStrategyBase
+MeasurementValidationStrategyBase <|-- SkirtMeasurementValidationStrategy
+MeasurementValidationStrategyBase <|-- DressMeasurementValidationStrategy
+MeasurementValidationStrategyBase <|-- ShirtMeasurementValidationStrategy
+IMeasurementValidationStrategy ..> MeasurementSpec
+MeasurementSpec o-- MeasurementRange
+MeasurementProfile "1" *-- "*" MeasurementValue
+IMeasurementValidator ..> IMeasurementValidationStrategy : şablon koduna göre seçer
+
+' Modüller arası
+CreateCustomOrderCommandHandler ..> IFabricLookup : Catalog
+CreateCustomOrderCommandHandler ..> IMeasurementValidator : Measurement
+CreateCustomOrderCommandHandler ..> CustomDesignBuilder
+CreateCustomOrderCommandHandler ..> CustomOrder : «create»
+
+note bottom of CustomDesign
+  FabricId, Catalog modülündeki kumaşa
+  kimlikle bağlanır (yabancı anahtar yok);
+  kumaş bilgisi IFabricLookup ile okunur.
+end note
+note right of CustomOrderStateBase
+  İzin verilmeyen her işlem
+  Tailoring.InvalidStatusTransition döner.
+  Geçişler: state-custom-order.puml
+end note
+@enduml

@@ -13,6 +13,8 @@ Diyagramların kaynağı bu klasördeki `.puml` (PlantUML) dosyalarıdır. PNG'l
 | [class-domain.puml](class-domain.puml) | [class-domain.png](class-domain.png) | g3-13, g5-16 |
 | [seq-checkout.puml](seq-checkout.puml) | [seq-checkout.png](seq-checkout.png) | g5-15 |
 | [class-shopping.puml](class-shopping.puml) | [class-shopping.png](class-shopping.png) | g5-16 |
+| [state-custom-order.puml](state-custom-order.puml) | [state-custom-order.png](state-custom-order.png) | g6-18 |
+| [class-tailoring.puml](class-tailoring.puml) | [class-tailoring.png](class-tailoring.png) | g6-19 |
 
 Bir `.puml` dosyasında birden fazla `@startuml <ad>` bloğu varsa her blok `<ad>.png` adıyla ayrı bir görüntü üretir.
 

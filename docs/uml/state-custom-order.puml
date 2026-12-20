@@ -1,0 +1,69 @@
+@startuml state-custom-order
+' Esra'nın Dikiş Atölyesi - Durum makinesi: özel sipariş (g6-18)
+' Kaynak: backend/src/EsraAtolye.Domain/Tailoring/States (CustomOrderStateBase, CustomOrderStates.cs)
+'         ve CustomOrderStatus.cs. Durum adları sözleşmedeki CustomOrderStatus değerleridir.
+' Etiketler: koddaki metot adı [tetikleyen / koşul]. Burada olmayan her işlem
+' Tailoring.InvalidStatusTransition hatası döner (CustomOrderStateBase).
+' PNG üretme komutu: docs/uml/README.md
+title Özel sipariş durum makinesi (State deseni, ADR-007)
+hide empty description
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+  BackgroundColor<<son>> #E6E6E6
+}
+
+state "AwaitingQuote\n(Teklif Bekliyor)" as AwaitingQuote
+state "Quoted\n(Teklif Verildi)" as Quoted
+state "Approved\n(Onaylandı)" as Approved
+state "Paid\n(Ödendi)" as Paid
+state "Cutting\n(Kesimde)" as Cutting
+state "Sewing\n(Dikimde)" as Sewing
+state "Shipped\n(Kargoda)" as Shipped
+state "Completed\n(Tamamlandı)" as Completed <<son>>
+state "Rejected\n(Reddedildi)" as Rejected <<son>>
+state "Cancelled\n(İptal Edildi)" as Cancelled <<son>>
+state "Expired\n(Süresi Doldu)" as Expired <<son>>
+
+[*] --> AwaitingQuote : CustomOrder.Create\n[Müşteri teklif ister; tasarım ve ölçüler geçerli]
+
+AwaitingQuote --> Quoted : ProvideQuote\n[Esra; fiyat > 0, teslim 1–120 gün]
+Quoted --> Quoted : ProvideQuote\n[Esra; teklif yenileme]
+Quoted --> Approved : Approve\n[Müşteri; teklif süresi dolmadıysa]
+Quoted --> Rejected : Reject\n[Müşteri]
+Quoted --> Expired : Expire\n[teklif süresi dolduysa]
+
+Approved --> Paid : MarkPaid\n[ödeme başarılı]
+Paid --> Cutting : StartCutting\n[Esra]
+Cutting --> Sewing : StartSewing\n[Esra]
+Sewing --> Shipped : Ship\n[Esra; takip no zorunlu]
+Shipped --> Completed : Complete\n[Esra]
+
+AwaitingQuote --> Cancelled : Cancel
+Quoted --> Cancelled : Cancel
+Approved --> Cancelled : Cancel
+Paid --> Cancelled : Cancel
+
+Completed --> [*]
+Rejected --> [*]
+Cancelled --> [*]
+Expired --> [*]
+
+note right of Cutting
+  Kesime başlandıktan sonra
+  iptal yoktur (BR-06).
+end note
+
+note bottom of Expired
+  Expire'ı otomatik tetikleyen
+  arka plan işi v1.0'dadır (FR-5.8).
+  v0.1'de süresi dolmuş teklif
+  Approve'da reddedilir (409).
+end note
+
+note left of Quoted
+  Approve, süresi dolmuş teklifte
+  Tailoring.QuoteExpired döner.
+end note
+@enduml
