@@ -1,9 +1,11 @@
 using System.Reflection;
 using EsraAtolye.Application.Cart;
 using EsraAtolye.Application.Common.Messaging;
+using EsraAtolye.Application.Measurement;
 using EsraAtolye.Application.Ordering.Checkout;
 using EsraAtolye.Application.Ordering.Shipping;
 using EsraAtolye.Application.Payments;
+using EsraAtolye.Domain.Measurement;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,6 +30,10 @@ public static class DependencyInjection
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<CheckoutFacade>();
         services.AddScoped<IPaymentOutcomeHandler, OrderingPaymentOutcomeHandler>();
+        services.AddSingleton<IMeasurementValidationStrategy, SkirtMeasurementValidationStrategy>();
+        services.AddSingleton<IMeasurementValidationStrategy, DressMeasurementValidationStrategy>();
+        services.AddSingleton<IMeasurementValidationStrategy, ShirtMeasurementValidationStrategy>();
+        services.AddSingleton<IMeasurementValidator, MeasurementValidator>();
         services.AddValidatorsFromAssembly(assembly, ServiceLifetime.Scoped, includeInternalTypes: true);
         RegisterHandlers(services, assembly);
 

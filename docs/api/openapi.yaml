@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: Esra'nın Dikiş Atölyesi API
-  version: 0.2.0
+  version: 0.3.0
   description: Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
   license:
     name: Yalnızca proje içi kullanım
@@ -717,6 +717,11 @@ paths:
       - Measurement
       operationId: saveMeasurementProfile
       summary: Ölçü profilini oluşturur veya günceller
+      description: >-
+        Kullanıcı başına tek profil vardır. Gönderilen ölçü kodları eklenir ya da güncellenir; gönderilmeyen
+        ölçüler silinmez (ör. etek için kaydedilen ölçüler elbise ölçülerini silmez). Profil bir modele bağlı
+        olmadığı için yalnızca aralık (her ölçünün modellerdeki en geniş aralığı) ve oran kuralları uygulanır;
+        hatalar values.<kod> anahtarıyla döner.
       requestBody:
         required: true
         content:
@@ -740,7 +745,7 @@ paths:
       - Tailoring
       operationId: createCustomOrder
       summary: Özel dikim siparişi oluşturur
-      description: 'Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.'
+      description: 'Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; ödeme adımında seçilir ve ödeme anında özel siparişe kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.'
       requestBody:
         required: true
         content:
@@ -775,6 +780,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CustomOrderPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
   /api/custom-orders/{id}:
@@ -3392,6 +3399,11 @@ components:
       properties:
         measurementCode:
           type: string
+          description: >-
+            Ölçü kodu (İngilizce, küçük harf ve kısa çizgili): bust (Göğüs çevresi), waist (Bel çevresi),
+            hip (Kalça çevresi), shoulder-width (Omuz genişliği), arm-length (Kol boyu), neck (Boyun çevresi),
+            skirt-length (Etek boyu), shoulder-to-ankle (Boy, omuzdan ayak bileğine), shirt-length (Gömlek boyu).
+            Hangi modelin hangi ölçüyü istediği getDesignTemplateOptions yanıtındaki measurements listesindedir.
           example: waist
         valueCm:
           type: number
@@ -3555,7 +3567,6 @@ components:
       - status
       - design
       - measurements
-      - shippingAddress
       - quotes
       - statusHistory
       - createdAt
@@ -3577,7 +3588,10 @@ components:
             $ref: '#/components/schemas/MeasurementValue'
           description: Ölçülerin sipariş anındaki kopyası.
         shippingAddress:
-          $ref: '#/components/schemas/ShippingAddress'
+          description: Ödemeden önce boş; ödemede siparişin teslimat adresi kopyalanır.
+          oneOf:
+          - $ref: '#/components/schemas/ShippingAddress'
+          - type: 'null'
         trackingNo:
           type:
           - string
@@ -3602,7 +3616,6 @@ components:
       - fabricId
       - optionIds
       - measurements
-      - addressId
       properties:
         templateId:
           type: string
@@ -3613,16 +3626,13 @@ components:
           format: uuid
           description: Seçilen atölye kumaşı.
           example: f5c6a7b8-0005-4e9f-8a3b-567890abcdef
-        addressId:
-          type: string
-          format: uuid
-          description: Teslimat adresi (kullanıcının kayıtlı adreslerinden biri). Sipariş anındaki haliyle kopyalanır.
-          example: c8f9d0e1-0008-4b2c-9d6e-890abcdef123
         optionIds:
           type: array
           items:
             type: string
             format: uuid
+          minItems: 1
+          description: Seçilen şablon seçenekleri; şablonun her grubundan bir seçenek zorunludur (BR-07).
           example:
           - f1c2a3b4-0011-4e5f-8a9b-abcdef123456
         measurements:
