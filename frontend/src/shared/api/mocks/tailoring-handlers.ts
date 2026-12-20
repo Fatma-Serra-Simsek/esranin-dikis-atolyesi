@@ -11,7 +11,7 @@ import type {
   TemplateOptions,
 } from '../generated/model';
 import { findMockFabric } from './catalog-fabrics';
-import { currentUserId, problem, readOrderingStore, unauthorized } from './checkout-handlers';
+import { currentUserId, problem, unauthorized } from './checkout-handlers';
 import {
   MOCK_TEMPLATE_MEASUREMENTS,
   measurementName,
@@ -282,7 +282,7 @@ export const tailoringHandlers = [
     return HttpResponse.json(toTemplateOptions(seed));
   }),
 
-  // Teklif talebi: sunucudaki sırayla şablon, kumaş, adres, Builder ve Strategy denetlenir.
+  // Teklif talebi: sunucudaki sırayla şablon, kumaş, Builder ve Strategy denetlenir; adres alınmaz.
   http.post('*/api/custom-orders', async ({ request }) => {
     const userId = currentUserId(request);
     if (!userId) return unauthorized();
@@ -297,13 +297,6 @@ export const tailoringHandlers = [
     }
     if (fabric.stockMeters <= 0) {
       return validationProblem({ fabricId: ['Bu kumaş şu an stokta yok.'] });
-    }
-
-    const address = (readOrderingStore().addresses[userId] ?? []).find(
-      (item) => item.id === body.addressId,
-    );
-    if (!address) {
-      return problem(404, 'Bulunamadı', 'Adres bulunamadı.', 'Ordering.AddressNotFound');
     }
 
     const measurements = Array.isArray(body.measurements) ? body.measurements : [];
@@ -338,13 +331,7 @@ export const tailoringHandlers = [
         measurementCode,
         valueCm,
       })),
-      shippingAddress: {
-        fullName: address.fullName,
-        phone: address.phone,
-        city: address.city,
-        district: address.district,
-        addressLine: address.addressLine,
-      },
+      shippingAddress: null,
       trackingNo: null,
       quotes: [],
       statusHistory: [

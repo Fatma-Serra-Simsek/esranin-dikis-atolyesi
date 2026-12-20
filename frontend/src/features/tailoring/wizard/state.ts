@@ -10,7 +10,6 @@ export type CustomDesignState = {
   /** Ölçü kodu → cm. */
   measurements: Record<string, number>;
   saveToProfile: boolean;
-  addressId: string | null;
   /** Teklif talebinde sunucunun döndürdüğü alan hataları (ör. measurements.waist). */
   serverErrors: Record<string, string[]>;
 };
@@ -22,7 +21,6 @@ export const initialCustomDesignState: CustomDesignState = {
   fabricId: null,
   measurements: {},
   saveToProfile: true,
-  addressId: null,
   serverErrors: {},
 };
 
@@ -33,7 +31,6 @@ export type CustomDesignAction =
   | { type: 'selectFabric'; fabricId: string | null }
   | { type: 'setMeasurements'; measurements: Record<string, number> }
   | { type: 'setSaveToProfile'; saveToProfile: boolean }
-  | { type: 'selectAddress'; addressId: string | null }
   | { type: 'setServerErrors'; errors: Record<string, string[]> }
   | { type: 'reset' };
 
@@ -79,8 +76,6 @@ export function customDesignReducer(
       };
     case 'setSaveToProfile':
       return { ...state, saveToProfile: action.saveToProfile };
-    case 'selectAddress':
-      return { ...state, addressId: action.addressId };
     case 'setServerErrors':
       return { ...state, serverErrors: action.errors };
     case 'reset':
