@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { MeasurementValue } from './measurementValue';
 
@@ -11,8 +11,6 @@ export interface CreateCustomOrderRequest {
   templateId: string;
   /** Seçilen atölye kumaşı. */
   fabricId: string;
-  /** Teslimat adresi (kullanıcının kayıtlı adreslerinden biri). Sipariş anındaki haliyle kopyalanır. */
-  addressId: string;
   /**
    * Seçilen şablon seçenekleri; şablonun her grubundan bir seçenek zorunludur (BR-07).
    * @minItems 1

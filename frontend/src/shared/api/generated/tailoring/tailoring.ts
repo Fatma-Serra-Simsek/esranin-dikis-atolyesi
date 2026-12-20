@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -361,7 +361,7 @@ export const getCreateCustomOrderUrl = () => {
 };
 
 /**
- * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
+ * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; ödeme adımında seçilir ve ödeme anında özel siparişe kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
  * @summary Özel dikim siparişi oluşturur
  */
 export const createCustomOrder = async (
@@ -424,7 +424,7 @@ export type CreateCustomOrderMutationError = ErrorType<
 export type CreateCustomOrderMutationVariables = { data: CreateCustomOrderRequest };
 
 /**
- * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler ve teslimat adresi sipariş anındaki haliyle kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
+ * Şablon, kumaş ve seçeneklerden bir tasarım kaydı oluşturur; ölçüler sipariş anındaki haliyle kopyalanır. Teslimat adresi talepte alınmaz; ödeme adımında seçilir ve ödeme anında özel siparişe kopyalanır. Kumaş atölyenin kumaşlarından seçilir. Sipariş AwaitingQuote durumunda başlar.
  * @summary Özel dikim siparişi oluşturur
  */
 export const useCreateCustomOrder = <

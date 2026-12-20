@@ -1,6 +1,6 @@
 # API sözleşmesi
 
-[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.2.0). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
+[`openapi.yaml`](openapi.yaml), backend ile ön yüzün birbirini beklemeden paralel çalışabilmesi için tüm uçları tanımlayan **taslak** sözleşmedir (OpenAPI 3.1, sürüm 0.3.0). Şemalar [veri modeli tablo sözlüğündeki](../uml/er-tablo-sozlugu.md) alanlarla tutarlıdır.
 
 ## Görüntüleme
 
@@ -94,3 +94,13 @@ Davranış ve alan listesi değişmediği için `info.version` artırılmadı (0
 | g6-03 | Açıklama | `saveMeasurementProfile` açıklamasına PUT'un birleştirme davranışı (gönderilmeyen ölçüler silinmez) eklendi. |
 | g6-06 | Kısıt | `CreateCustomOrderRequest.optionIds` alanına `minItems: 1` ve açıklama eklendi (BR-07; G3 incelemesindeki notla aynı değişiklik). İstek gövdesinin alanları değişmediği için kırıcı sayılmadı. |
 | g6-06 | Yanıt | `listCustomOrders` yanıtlarına `400` (`BadRequest`) eklendi: geçersiz `page` ya da `pageSize` sayfalama doğrulayıcısından 400 döner (diğer sayfalı listelerle aynı). Yalnızca belgelenmemiş bir yanıt eklendiği için kırıcı sayılmadı. |
+
+## Sürüm 0.3.0 değişiklikleri (20 Aralık kararı)
+
+Teklif talebinde teslimat adresi alınmaz. Adres, teklif onaylanıp sepete eklendikten sonra ödeme adımında (06a) seçilir ve ödeme anında özel siparişe kopyalanır (g7-02). Değişiklik g6-06'da yapıldı; ön yüz tarafının (Melisa) onayı gerekir.
+
+| Tür | Değişiklik |
+| --- | --- |
+| Kaldırıldı (kırıcı) | `CreateCustomOrderRequest.addressId` kaldırıldı; istek yalnızca `templateId`, `fabricId`, `optionIds` ve `measurements` taşır. |
+| Değişti (kırıcı) | `CustomOrderDetail.shippingAddress` zorunlu alanlardan çıkarıldı ve null olabilir: "Ödemeden önce boş; ödemede siparişin teslimat adresi kopyalanır." `WorkshopCustomOrderDetail` bu şemayı kullandığı için aynı değişiklik orada da geçerlidir. |
+| Değişti | `createCustomOrder` açıklaması: teslimat adresi talepte alınmaz, ödeme anında kopyalanır. |
