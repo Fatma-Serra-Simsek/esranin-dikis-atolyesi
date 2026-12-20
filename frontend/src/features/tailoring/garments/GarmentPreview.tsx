@@ -39,6 +39,9 @@ function cropBox(code: TemplateCode, group: OptionGroup, option: string | undefi
  * Tasarımın 2D çizimi (g6-09; ADR-008). SVG bir kez yerleştirilir; seçim değişince yalnızca
  * katmanların hidden özniteliği değişir (NFR-03).
  */
+// Kıyafet çizimleri yaklaşık x 80-320, y 55-575 aralığında; karo bunu tek parça kaplar.
+const FABRIC_TILE = { x: -100, y: 20, size: 600 } as const;
+
 export function GarmentPreview({
   templateCode,
   selections,
@@ -110,8 +113,21 @@ export function GarmentPreview({
       {imageUrl ? (
         <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
           <defs>
-            <pattern id={patternId} patternUnits="userSpaceOnUse" width="56" height="56">
-              <image href={imageUrl} width="56" height="56" preserveAspectRatio="xMidYMid slice" />
+            {/* Tek karo tüm kıyafeti kaplar; kumaş parça parça tekrarlanmaz. */}
+            <pattern
+              id={patternId}
+              patternUnits="userSpaceOnUse"
+              x={FABRIC_TILE.x}
+              y={FABRIC_TILE.y}
+              width={FABRIC_TILE.size}
+              height={FABRIC_TILE.size}
+            >
+              <image
+                href={imageUrl}
+                width={FABRIC_TILE.size}
+                height={FABRIC_TILE.size}
+                preserveAspectRatio="xMidYMid slice"
+              />
             </pattern>
           </defs>
         </svg>

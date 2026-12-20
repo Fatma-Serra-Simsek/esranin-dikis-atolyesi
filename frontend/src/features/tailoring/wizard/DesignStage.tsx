@@ -15,7 +15,7 @@ type DesignStageProps = {
  */
 export function DesignStage({ templateCode, selections, fabricImageUrl, note }: DesignStageProps) {
   return (
-    <div className="sticky top-14 z-20 -mx-4 h-64 bg-secondary px-4 sm:-mx-6 sm:px-6 md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl md:px-6">
+    <div className="sticky top-14 z-20 -mx-4 h-64 bg-secondary/40 px-4 sm:-mx-6 sm:px-6 md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl md:px-6">
       <div className="relative flex size-full items-center justify-center py-2">
         <GarmentPreview
           templateCode={templateCode}

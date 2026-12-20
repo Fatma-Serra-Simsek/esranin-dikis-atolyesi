@@ -50,7 +50,7 @@ export function MeasurementStep() {
 
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,56fr)_minmax(0,44fr)] md:items-start md:gap-10">
-      <div className="-mx-4 flex h-64 justify-center bg-secondary px-4 py-2 sm:-mx-6 md:sticky md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl">
+      <div className="-mx-4 flex h-64 justify-center bg-secondary/40 px-4 py-2 sm:-mx-6 md:sticky md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl">
         <MeasurementFigure
           codes={codes}
           active={preview.active}
