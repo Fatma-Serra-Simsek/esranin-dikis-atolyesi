@@ -12,6 +12,7 @@ import { isStepComplete, stepPath } from '../steps';
 import { useCustomDesign } from '../useCustomDesign';
 import { useFabricImage } from '../useFabricImage';
 import { useTemplateOptions } from '../useTemplateOptions';
+import { ServerErrorNotice } from '../ServerErrorNotice';
 import { WizardNav } from '../WizardNav';
 
 const HEADINGS: Record<TemplateCode, string> = {
@@ -89,6 +90,8 @@ export function CustomizeStep() {
             {summary}
           </p>
         </div>
+
+        <ServerErrorNotice errors={state.serverErrors} prefix="optionIds" />
 
         {options.isLoading ? (
           <div className="space-y-4" role="status" aria-label="Seçenekler yükleniyor">

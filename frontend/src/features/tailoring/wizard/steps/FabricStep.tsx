@@ -21,6 +21,7 @@ import { stepPath } from '../steps';
 import { useCustomDesign } from '../useCustomDesign';
 import { useFabricImage } from '../useFabricImage';
 import { useTemplateOptions } from '../useTemplateOptions';
+import { ServerErrorNotice } from '../ServerErrorNotice';
 import { WizardNav } from '../WizardNav';
 
 const PAGE_SIZE = 24;
@@ -92,6 +93,8 @@ export function FabricStep() {
             Atölyedeki kumaşlardan birini seçin, {templateName} üzerinde görün.
           </p>
         </div>
+
+        <ServerErrorNotice errors={state.serverErrors} prefix="fabricId" />
 
         {unavailable && !state.fabricId ? (
           <p role="alert" className="rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
