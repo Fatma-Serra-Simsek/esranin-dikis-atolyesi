@@ -17,7 +17,7 @@ const mockProducts: ProductDetail[] = [
     description:
       'Doğal dokulu %100 keten kumaştan dikilmiş, nefes alan, günlük ve özel gün kullanımına uygun yazlık elbise.',
     price: 1249.9,
-    garmentTemplateId: 'tpl-elbise-01',
+    garmentTemplateId: '7e3a1c10-5d2b-4f6a-9c01-000000000002',
     variants: [
       { id: 'v-01-xs', size: 'XS', stockQuantity: 2 },
       { id: 'v-01-s', size: 'S', stockQuantity: 5 },
@@ -35,7 +35,7 @@ const mockProducts: ProductDetail[] = [
     slug: 'pileli-midi-etek',
     description: 'Yüksek bel kesimli, ince krep kumaştan hazırlanmış akışkan pileli midi etek.',
     price: 849.9,
-    garmentTemplateId: 'tpl-etek-01',
+    garmentTemplateId: '7e3a1c10-5d2b-4f6a-9c01-000000000001',
     variants: [
       { id: 'v-02-xs', size: 'XS', stockQuantity: 3 },
       { id: 'v-02-s', size: 'S', stockQuantity: 6 },
@@ -71,7 +71,7 @@ const mockProducts: ProductDetail[] = [
     slug: 'krep-elbise',
     description: 'Dökümlü krep kumaştan uzun kollu, bele oturan zarif kesimli elbise.',
     price: 1399.9,
-    garmentTemplateId: 'tpl-elbise-02',
+    garmentTemplateId: '7e3a1c10-5d2b-4f6a-9c01-000000000002',
     variants: [
       { id: 'v-04-xs', size: 'XS', stockQuantity: 1 },
       { id: 'v-04-s', size: 'S', stockQuantity: 3 },
@@ -107,7 +107,7 @@ const mockProducts: ProductDetail[] = [
     slug: 'keten-gomlek',
     description: 'Yıkanmış yumuşak keten kumaştan sedef düğmeli, mevsimlik rahat gömlek.',
     price: 749.9,
-    garmentTemplateId: 'tpl-gomlek-01',
+    garmentTemplateId: '7e3a1c10-5d2b-4f6a-9c01-000000000003',
     variants: [
       { id: 'v-06-xs', size: 'XS', stockQuantity: 2 },
       { id: 'v-06-s', size: 'S', stockQuantity: 0 },

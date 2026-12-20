@@ -1,5 +1,13 @@
 import { createBrowserRouter } from 'react-router';
 import { RequireAuth, RequireRole } from '@/features/identity';
+import {
+  CustomizeStep,
+  FabricStep,
+  MeasurementStep,
+  ModelStep,
+  RequestReceivedStep,
+  SummaryStep,
+} from '@/features/tailoring';
 import { AdminHomePage } from '@/pages/admin/AdminHomePage';
 import { AdminLayout } from '@/pages/admin/AdminLayout';
 import { CartPage } from '@/pages/storefront/CartPage';
@@ -8,6 +16,7 @@ import { CheckoutLayout } from '@/pages/storefront/CheckoutLayout';
 import { CheckoutPaymentPage } from '@/pages/storefront/CheckoutPaymentPage';
 import { CheckoutReviewPage } from '@/pages/storefront/CheckoutReviewPage';
 import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
+import { CustomDesignIndexRedirect, CustomDesignPage } from '@/pages/storefront/CustomDesignPage';
 import { DistanceSalesContractPage } from '@/pages/storefront/DistanceSalesContractPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
 import { FabricListPage } from '@/pages/storefront/FabricListPage';
@@ -36,7 +45,6 @@ export const router = createBrowserRouter([
       { path: '/urunler/:id', element: <ProductDetailPage /> },
       { path: '/kumaslar', element: <FabricListPage /> },
       { path: '/kumaslar/:id', element: <FabricDetailPage /> },
-      { path: '/ozel-dikim', element: <ComingSoonPage title="Özel Dikim" /> },
       { path: '/sepet', element: <CartPage /> },
       { path: '/giris', element: <LoginPage /> },
       { path: '/kayit', element: <RegisterPage /> },
@@ -49,6 +57,19 @@ export const router = createBrowserRouter([
           { path: '/siparislerim/:id', element: <OrderDetailPage /> },
           { path: '/odeme/sonuc', element: <PaymentResultPage /> },
           {
+            path: '/ozel-dikim',
+            element: <CustomDesignPage />,
+            children: [
+              { index: true, element: <CustomDesignIndexRedirect /> },
+              { path: 'model', element: <ModelStep /> },
+              { path: 'ozellestir', element: <CustomizeStep /> },
+              { path: 'kumas', element: <FabricStep /> },
+              { path: 'olcu', element: <MeasurementStep /> },
+              { path: 'ozet', element: <SummaryStep /> },
+              { path: 'talep-alindi/:id', element: <RequestReceivedStep /> },
+            ],
+          },
+          {
             element: <CheckoutLayout />,
             children: [
               { path: '/odeme/adres', element: <CheckoutAddressPage /> },
@@ -58,6 +79,18 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // g6-09: çizim kontrol sayfası yalnızca geliştirmede rotaya eklenir (üretim derlemesinde yok).
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: '/_gelistirme/kaliplar',
+              lazy: async () => ({
+                Component: (await import('@/pages/storefront/GarmentGalleryPage'))
+                  .GarmentGalleryPage,
+              }),
+            },
+          ]
+        : []),
       { path: '*', element: <NotFoundPage /> },
     ],
   },

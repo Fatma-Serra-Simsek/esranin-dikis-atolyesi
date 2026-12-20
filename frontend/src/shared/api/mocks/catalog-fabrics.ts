@@ -270,6 +270,11 @@ const mockFabrics: FabricDetail[] = [
   },
 ];
 
+/** Özel dikim sahte API'si teklif talebinde kumaşı buradan okur (g6-07). */
+export function findMockFabric(id: string): FabricDetail | undefined {
+  return mockFabrics.find((item) => item.id === id);
+}
+
 function toSummary(fabric: FabricDetail): FabricSummary {
   const firstImage = [...fabric.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {

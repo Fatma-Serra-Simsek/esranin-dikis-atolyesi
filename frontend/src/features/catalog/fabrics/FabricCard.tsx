@@ -52,8 +52,9 @@ export function FabricCard({ fabric, selected, onSelect }: FabricCardProps) {
       <button
         type="button"
         aria-pressed={Boolean(selected)}
+        disabled={!fabric.inStock}
         onClick={() => onSelect?.(fabric)}
-        className={sharedClassName}
+        className={cn(sharedClassName, 'disabled:cursor-not-allowed disabled:opacity-60')}
       >
         {cardContent}
       </button>

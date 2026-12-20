@@ -160,3 +160,68 @@
     @apply font-heading;
   }
 }
+
+/* g6-09: 2D kıyafet çizimi (GarmentPreview). Renkler HTML prototiptekilerdir. */
+:root {
+  --garment-line: var(--foreground);
+  --garment-plain: oklch(0.916 0 0); /* #E3E3E3, kumaş seçilmeden düz gri dolgu */
+  --garment-form: oklch(0.936 0.022 74.1); /* #F3E8DA, terzi mankeni */
+  --garment-wood: oklch(0.733 0.068 59.6); /* #C99F7E, manken ayağı */
+  --garment-lining: oklch(0.931 0.008 357.8); /* #EDE6E8, yakadan görünen iç */
+}
+
+.garment-preview :is(path, circle, rect, ellipse) {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.garment-preview [hidden] {
+  display: none;
+}
+.garment-preview .fabric {
+  fill: var(--garment-fabric, var(--garment-plain));
+  stroke: none;
+}
+.garment-preview .ol {
+  fill: none;
+  stroke: var(--garment-line);
+  stroke-width: 1.6px;
+}
+.garment-preview .se {
+  fill: none;
+  stroke: var(--garment-line);
+  stroke-width: 1.1px;
+}
+.garment-preview :is(.fo, .fl) {
+  fill: none;
+  stroke: var(--garment-line);
+  stroke-width: 0.8px;
+}
+.garment-preview .st {
+  fill: none;
+  stroke: var(--garment-line);
+  stroke-width: 0.8px;
+  stroke-dasharray: 3 2.6;
+}
+.garment-preview .in {
+  fill: var(--garment-lining);
+}
+.garment-preview .fm {
+  fill: var(--garment-form);
+  stroke: var(--garment-line);
+  stroke-width: 1.1px;
+}
+.garment-preview .wd {
+  fill: var(--garment-wood);
+  stroke: var(--garment-line);
+  stroke-width: 1.1px;
+}
+.garment-preview .bt {
+  fill: var(--card);
+  stroke: var(--garment-line);
+  stroke-width: 1.1px;
+}
+.garment-preview .dot {
+  stroke: var(--garment-line);
+  stroke-width: 1.6px;
+}
