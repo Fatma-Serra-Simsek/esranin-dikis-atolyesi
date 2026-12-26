@@ -188,7 +188,10 @@ export function MeasurementForm({
           const required = Boolean(rule?.required ?? field.isRequired) || Boolean(condition);
           const error = errors[code]?.message;
           const inputId = `measurement-${code}`;
-          const describedBy = [`${inputId}-hint`, error ? `${inputId}-error` : '']
+          const describedBy = [
+            code === 'bust' ? '' : `${inputId}-hint`,
+            error ? `${inputId}-error` : '',
+          ]
             .filter(Boolean)
             .join(' ');
 
@@ -208,7 +211,6 @@ export function MeasurementForm({
                   // 3D rehber v0.1'de yalnızca göğüs çevresindedir (g6-14); diğerlerinde cümle yazar.
                   <button
                     ref={guideButtonRef}
-                    id={`${inputId}-hint`}
                     type="button"
                     aria-haspopup="dialog"
                     onClick={() => setGuideOpen(true)}
@@ -228,7 +230,7 @@ export function MeasurementForm({
                   inputMode="decimal"
                   autoComplete="off"
                   aria-invalid={Boolean(error)}
-                  aria-describedby={describedBy}
+                  aria-describedby={describedBy || undefined}
                   aria-required={required}
                   className={cn('h-11 pr-10 text-base', error && 'border-destructive')}
                   onFocus={() => setActive(code)}
