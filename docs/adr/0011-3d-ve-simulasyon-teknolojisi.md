@@ -62,8 +62,9 @@ Sahne Unity'de hazırlanır ve sayfaya gömülür.
 ## Sonuçlar
 
 - **Olumlu:** Tek teknoloji ile ölçü rehberi, dersler ve önizleme yapılabilir.
-- **Olumsuz:** 3D parçası büyüktür; boyutu g6-13'te derleme çıktısından ölçülüp bu ADR'ye eklenecektir. O zamana kadar hedef, ana parçanın 3D paketlerini içermemesidir.
+- **Olumsuz:** 3D parçası büyüktür: 1.020,39 kB (gzip 272,24 kB). Yalnızca rehber açılınca iner; ana parça 3D paketlerini içermez ve g6-13 ile g6-14 sonunda 953,19 kB'tan 962,52 kB'a (gzip 274,72 → 277,54 kB) çıkmıştır.
 - **Takip edilecekler:**
   - Model lisansı kuralı: yalnızca CC0; gerçek kişiyi tasvir eden model yok.
-  - g6-13 ve g6-14 bittiğinde paket boyutu ve açılış süresi bu ADR'ye eklenecek.
+  - Ölçüm (26 Aralık 2026, g6-13 ve g6-14): rehberin açılışı yerel üretim derlemesinde yaklaşık 0,9 sn; yazılımsal WebGL ile ve ağ gecikmesi olmadan ölçüldü. Gerçek telefonda ölçülmedi.
+  - Uygun CC0 terzi mankeni bulunamadığı için model (444 KB) basit geometrilerden özgün üretildi ve CC0 olarak yayımlandı: `frontend/public/models/LICENSE.md`.
   - Diğer ölçüler için 3D rehber v1.0'dadır.
