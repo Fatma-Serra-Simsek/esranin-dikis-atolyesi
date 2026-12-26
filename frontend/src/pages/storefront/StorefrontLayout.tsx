@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Shield, Store, User } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { CartButton, MiniCart } from '@/features/cart';
 import { useSession } from '@/features/identity';
+import { BustGuideDialog } from '@/features/measurement';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import {
@@ -38,10 +39,18 @@ const FOOTER_LINKS = [
 const MOBILE_LINK_CLASS =
   'rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring';
 
+const DESKTOP_LINK_CLASS =
+  'rounded-sm px-1 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap uppercase lg:text-[0.8125rem] lg:tracking-[0.06em] xl:px-2 xl:tracking-[0.12em] transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring';
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function StorefrontLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const guideButtonRef = useRef<HTMLButtonElement>(null);
+  /** Rehber kapanınca odağın döneceği düğme (masaüstü bağlantısı ya da mobil menü düğmesi). */
+  const guideReturnRef = useRef<HTMLButtonElement>(null);
   const { user, isAuthenticated, hasRole, hasAnyRole, logout } = useSession();
   const navigate = useNavigate();
 
@@ -65,6 +74,7 @@ export function StorefrontLayout() {
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button
+                  ref={menuButtonRef}
                   type="button"
                   variant="ghost"
                   size="icon"
@@ -96,6 +106,18 @@ export function StorefrontLayout() {
                       {item.label}
                     </NavLink>
                   ))}
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      guideReturnRef.current = menuButtonRef.current;
+                      setMobileMenuOpen(false);
+                      setGuideOpen(true);
+                    }}
+                    className={cn(MOBILE_LINK_CLASS, 'text-left text-foreground')}
+                  >
+                    Ölçü Rehberi
+                  </button>
 
                   <div className="my-2 border-t border-border" />
 
@@ -186,22 +208,34 @@ export function StorefrontLayout() {
             </Link>
           </div>
 
-          <nav aria-label="Ana menü" className="hidden items-center gap-3 md:flex lg:gap-8">
+          <nav
+            aria-label="Ana menü"
+            className="hidden items-center gap-1 md:flex lg:gap-2 xl:gap-8"
+          >
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  cn(
-                    'rounded-sm px-2 py-2 text-[0.8125rem] font-medium tracking-[0.12em] uppercase transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring',
-                    isActive ? 'text-primary' : 'text-foreground',
-                  )
+                  cn(DESKTOP_LINK_CLASS, isActive ? 'text-primary' : 'text-foreground')
                 }
               >
                 {item.label}
               </NavLink>
             ))}
+            <button
+              ref={guideButtonRef}
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                guideReturnRef.current = guideButtonRef.current;
+                setGuideOpen(true);
+              }}
+              className={cn(DESKTOP_LINK_CLASS, 'text-foreground')}
+            >
+              Ölçü Rehberi
+            </button>
           </nav>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -276,6 +310,11 @@ export function StorefrontLayout() {
       </header>
 
       <MiniCart />
+      <BustGuideDialog
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        returnFocusRef={guideReturnRef}
+      />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 md:py-7 lg:px-8">
         <Outlet />

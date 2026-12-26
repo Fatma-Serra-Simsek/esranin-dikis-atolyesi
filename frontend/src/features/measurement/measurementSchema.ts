@@ -34,6 +34,33 @@ export function conditionalRule(
 }
 
 /**
+ * Tek bir ölçünün kuralı: zorunluluk, sayı biçimi, modelin aralığı ve en fazla bir ondalık basamak.
+ * Hata yoksa null döner. Ölçü formu ve 3D ölçü rehberi (g6-14) aynı kuralı kullanır.
+ */
+export function validateMeasurement(
+  templateCode: TemplateCode,
+  code: string,
+  raw: string,
+  condition?: { message: string },
+): string | null {
+  const name = isMeasurementCode(code) ? MEASUREMENTS[code].name : code;
+  const rule = isMeasurementCode(code) ? TEMPLATE_MEASUREMENTS[templateCode][code] : undefined;
+  const value = parseCm(raw);
+  if (value === undefined) {
+    if (condition) return condition.message;
+    return rule?.required ? `${name} boş kalamaz. Ölçüyü santimetre olarak yazın.` : null;
+  }
+  if (Number.isNaN(value)) return 'Yalnızca sayı yazın, örneğin 90 ya da 90,5.';
+  if (rule && (value < rule.min || value > rule.max)) {
+    return rangeMessage(code as MeasurementCode, rule);
+  }
+  if (Math.round(value * 10) !== value * 10) {
+    return `${name} en fazla bir ondalık basamakla yazılmalı (ör. 72,5).`;
+  }
+  return null;
+}
+
+/**
  * Ölçü formu doğrulaması (React Hook Form + Zod). Kurallar sunucudakiyle aynıdır: zorunlu ve
  * koşullu zorunlu ölçü, en fazla bir ondalık basamak, modelin aralığı ve oran kuralları.
  */
@@ -45,32 +72,19 @@ export function buildMeasurementSchema(
   return z.record(z.string(), z.string()).superRefine((values, context) => {
     const parsed: Record<string, number> = {};
     for (const code of codes) {
-      const name = isMeasurementCode(code) ? MEASUREMENTS[code].name : code;
-      const rule = isMeasurementCode(code) ? TEMPLATE_MEASUREMENTS[templateCode][code] : undefined;
-      const condition = conditionalRule(templateCode, code, optionCodes);
       const raw = values[code] ?? '';
-      const value = parseCm(raw);
-      const issue = (message: string) =>
+      const message = validateMeasurement(
+        templateCode,
+        code,
+        raw,
+        conditionalRule(templateCode, code, optionCodes),
+      );
+      if (message) {
         context.addIssue({ code: 'custom', path: [code], message });
-
-      if (value === undefined) {
-        if (condition) issue(condition.message);
-        else if (rule?.required) issue(`${name} boş kalamaz. Ölçüyü santimetre olarak yazın.`);
         continue;
       }
-      if (Number.isNaN(value)) {
-        issue('Yalnızca sayı yazın, örneğin 90 ya da 90,5.');
-        continue;
-      }
-      if (rule && (value < rule.min || value > rule.max)) {
-        issue(rangeMessage(code as MeasurementCode, rule));
-        continue;
-      }
-      if (Math.round(value * 10) !== value * 10) {
-        issue(`${name} en fazla bir ondalık basamakla yazılmalı (ör. 72,5).`);
-        continue;
-      }
-      parsed[code] = value;
+      const value = parseCm(raw);
+      if (value !== undefined) parsed[code] = value;
     }
     if (codes.includes('waist') && parsed.waist !== undefined) {
       const ratio = checkWaistRatios(parsed);
