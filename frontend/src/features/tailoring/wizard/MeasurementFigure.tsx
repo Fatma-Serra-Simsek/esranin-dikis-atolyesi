@@ -30,7 +30,7 @@ const LINES: Record<string, Line> = {
     front: 'M146 262 Q200 276 254 262',
     back: 'M146 262 Q200 251 254 262',
   },
-  'arm-length': { y: 186, anchorX: 266, front: 'M256 72 L266 300 M251 72 H261 M261 300 H271' },
+  'arm-length': { y: 226, anchorX: 266, front: 'M256 72 L266 300 M251 72 H261 M261 300 H271' },
   'shirt-length': { y: 172, anchorX: 272, front: 'M272 60 V284 M266 60 H278 M266 284 H278' },
   'skirt-length': { y: 318, anchorX: 278, front: 'M278 190 V445 M272 190 H284 M272 445 H284' },
   'shoulder-to-ankle': {
@@ -74,7 +74,7 @@ export function MeasurementFigure({
       <div ref={hostRef} className="absolute inset-0" />
       <svg
         viewBox={VIEWBOX}
-        className="absolute inset-0 size-full"
+        className="absolute inset-0 size-full overflow-visible"
         role="img"
         aria-label="Ölçülerin manken üzerindeki yerleri"
       >

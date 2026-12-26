@@ -1,0 +1,99 @@
+@startuml activity-custom-order
+' Esra'nın Dikiş Atölyesi - Aktivite diyagramı: özel dikim akışı (g6-17)
+' Kaynak: docs/raporlar/gereksinim-raporu.md Senaryo 4 ve 5;
+'         frontend/src/features/tailoring/wizard (adım adları);
+'         backend/src/EsraAtolye.Application/Tailoring/Commands (CreateCustomOrder doğrulama sırası).
+' Teslimat adresi teklif talebinde sorulmaz, ödeme adımında seçilir (20 Aralık 2026 kararı).
+' Sipariş durumlarının tamamı: state-custom-order.puml
+' PNG üretme komutu: docs/uml/README.md
+title Özel dikim akışı: tasarımdan teklif talebine
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #555555
+}
+
+|Müşteri|
+start
+:Model seç
+(elbise, etek ya da gömlek);
+
+repeat
+  repeat
+    :Özelleştir
+    (yaka, kol, boy, cep, kapama);
+    |Sistem|
+    :2D görseli güncelle;
+    |Müşteri|
+  repeat while (Başka seçim var mı?) is (evet) not (hayır)
+
+  :Kumaş seç;
+  |Sistem|
+  :Kumaşı görsele giydir;
+  :Modelin ölçülerini listele;
+  note right
+    Kayıtlı ölçü profili varsa
+    boş alanlar doldurulur.
+  end note
+
+  |Müşteri|
+  repeat
+    if (Göğüs çevresi için\nyardım gerekiyor mu?) then (evet)
+      :"Nasıl ölçülür?" ile
+      3D ölçü rehberini aç;
+    else (hayır)
+    endif
+    :Ölçü gir (cm);
+    |Sistem|
+    :Ölçüleri kontrol et
+    (aralık ve oran kuralları);
+    |Müşteri|
+    backward :Hatalı ölçüyü düzelt;
+  repeat while (Ölçüler geçerli mi?) is (hayır) not (evet)
+
+  if (Ölçülerimi profilime\nkaydet işaretli mi?) then (evet)
+    |Sistem|
+    :Ölçüleri profile kaydet;
+    |Müşteri|
+  else (hayır)
+  endif
+
+  :Özeti incele
+  (model, seçenekler, kumaş, ölçüler);
+  :Teklif iste;
+
+  |Sistem|
+  :Kumaşın satışta ve stokta olduğunu kontrol et;
+  :Tasarımı doğrula
+  (Builder: CustomDesignBuilder);
+  :Ölçüleri doğrula
+  (Strategy: IMeasurementValidationStrategy);
+  |Müşteri|
+  backward :Hatanın ait olduğu adıma dön
+  (özelleştirme, kumaş ya da ölçü);
+repeat while (Talep geçerli mi?) is (hayır) not (evet)
+
+|Sistem|
+:Özel siparişi oluştur
+(durum: AwaitingQuote, Teklif Bekliyor);
+note right
+  OZ-2026-000001 biçiminde numara,
+  ölçülerin kopyası ve ilk durum
+  geçmişi kaydı.
+end note
+fork
+  |Müşteri|
+  :Talebin alındığını gör
+  (yanıt hedefi: 24 saat);
+fork again
+  |Esra|
+  :Talebi gör;
+  :Teklif ver;
+  note right
+    Sonraki aşama (G7).
+    Teklif, onay ve ödeme
+    bu diyagramın dışındadır.
+  end note
+end fork
+stop
+@enduml
