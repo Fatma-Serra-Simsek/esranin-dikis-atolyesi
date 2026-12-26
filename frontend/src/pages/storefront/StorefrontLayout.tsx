@@ -3,7 +3,7 @@ import { ChevronDown, LogOut, Menu, Shield, Store, User } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { CartButton, MiniCart } from '@/features/cart';
 import { useSession } from '@/features/identity';
-import { BustGuideDialog } from '@/features/measurement';
+import { MeasurementGuideDialog } from '@/features/measurement';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import {
@@ -310,7 +310,7 @@ export function StorefrontLayout() {
       </header>
 
       <MiniCart />
-      <BustGuideDialog
+      <MeasurementGuideDialog
         open={guideOpen}
         onOpenChange={setGuideOpen}
         returnFocusRef={guideReturnRef}

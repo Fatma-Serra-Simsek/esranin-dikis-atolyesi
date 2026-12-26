@@ -23,8 +23,9 @@ import {
   TEMPLATE_MEASUREMENTS,
   formatCm,
   isMeasurementCode,
+  type MeasurementCode,
 } from './constants';
-import { BustGuideDialog } from './guide3d/BustGuideDialog';
+import { MeasurementGuideDialog } from './guide3d/MeasurementGuideDialog';
 import {
   buildMeasurementSchema,
   conditionalRule,
@@ -88,7 +89,8 @@ export function MeasurementForm({
   const profile = useGetMeasurementProfile({ query: { retry: false } });
   const saveProfile = useSaveMeasurementProfile();
   const [guideOpen, setGuideOpen] = useState(false);
-  const guideButtonRef = useRef<HTMLButtonElement>(null);
+  const [guideCode, setGuideCode] = useState<MeasurementCode>('bust');
+  const guideButtonRef = useRef<HTMLButtonElement | null>(null);
   const [active, setActive] = useState<string | null>(codes[0] ?? null);
 
   const {
@@ -188,10 +190,7 @@ export function MeasurementForm({
           const required = Boolean(rule?.required ?? field.isRequired) || Boolean(condition);
           const error = errors[code]?.message;
           const inputId = `measurement-${code}`;
-          const describedBy = [
-            code === 'bust' ? '' : `${inputId}-hint`,
-            error ? `${inputId}-error` : '',
-          ]
+          const describedBy = [`${inputId}-hint`, error ? `${inputId}-error` : '']
             .filter(Boolean)
             .join(' ');
 
@@ -207,22 +206,24 @@ export function MeasurementForm({
                     <span className="font-normal text-muted-foreground"> (isteğe bağlı)</span>
                   )}
                 </label>
-                {code === 'bust' ? (
-                  // 3D rehber v0.1'de yalnızca göğüs çevresindedir (g6-14); diğerlerinde cümle yazar.
+                <p id={`${inputId}-hint`} className="text-xs text-muted-foreground sm:text-sm">
+                  {condition ? condition.reason : info?.instruction}
+                </p>
+                {isMeasurementCode(code) ? (
                   <button
-                    ref={guideButtonRef}
                     type="button"
                     aria-haspopup="dialog"
-                    onClick={() => setGuideOpen(true)}
+                    aria-label={`Nasıl ölçülür? ${MEASUREMENTS[code].name}`}
+                    onClick={(event) => {
+                      guideButtonRef.current = event.currentTarget;
+                      setGuideCode(code);
+                      setGuideOpen(true);
+                    }}
                     className="block rounded-sm text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     Nasıl ölçülür?
                   </button>
-                ) : (
-                  <p id={`${inputId}-hint`} className="text-xs text-muted-foreground sm:text-sm">
-                    {condition ? condition.reason : info?.instruction}
-                  </p>
-                )}
+                ) : null}
               </div>
               <div className="relative">
                 <Input
@@ -230,7 +231,7 @@ export function MeasurementForm({
                   inputMode="decimal"
                   autoComplete="off"
                   aria-invalid={Boolean(error)}
-                  aria-describedby={describedBy || undefined}
+                  aria-describedby={describedBy}
                   aria-required={required}
                   className={cn('h-11 pr-10 text-base', error && 'border-destructive')}
                   onFocus={() => setActive(code)}
@@ -268,15 +269,21 @@ export function MeasurementForm({
       </form>
 
       {/* Pencerenin kendi formu vardır; bu yüzden ölçü formunun dışında durur. */}
-      <BustGuideDialog
+      <MeasurementGuideDialog
         open={guideOpen}
         onOpenChange={setGuideOpen}
         returnFocusRef={guideButtonRef}
         measurement={{
           templateCode,
-          value: watched.bust ?? '',
+          code: guideCode,
+          value: watched[guideCode] ?? '',
+          condition: conditionalRule(templateCode, guideCode, optionCodes),
           onUse: (value) => {
-            setValue('bust', value, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+            setValue(guideCode, value, {
+              shouldDirty: true,
+              shouldTouch: true,
+              shouldValidate: true,
+            });
             setGuideOpen(false);
           },
         }}
