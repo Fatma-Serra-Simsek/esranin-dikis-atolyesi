@@ -39,6 +39,11 @@ package "Domain.Tailoring" {
     +SyncMeasurements() : void
     +FindOption(optionId : Guid) : Result<TemplateOption>
   }
+  note left of GarmentTemplate
+    Catalog'daki Product, **GarmentTemplateId** ile
+    şablona yalnızca kimlikle bağlanır; modüller
+    arası olduğu için ok çizilmez (class-domain.puml).
+  end note
   class SkirtTemplate
   class DressTemplate
   class ShirtTemplate

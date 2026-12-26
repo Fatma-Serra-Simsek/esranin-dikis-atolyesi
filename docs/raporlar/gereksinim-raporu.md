@@ -433,21 +433,20 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 1. Sistem modelin gerektirdiği ölçüleri listeler (10d); kayıtlı ölçü profili varsa alanları doldurur.
 2. Müşteri ölçülerini santimetre olarak girer; isterse "Ölçülerimi profilime kaydet" seçeneğini işaretler.
 3. Sistem ölçüleri aralık ve oran kurallarıyla doğrular.
-4. Müşteri özeti inceler ve adres defterinden teslimat adresini seçer (10e).
+4. Müşteri özeti inceler (10e). Teslimat adresi bu adımda sorulmaz; teklif onaylandıktan sonra ödemede seçilir (06a).
 5. Müşteri "Teklif iste" düğmesine basar.
-6. Sistem talebi "Teklif Bekliyor" durumunda kaydeder; ölçüleri ve adresi o anki haliyle saklar.
+6. Sistem talebi "Teklif Bekliyor" durumunda kaydeder; ölçüleri o anki haliyle saklar.
 7. Sistem talebin alındığını ve en geç 24 saat içinde yanıt verilmesinin hedeflendiğini bildirir (12, BR-02); Esra'ya bildirim e-postası gönderir.
 
 **Alternatif akışlar**
 
 - **2a. Müşteri ölçüyü nasıl alacağını bilmiyor:** "Nasıl ölçülür?" ile 3D ölçü rehberini açar (11); v0.1'de 3D rehber göğüs çevresini kapsar.
 - **3a. Ölçü geçersiz:** Sistem hatalı ölçüyü ve nedenini gösterir (BR-09); düzeltilmeden ilerlenemez.
-- **4a. Kayıtlı adres yok:** Müşteri adres defterine yeni adres ekler.
 - **5a. Tasarım eksik (400):** Model, en az bir özelleştirme, kumaş ya da zorunlu ölçülerden biri eksikse talep gönderilmez (BR-07); sistem eksik olanı gösterir.
 
 **Son koşul:** "Teklif Bekliyor" durumunda bir özel sipariş vardır ve Esra'nın listesinde görünür. Müşteriye fiyat ya da tahmini fiyat gösterilmemiştir (BR-01).
 
-**İlgili FR'ler:** FR-1.6, FR-5.1, FR-5.2, FR-6.1, FR-6.2, FR-6.3, FR-6.4, FR-11.1, FR-12.1
+**İlgili FR'ler:** FR-5.1, FR-5.2, FR-6.1, FR-6.2, FR-6.3, FR-6.4, FR-11.1, FR-12.1
 
 #### Senaryo 6: Teklif ver
 
