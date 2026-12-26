@@ -18,3 +18,4 @@ export {
   type MeasurementFormProps,
   type MeasurementPreview,
 } from './MeasurementForm';
+export { BustGuide3D, type BustGuide3DProps } from './guide3d/BustGuide3D';
