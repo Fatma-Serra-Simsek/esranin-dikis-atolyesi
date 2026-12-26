@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import {
@@ -24,6 +24,7 @@ import {
   formatCm,
   isMeasurementCode,
 } from './constants';
+import { BustGuideDialog } from './guide3d/BustGuideDialog';
 import {
   buildMeasurementSchema,
   conditionalRule,
@@ -86,6 +87,8 @@ export function MeasurementForm({
   const queryClient = useQueryClient();
   const profile = useGetMeasurementProfile({ query: { retry: false } });
   const saveProfile = useSaveMeasurementProfile();
+  const [guideOpen, setGuideOpen] = useState(false);
+  const guideButtonRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState<string | null>(codes[0] ?? null);
 
   const {
@@ -173,78 +176,109 @@ export function MeasurementForm({
   });
 
   return (
-    <form id={id} noValidate onSubmit={(event) => void onSubmit(event)} className="space-y-1">
-      {fields.map((field) => {
-        const code = field.measurementCode;
-        const info = isMeasurementCode(code) ? MEASUREMENTS[code] : undefined;
-        const rule = isMeasurementCode(code)
-          ? TEMPLATE_MEASUREMENTS[templateCode][code]
-          : undefined;
-        const condition = conditionalRule(templateCode, code, optionCodes);
-        const required = Boolean(rule?.required ?? field.isRequired) || Boolean(condition);
-        const error = errors[code]?.message;
-        const inputId = `measurement-${code}`;
-        const describedBy = [`${inputId}-hint`, error ? `${inputId}-error` : '']
-          .filter(Boolean)
-          .join(' ');
+    <>
+      <form id={id} noValidate onSubmit={(event) => void onSubmit(event)} className="space-y-1">
+        {fields.map((field) => {
+          const code = field.measurementCode;
+          const info = isMeasurementCode(code) ? MEASUREMENTS[code] : undefined;
+          const rule = isMeasurementCode(code)
+            ? TEMPLATE_MEASUREMENTS[templateCode][code]
+            : undefined;
+          const condition = conditionalRule(templateCode, code, optionCodes);
+          const required = Boolean(rule?.required ?? field.isRequired) || Boolean(condition);
+          const error = errors[code]?.message;
+          const inputId = `measurement-${code}`;
+          const describedBy = [`${inputId}-hint`, error ? `${inputId}-error` : '']
+            .filter(Boolean)
+            .join(' ');
 
-        return (
-          <div
-            key={code}
-            className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 gap-y-1 border-b border-border py-3"
-          >
-            <div className="space-y-0.5">
-              <label htmlFor={inputId} className="text-sm font-medium text-foreground">
-                {info?.name ?? code}
-                {required ? null : (
-                  <span className="font-normal text-muted-foreground"> (isteğe bağlı)</span>
+          return (
+            <div
+              key={code}
+              className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-x-4 gap-y-1 border-b border-border py-3"
+            >
+              <div className="space-y-0.5">
+                <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+                  {info?.name ?? code}
+                  {required ? null : (
+                    <span className="font-normal text-muted-foreground"> (isteğe bağlı)</span>
+                  )}
+                </label>
+                {code === 'bust' ? (
+                  // 3D rehber v0.1'de yalnızca göğüs çevresindedir (g6-14); diğerlerinde cümle yazar.
+                  <button
+                    ref={guideButtonRef}
+                    id={`${inputId}-hint`}
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setGuideOpen(true)}
+                    className="block rounded-sm text-sm font-medium text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    Nasıl ölçülür?
+                  </button>
+                ) : (
+                  <p id={`${inputId}-hint`} className="text-xs text-muted-foreground sm:text-sm">
+                    {condition ? condition.reason : info?.instruction}
+                  </p>
                 )}
-              </label>
-              <p id={`${inputId}-hint`} className="text-xs text-muted-foreground sm:text-sm">
-                {condition ? condition.reason : info?.instruction}
-              </p>
+              </div>
+              <div className="relative">
+                <Input
+                  id={inputId}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={describedBy}
+                  aria-required={required}
+                  className={cn('h-11 pr-10 text-base', error && 'border-destructive')}
+                  onFocus={() => setActive(code)}
+                  {...register(code)}
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground"
+                >
+                  cm
+                </span>
+              </div>
+              {error ? (
+                <p
+                  id={`${inputId}-error`}
+                  role="alert"
+                  className="col-span-2 text-sm text-destructive"
+                >
+                  {error}
+                </p>
+              ) : null}
             </div>
-            <div className="relative">
-              <Input
-                id={inputId}
-                inputMode="decimal"
-                autoComplete="off"
-                aria-invalid={Boolean(error)}
-                aria-describedby={describedBy}
-                aria-required={required}
-                className={cn('h-11 pr-10 text-base', error && 'border-destructive')}
-                onFocus={() => setActive(code)}
-                {...register(code)}
-              />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted-foreground"
-              >
-                cm
-              </span>
-            </div>
-            {error ? (
-              <p
-                id={`${inputId}-error`}
-                role="alert"
-                className="col-span-2 text-sm text-destructive"
-              >
-                {error}
-              </p>
-            ) : null}
-          </div>
-        );
-      })}
+          );
+        })}
 
-      <label className="flex items-center gap-3 pt-4 text-sm">
-        <input
-          type="checkbox"
-          checked={saveToProfile}
-          onChange={(event) => onSaveToProfileChange(event.target.checked)}
-          className="size-5 rounded accent-primary"
-        />
-        Ölçülerimi profilime kaydet
-      </label>
-    </form>
+        <label className="flex items-center gap-3 pt-4 text-sm">
+          <input
+            type="checkbox"
+            checked={saveToProfile}
+            onChange={(event) => onSaveToProfileChange(event.target.checked)}
+            className="size-5 rounded accent-primary"
+          />
+          Ölçülerimi profilime kaydet
+        </label>
+      </form>
+
+      {/* Pencerenin kendi formu vardır; bu yüzden ölçü formunun dışında durur. */}
+      <BustGuideDialog
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+        returnFocusRef={guideButtonRef}
+        measurement={{
+          templateCode,
+          value: watched.bust ?? '',
+          onUse: (value) => {
+            setValue('bust', value, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+            setGuideOpen(false);
+          },
+        }}
+      />
+    </>
   );
 }
