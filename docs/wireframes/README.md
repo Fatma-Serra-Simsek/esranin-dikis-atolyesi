@@ -2,7 +2,7 @@
 
 **Figma:** [Esra Atolye – Wireframes](https://www.figma.com/design/3s1OpZhG8PodpbWuvqUXar/)
 
-- Tasarımı yapılmış ekranların (01–12, 14–16) güncel hali [docs/design/](../design/README.md) klasöründedir; o ekranların buradaki taslakları artık güncellenmez (g4-09, g5-18).
+- Tasarımı yapılmış ekranların (01–12, 14–18) güncel hali [docs/design/](../design/README.md) klasöründedir; o ekranların buradaki taslakları artık güncellenmez (g4-09, g5-18).
 - Bu klasördeki PNG'ler Figma'dan dışa aktarılmıştır. 19 Aralık 2026'dan itibaren tasarımların kaynağı HTML prototiptir ([docs/design/](../design/README.md)); taslağı olmayan yeni ekranlar doğrudan prototipte tasarlanır.
 - Taslaklarda gerçek kişi, telefon ya da adres bilgisi kullanılmaz; tüm içerik örnektir.
 - Müşteri ekranları mobil (360×800) ve masaüstü (1440×900) çizilir. Esra ve admin panelleri yalnızca masaüstüdür; mobil menü için tek örnek 14 numaradadır. Hata, boş ve yükleniyor durumları için tek örnek 24 numaradadır.
