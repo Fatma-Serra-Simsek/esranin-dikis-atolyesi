@@ -1,15 +1,24 @@
 import { Component, Suspense, lazy, useCallback, useId, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/utils';
+import { MEASUREMENTS, type MeasurementCode } from '../constants';
 
-const BustGuideScene = lazy(() => import('./BustGuideScene'));
+const MeasurementGuideScene = lazy(() => import('./MeasurementGuideScene'));
 
-const INITIAL_ANGLE = -28;
+const FRONT_ANGLE = -28;
+const BACK_ANGLE = 152;
 
-const STEPS = [
-  'Mezurayı göğsünüzün en geniş yerinden geçirin.',
-  'Mezurayı yere paralel tutun, sıkmayın.',
-  'Normal nefes alın ve değeri okuyun.',
-] as const;
+/** Mankenin açılıştaki dönüşü: mezura ilk bakışta görünür. */
+const INITIAL_ANGLES: Record<MeasurementCode, number> = {
+  bust: FRONT_ANGLE,
+  waist: FRONT_ANGLE,
+  hip: FRONT_ANGLE,
+  'shoulder-width': BACK_ANGLE,
+  'arm-length': -62,
+  neck: FRONT_ANGLE,
+  'skirt-length': 22,
+  'shoulder-to-ankle': 22,
+  'shirt-length': BACK_ANGLE,
+};
 
 function isWebGLAvailable(): boolean {
   try {
@@ -41,7 +50,8 @@ class SceneBoundary extends Component<
   }
 }
 
-export type BustGuide3DProps = {
+export type MeasurementGuide3DProps = {
+  code: MeasurementCode;
   /** Talimatın üstünde gösterilen başlık (ör. diyalog başlığı). */
   header?: ReactNode;
   /** Talimatın altında gösterilen içerik (ör. ölçü alanı). */
@@ -50,12 +60,17 @@ export type BustGuide3DProps = {
 };
 
 /**
- * Göğüs çevresi ölçü rehberi (g6-13; taslak 11): dönebilen manken ve üç adımlı talimat. 3D sahne
- * ayrı parça olarak geç yüklenir; yazılı talimat 3D olmadan da görünür.
+ * 3D ölçü rehberi (FR-6.5; taslak 11): seçilen ölçüyü gösteren dönebilen manken ve üç adımlı
+ * talimat. 3D sahne ayrı parça olarak geç yüklenir; yazılı talimat 3D olmadan da görünür.
  */
-export function BustGuide3D({ header, children, className }: BustGuide3DProps) {
+export function MeasurementGuide3D({ code, header, children, className }: MeasurementGuide3DProps) {
   const sliderId = useId();
-  const [angle, setAngle] = useState(INITIAL_ANGLE);
+  const [angle, setAngle] = useState(INITIAL_ANGLES[code]);
+  const [shownCode, setShownCode] = useState(code);
+  if (shownCode !== code) {
+    setShownCode(code);
+    setAngle(INITIAL_ANGLES[code]);
+  }
   const [ready, setReady] = useState(false);
   const [available, setAvailable] = useState(isWebGLAvailable);
   const onReady = useCallback(() => setReady(true), []);
@@ -68,13 +83,18 @@ export function BustGuide3D({ header, children, className }: BustGuide3DProps) {
             {/* Yatay sürükleme mankeni çevirir, dikey sürükleme sayfayı kaydırır. */}
             <div
               role="img"
-              aria-label="Göğüs çevresinde mezura olan manken"
+              aria-label={`${MEASUREMENTS[code].name} ölçüsünü mezurayla gösteren manken`}
               className="relative min-h-0 w-full flex-1 cursor-grab active:cursor-grabbing [&_*]:touch-pan-y!"
             >
               <div className="absolute inset-0">
                 <SceneBoundary onError={() => setAvailable(false)}>
                   <Suspense fallback={null}>
-                    <BustGuideScene angle={angle} onAngleChange={setAngle} onReady={onReady} />
+                    <MeasurementGuideScene
+                      code={code}
+                      angle={angle}
+                      onAngleChange={setAngle}
+                      onReady={onReady}
+                    />
                   </Suspense>
                 </SceneBoundary>
               </div>
@@ -115,7 +135,7 @@ export function BustGuide3D({ header, children, className }: BustGuide3DProps) {
       <div className="flex min-w-0 flex-col gap-6 p-4 pt-5 md:p-10 md:pt-8">
         {header}
         <ol className="list-decimal space-y-3 pl-6 text-base text-foreground marker:font-bold marker:text-primary">
-          {STEPS.map((step) => (
+          {MEASUREMENTS[code].steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
