@@ -198,6 +198,44 @@ public sealed class MeasurementValidationStrategyTests
         Assert.Equal([MeasurementValueRules.WaistOverHipMessage], errors["waist"]);
     }
 
+    // Bel–göğüs kuralı elbise ve gömlekte, tam sınırda ve bir adım (0,1 cm) üstünde denenir.
+    [Theory]
+    [InlineData("DRESS")]
+    [InlineData("SHIRT")]
+    public void Waist_over_bust_limit_applies_to_dress_and_shirt(string templateCode)
+    {
+        var values = new Dictionary<string, decimal>(ValidFor(templateCode)) { ["bust"] = 80m, ["waist"] = 100m, ["hip"] = 120m };
+        Assert.Empty(Create(templateCode).Validate(values));
+
+        values["waist"] = 100.1m;
+        var errors = Create(templateCode).Validate(values);
+
+        Assert.Single(errors);
+        Assert.Equal([MeasurementValueRules.WaistOverBustMessage], errors["waist"]);
+    }
+
+    // Bel–kalça kuralı (1,2 kat) kalça girilen her modelde, tam sınırda ve bir adım üstünde denenir: 85 × 1,2 = 102.
+    [Theory]
+    [InlineData("SKIRT")]
+    [InlineData("DRESS")]
+    [InlineData("SHIRT")]
+    public void Waist_over_hip_limit_applies_to_every_model_with_hip(string templateCode)
+    {
+        var values = new Dictionary<string, decimal>(ValidFor(templateCode)) { ["waist"] = 102m, ["hip"] = 85m };
+        if (templateCode != "SKIRT")
+        {
+            values["bust"] = 100m;
+        }
+
+        Assert.Empty(Create(templateCode).Validate(values));
+
+        values["waist"] = 102.1m;
+        var errors = Create(templateCode).Validate(values);
+
+        Assert.Single(errors);
+        Assert.Equal([MeasurementValueRules.WaistOverHipMessage], errors["waist"]);
+    }
+
     [Fact]
     public void Ratio_rule_applies_only_when_both_measurements_are_given()
     {

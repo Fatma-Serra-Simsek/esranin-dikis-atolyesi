@@ -11,11 +11,12 @@ type DesignStageProps = {
 
 /**
  * Adımların solundaki 2D görsel alanı (masaüstünde genişliğin %56'sı). Mobilde adım göstergesinin
- * altında 256 px yüksekliğindedir ve kaydırınca üstte sabit kalır (g5-18 tasarım kararı 3).
+ * altında 256 px yüksekliğindedir ve kaydırınca üstte sabit kalır (g5-18 tasarım kararı 3). Zemin,
+ * altından kayan içerik görünmesin diye saydam değildir.
  */
 export function DesignStage({ templateCode, selections, fabricImageUrl, note }: DesignStageProps) {
   return (
-    <div className="sticky top-14 z-20 -mx-4 h-64 bg-secondary/40 px-4 sm:-mx-6 sm:px-6 md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl md:px-6">
+    <div className="sticky top-14 z-20 -mx-4 h-64 bg-[color-mix(in_oklab,var(--secondary)_40%,var(--background))] px-4 sm:-mx-6 sm:px-6 md:top-24 md:mx-0 md:h-[calc(100svh-8rem)] md:max-h-[50rem] md:min-h-[32rem] md:rounded-2xl md:px-6">
       <div className="relative flex size-full items-center justify-center py-2">
         <GarmentPreview
           templateCode={templateCode}
