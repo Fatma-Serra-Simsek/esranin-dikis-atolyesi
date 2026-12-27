@@ -117,6 +117,13 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddSingleton<IQuoteSettings, ConfigurationQuoteSettings>();
         services.AddScoped<IFaqReader, FaqReader>();
+        services.AddOptions<AssistantOptions>()
+            .Bind(configuration.GetSection(AssistantOptions.SectionName))
+            .Validate(o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out _), "Assistant:BaseUrl geçerli bir adres olmalıdır.")
+            .Validate(o => o.FirstChunkTimeoutSeconds is >= 1 and <= 60, "Assistant:FirstChunkTimeoutSeconds 1 ile 60 arasında olmalıdır.")
+            .Validate(o => o.RateLimit.PermitLimit >= 1 && o.RateLimit.WindowSeconds >= 1, "Assistant:RateLimit değerleri 1 veya daha büyük olmalıdır.")
+            .ValidateOnStart();
+        services.AddSingleton<IAssistantSettings, ConfigurationAssistantSettings>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

@@ -16,7 +16,8 @@ public sealed class ResultExtensionsTests
         { ErrorType.NotFound, StatusCodes.Status404NotFound, "Bulunamadı" },
         { ErrorType.Conflict, StatusCodes.Status409Conflict, "Çakışma" },
         { ErrorType.Unauthorized, StatusCodes.Status401Unauthorized, "Giriş gerekli" },
-        { ErrorType.Forbidden, StatusCodes.Status403Forbidden, "Yetkisiz işlem" }
+        { ErrorType.Forbidden, StatusCodes.Status403Forbidden, "Yetkisiz işlem" },
+        { ErrorType.Unavailable, StatusCodes.Status503ServiceUnavailable, "Hizmet kullanılamıyor" }
     };
 
     private static (ObjectResult Result, ProblemDetails Problem) Map(Error error)
@@ -47,6 +48,7 @@ public sealed class ResultExtensionsTests
     [InlineData(ErrorType.Conflict)]
     [InlineData(ErrorType.Unauthorized)]
     [InlineData(ErrorType.Forbidden)]
+    [InlineData(ErrorType.Unavailable)]
     public void ToProblem_uses_error_message_as_detail_for_non_validation_errors(ErrorType type)
     {
         var (_, problem) = Map(new Error("Identity.Test", "Bu e-posta zaten kayıtlı.", type));

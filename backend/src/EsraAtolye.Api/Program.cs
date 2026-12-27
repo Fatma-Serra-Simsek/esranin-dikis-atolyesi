@@ -1,5 +1,6 @@
 using EsraAtolye.Infrastructure.Ordering;
 using System.Text;
+using EsraAtolye.Api.Assistant;
 using EsraAtolye.Api.Common;
 using EsraAtolye.Api.Identity;
 using EsraAtolye.Application;
@@ -38,7 +39,7 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
     .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()
-    .WithExposedHeaders("X-Guest-Token")));
+    .WithExposedHeaders("X-Guest-Token", "Retry-After")));
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -80,6 +81,7 @@ builder.Services.AddInfrastructure(
     builder.Environment.ContentRootPath,
     allowFakePayments: builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"),
     isTesting: builder.Environment.IsEnvironment("Testing"));
+builder.Services.AddAssistantApi();
 
 var app = builder.Build();
 
@@ -108,6 +110,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

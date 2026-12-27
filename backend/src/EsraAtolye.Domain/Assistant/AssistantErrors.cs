@@ -11,4 +11,6 @@ public static class AssistantErrors
     public static readonly Error InvalidAnswer = Error.Validation(
         "Assistant.InvalidAnswer",
         $"Yanıt boş olamaz ve en fazla {AssistantFaq.MaxAnswerLength} karakter olabilir.");
+
+    public static readonly Error Disabled = Error.Unavailable("Assistant.Disabled", "Asistan şu an kapalı.");
 }
