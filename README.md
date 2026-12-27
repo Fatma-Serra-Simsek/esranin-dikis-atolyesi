@@ -20,7 +20,7 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 │   └── ai/             # Yapay zekâ asistanı için hazır istemler
 ├── load-tests/         # Yük testleri
 ├── .github/            # PR şablonu ve CI iş akışı (workflows/ci.yml)
-├── docker-compose.yml  # Yerel PostgreSQL ve Mailpit
+├── docker-compose.yml  # Yerel PostgreSQL, Mailpit ve asistan servisi
 ├── .env.example        # docker-compose için örnek ortam değişkenleri
 ├── .editorconfig
 ├── .gitignore
@@ -37,6 +37,7 @@ Esra'nın Dikiş Atölyesi; hazır ürün satışı, özel dikim siparişi ve ö
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js](https://nodejs.org/) güncel LTS
+- [Python 3.12](https://www.python.org/downloads/) (yalnızca asistan servisini Docker'sız çalıştırmak için)
 
 Ayrıntılı kurulum adımları ekip kanalındaki "Geliştirme Ortamı Kurulum Rehberi"ndedir.
 
@@ -100,6 +101,7 @@ Ayrıntılar: [backend/README.md](backend/README.md) ve [frontend/README.md](fro
 | PostgreSQL 17 | `localhost:5432` | Veriler `pgdata` volume'ünde kalıcıdır |
 | Mailpit (SMTP) | `localhost:1025` | Uygulamanın gönderdiği e-postaları yakalar |
 | Mailpit (web) | http://localhost:8025 | Yakalanan e-postaları görüntüler |
+| Asistan servisi | http://127.0.0.1:8001 | Python (FastAPI); yalnızca API çağırır, tarayıcı doğrudan bağlanmaz |
 
 Veritabanı bağlantı bilgisi (DBeaver gibi bir istemci için):
 
@@ -129,6 +131,52 @@ Backend bu dizeyi g2-03'te `dotnet user-secrets` ile kullanacak; bağlantı dize
 | Windows: "WSL 2 installation is incomplete" / "Virtualization not enabled" | Yönetici PowerShell'de `wsl --update` çalıştırın; BIOS/UEFI'de sanallaştırmanın açık olduğunu kontrol edin. |
 | `.env`'deki şifreyi değiştirdim ama bağlanamıyorum | PostgreSQL şifreyi yalnızca ilk kurulumda okur. Veriyi silmek sorun değilse `docker compose down -v` ve `docker compose up -d`. |
 | `dotnet restore` var olmayan bir paket klasöründen (ör. DevExpress) söz ediyor | `backend/nuget.config` bunu engeller; komutu `backend/` klasöründe çalıştırdığınızdan emin olun. |
+
+## Asistan servisi
+
+Sohbet penceresinin yanıtlarını üreten ayrı Python 3.12 + FastAPI servisi (`assistant/`, G8). Tarayıcı bu servise doğrudan bağlanmaz; yalnızca .NET API `http://127.0.0.1:8001` adresinden çağırır. Servis veritabanına bağlanmaz: SSS kayıtlarını ve konuşma geçmişini her istekte API gönderir.
+
+| Uç | Ne yapar |
+| --- | --- |
+| `GET /health` | `{"status":"ok"}` |
+| `POST /chat` | `{message, history, faqs}` alır, yanıtı Server-Sent Events akışı olarak döner (`event: done` ile biter) |
+
+### Ortam değişkenleri
+
+`assistant/.env.example` dosyasını `assistant/.env` olarak kopyalayın. `.env` git'e girmez.
+
+| Değişken | Değer |
+| --- | --- |
+| `ASSISTANT_PROVIDER` | `fake` (anahtarsız sahte yanıtlar; varsayılan, CI ve testler) ya da `gemini` |
+| `GEMINI_API_KEY` | Gemini API anahtarı (yalnızca `gemini` için). Anahtarı yalnızca `assistant/.env` dosyasına yazın |
+| `GEMINI_MODEL` | Model adı (varsayılan `gemini-2.5-flash`) |
+| `LOG_LEVEL` | `INFO`, `DEBUG`, `WARNING` |
+
+### Docker ile
+
+```bash
+docker compose up -d assistant
+curl http://127.0.0.1:8001/health
+```
+
+`assistant/.env` yoksa servis sahte sağlayıcıyla açılır.
+
+### Docker'sız
+
+```bash
+cd assistant
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+cp .env.example .env               # Windows PowerShell: Copy-Item .env.example .env
+uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Deneme: `curl -N -X POST http://127.0.0.1:8001/chat -H "Content-Type: application/json" -d '{"message":"Merhaba"}'`
+
+Kontroller (CI'daki `assistant` işiyle aynı): `ruff check .`, `ruff format --check .`, `pytest`.
+
+Paket sürümleri `requirements.txt` (çalışma zamanı) ve `requirements-dev.txt` (geliştirme) dosyalarında sabittir. Yeni paket takım liderinin onayıyla eklenir.
 
 ## Çalışma kuralları
 
