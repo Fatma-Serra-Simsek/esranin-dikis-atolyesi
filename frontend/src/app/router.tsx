@@ -16,6 +16,7 @@ import { CheckoutLayout } from '@/pages/storefront/CheckoutLayout';
 import { CheckoutPaymentPage } from '@/pages/storefront/CheckoutPaymentPage';
 import { CheckoutReviewPage } from '@/pages/storefront/CheckoutReviewPage';
 import { CustomDesignIndexRedirect, CustomDesignPage } from '@/pages/storefront/CustomDesignPage';
+import { CustomOrderDetailPage } from '@/pages/storefront/CustomOrderDetailPage';
 import { DistanceSalesContractPage } from '@/pages/storefront/DistanceSalesContractPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
 import { FabricListPage } from '@/pages/storefront/FabricListPage';
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/siparislerim', element: <MyOrdersPage /> },
           { path: '/siparislerim/:id', element: <OrderDetailPage /> },
+          { path: '/siparislerim/ozel/:id', element: <CustomOrderDetailPage /> },
           { path: '/odeme/sonuc', element: <PaymentResultPage /> },
           {
             path: '/ozel-dikim',

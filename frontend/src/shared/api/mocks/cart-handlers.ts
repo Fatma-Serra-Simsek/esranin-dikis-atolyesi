@@ -1,7 +1,14 @@
 import { http, HttpResponse } from 'msw';
-import type { AddCartItemRequest, Cart, CartItem, UpdateCartItemRequest } from '../generated/model';
+import type {
+  AddCartItemRequest,
+  AddCustomOrderToCartRequest,
+  Cart,
+  CartItem,
+  UpdateCartItemRequest,
+} from '../generated/model';
 import { parseMockToken } from './authHandlers';
 import { findMockVariant } from './catalog-products';
+import { customOrderLineName, latestQuote, readCustomOrderStore } from './custom-order-store';
 import { getMockShippingSettings } from './workshop-shipping-handlers';
 
 // Sepet sahte API'si (g5-09). Durum tutar ve sayfa yenilenince kaybolmasın diye
@@ -12,7 +19,11 @@ const GUEST_TOKEN_HEADER = 'X-Guest-Token';
 const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 10;
 
-type StoredCartItem = { id: string; productVariantId: string; quantity: number };
+// G7'de özel dikim satırı eklendi (kind CustomOrder). kind'ı olmayan eski kayıt hazır üründür.
+type StoredCartItem =
+  | { id: string; kind?: 'Product'; productVariantId: string; quantity: number }
+  | { id: string; kind: 'CustomOrder'; customOrderId: string; quantity: 1 };
+type StoredProductItem = Extract<StoredCartItem, { productVariantId: string }>;
 type StoredCart = { id: string; items: StoredCartItem[]; updatedAt: string };
 type CartStore = Record<string, StoredCart>;
 
@@ -74,9 +85,44 @@ function emptyCart(): StoredCart {
   return { id: crypto.randomUUID(), items: [], updatedAt: new Date().toISOString() };
 }
 
+function isProductItem(item: StoredCartItem): item is StoredProductItem {
+  return item.kind !== 'CustomOrder';
+}
+
+/**
+ * Özel dikim satırı (g7-09): adet 1, birim fiyat son teklif, ad "Özel dikim: Elbise (OZ-…)",
+ * görsel yok (ön yüz GarmentPreview çizer). Sipariş artık Approved değilse satır sepet okunurken
+ * düşer (G5'te satıştan kalkan ürün gibi).
+ */
+function toCustomOrderLine(
+  item: Extract<StoredCartItem, { kind: 'CustomOrder' }>,
+): CartItem | null {
+  const order = readCustomOrderStore().orders.find((entry) => entry.id === item.customOrderId);
+  const quote = order ? latestQuote(order) : undefined;
+  if (!order || order.status !== 'Approved' || !quote) return null;
+  return {
+    id: item.id,
+    kind: 'CustomOrder',
+    productVariantId: null,
+    customOrderId: order.id,
+    productId: null,
+    productName: customOrderLineName(order),
+    size: null,
+    imageUrl: null,
+    unitPrice: quote.price,
+    quantity: 1,
+    lineTotal: quote.price,
+  };
+}
+
 export function toCartDto(cart: StoredCart): Cart {
   const items: CartItem[] = [];
   for (const item of cart.items) {
+    if (!isProductItem(item)) {
+      const line = toCustomOrderLine(item);
+      if (line) items.push(line);
+      continue;
+    }
     const found = findMockVariant(item.productVariantId);
     if (!found) continue;
     const { product, variant } = found;
@@ -188,7 +234,9 @@ export const cartHandlers = [
     }
 
     const cart = store[owner.key] ?? emptyCart();
-    const existing = cart.items.find((item) => item.productVariantId === found.variant.id);
+    const existing = cart.items
+      .filter(isProductItem)
+      .find((item) => item.productVariantId === found.variant.id);
     const target = (existing?.quantity ?? 0) + quantity;
     if (target > MAX_QUANTITY) {
       return validationProblem('quantity', 'Bir üründen en fazla 10 adet ekleyebilirsiniz.');
@@ -220,6 +268,9 @@ export const cartHandlers = [
     if (!cart || !owner || !item) {
       return problem(404, 'Bulunamadı', 'Sepet kalemi bulunamadı.', 'Cart.ItemNotFound');
     }
+    if (!isProductItem(item)) {
+      return validationProblem('quantity', 'Özel dikim satırının adedi değiştirilemez.');
+    }
 
     const stock = findMockVariant(item.productVariantId)?.variant.stockQuantity ?? 0;
     if ((body.quantity as number) > stock) {
@@ -246,6 +297,55 @@ export const cartHandlers = [
     return respond(cart);
   }),
 
+  // g7-09: onaylanan özel siparişi sepete ekler. Misafir sepetine eklenmez (giriş gerekir).
+  http.post('*/api/cart/custom-orders', async ({ request }) => {
+    const user = parseMockToken(request.headers.get('Authorization'));
+    if (!user) {
+      return problem(401, 'Yetkisiz', 'Bu işlem için giriş yapmalısınız.', 'Auth.Unauthorized');
+    }
+    const body = (await request.json().catch(() => ({}))) as Partial<AddCustomOrderToCartRequest>;
+    const order = readCustomOrderStore().orders.find(
+      (entry) => entry.id === body.customOrderId && entry.userId === user.id,
+    );
+    if (!order) {
+      return problem(
+        404,
+        'Bulunamadı',
+        'Özel sipariş bulunamadı.',
+        'Tailoring.CustomOrderNotFound',
+      );
+    }
+    if (order.status !== 'Approved') {
+      return problem(
+        409,
+        'Çakışma',
+        'Yalnızca onaylanmış özel sipariş sepete eklenebilir.',
+        'Cart.CustomOrderNotApproved',
+      );
+    }
+
+    const store = readStore();
+    const cart = store[userKey(user.id)] ?? emptyCart();
+    if (cart.items.some((item) => !isProductItem(item) && item.customOrderId === order.id)) {
+      return problem(
+        409,
+        'Çakışma',
+        'Bu özel sipariş zaten sepetinizde.',
+        'Cart.CustomOrderAlreadyInCart',
+      );
+    }
+    cart.items.push({
+      id: crypto.randomUUID(),
+      kind: 'CustomOrder',
+      customOrderId: order.id,
+      quantity: 1,
+    });
+    cart.updatedAt = new Date().toISOString();
+    store[userKey(user.id)] = cart;
+    writeStore(store);
+    return respond(cart);
+  }),
+
   http.post('*/api/cart/merge', ({ request }) => {
     const user = parseMockToken(request.headers.get('Authorization'));
     if (!user) {
@@ -263,10 +363,11 @@ export const cartHandlers = [
     }
 
     const userCart = store[userKey(user.id)] ?? emptyCart();
-    for (const guestItem of guestCart.items) {
-      const existing = userCart.items.find(
-        (item) => item.productVariantId === guestItem.productVariantId,
-      );
+    // Misafir sepetinde özel dikim satırı olmaz (giriş gerekir); yalnızca hazır ürünler birleşir.
+    for (const guestItem of guestCart.items.filter(isProductItem)) {
+      const existing = userCart.items
+        .filter(isProductItem)
+        .find((item) => item.productVariantId === guestItem.productVariantId);
       if (existing) {
         existing.quantity = Math.min(MAX_QUANTITY, existing.quantity + guestItem.quantity);
       } else {

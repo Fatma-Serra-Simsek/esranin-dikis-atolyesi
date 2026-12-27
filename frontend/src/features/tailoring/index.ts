@@ -65,3 +65,5 @@ export {
   customOrderNextStep,
 } from './workshop/customOrderTransitions';
 export { WorkshopCustomOrderTable } from './workshop/WorkshopCustomOrderTable';
+export { CustomOrderProgress } from './customer/CustomOrderProgress';
+export { CustomerQuoteCard, type CustomerQuoteCardProps } from './customer/CustomerQuoteCard';

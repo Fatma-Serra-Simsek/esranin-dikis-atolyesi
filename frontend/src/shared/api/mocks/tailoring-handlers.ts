@@ -11,6 +11,7 @@ import type {
 import { findMockFabric } from './catalog-fabrics';
 import { currentUserId, problem, unauthorized } from './checkout-handlers';
 import {
+  latestQuote,
   readCustomOrderStore,
   toCustomOrderDetail,
   toCustomOrderSummary,
@@ -346,4 +347,59 @@ export const tailoringHandlers = [
     }
     return HttpResponse.json(toCustomOrderDetail(order));
   }),
+  // g7-09: müşterinin teklifi onaylaması ve reddetmesi (kurallar g7-02 ile aynı).
+  http.post('*/api/custom-orders/:id/approve', ({ request, params }) => {
+    const userId = currentUserId(request);
+    if (!userId) return unauthorized();
+    const store = readCustomOrderStore();
+    const order = store.orders.find((item) => item.id === params.id && item.userId === userId);
+    if (!order) return customOrderNotFound();
+    if (order.status !== 'Quoted') return quoteTransitionConflict();
+    const quote = latestQuote(order);
+    if (!quote || new Date(quote.validUntil).getTime() <= Date.now()) {
+      return problem(
+        409,
+        'Çakışma',
+        "Teklifin süresi doldu; Esra'dan yeni teklif isteyin.",
+        'Tailoring.QuoteExpired',
+      );
+    }
+    changeStatus(order, 'Approved');
+    writeCustomOrderStore(store);
+    return HttpResponse.json(toCustomOrderDetail(order));
+  }),
+
+  http.post('*/api/custom-orders/:id/reject', ({ request, params }) => {
+    const userId = currentUserId(request);
+    if (!userId) return unauthorized();
+    const store = readCustomOrderStore();
+    const order = store.orders.find((item) => item.id === params.id && item.userId === userId);
+    if (!order) return customOrderNotFound();
+    if (order.status !== 'Quoted') return quoteTransitionConflict();
+    changeStatus(order, 'Rejected');
+    writeCustomOrderStore(store);
+    return HttpResponse.json(toCustomOrderDetail(order));
+  }),
 ];
+
+function customOrderNotFound() {
+  return problem(404, 'Bulunamadı', 'Özel sipariş bulunamadı.', 'Tailoring.CustomOrderNotFound');
+}
+
+function quoteTransitionConflict() {
+  return problem(
+    409,
+    'Çakışma',
+    'Bu teklif artık onaylanamaz ya da reddedilemez.',
+    'Tailoring.InvalidStatusTransition',
+  );
+}
+
+function changeStatus(order: StoredCustomOrder, status: StoredCustomOrder['status']): void {
+  order.statusHistory.push({
+    fromStatus: order.status,
+    toStatus: status,
+    changedAt: new Date().toISOString(),
+  });
+  order.status = status;
+}
