@@ -35,6 +35,7 @@ import { FabricsPage } from '@/pages/workshop/FabricsPage';
 import { OrdersPage } from '@/pages/workshop/OrdersPage';
 import { ProductsPage } from '@/pages/workshop/ProductsPage';
 import { QuoteRequestsPage } from '@/pages/workshop/QuoteRequestsPage';
+import { ShippingSettingsPage } from '@/pages/workshop/ShippingSettingsPage';
 import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
 import { WorkshopLayout } from '@/pages/workshop/WorkshopLayout';
 
@@ -118,6 +119,7 @@ export const router = createBrowserRouter([
       { path: 'teklifler', element: <QuoteRequestsPage /> },
       { path: 'ozel-siparis/:id', element: <WorkshopCustomOrderDetailPage /> },
       { path: 'siparisler', element: <OrdersPage /> },
+      { path: 'kargo', element: <ShippingSettingsPage /> },
     ],
   },
   {

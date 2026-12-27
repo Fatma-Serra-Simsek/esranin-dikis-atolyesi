@@ -41,3 +41,4 @@ export { invalidateWorkshopOrderQueries, statusChangeErrorMessage } from './work
 export { TrackingNoDialog } from './workshop/TrackingNoDialog';
 export { WorkshopOrderSheet } from './workshop/WorkshopOrderSheet';
 export { WorkshopOrderTable } from './workshop/WorkshopOrderTable';
+export { ShippingSettingsForm } from './workshop/ShippingSettingsForm';

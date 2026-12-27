@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import type {
   CreateQuoteRequest,
-  CurrentUser,
   CustomOrderStatus,
   Quote,
   UpdateCustomOrderStatusRequest,
@@ -9,8 +8,6 @@ import type {
   WorkshopCustomOrderPage,
   WorkshopCustomOrderSummary,
 } from '../generated/model';
-import { parseMockToken } from './authHandlers';
-import { problem, unauthorized } from './checkout-handlers';
 import {
   readCustomOrderStore,
   toCustomOrderDetail,
@@ -19,7 +16,7 @@ import {
   type StoredCustomOrder,
 } from './custom-order-store';
 import { findMockCustomer } from './mock-seed';
-import { validationProblem } from './measurement-handlers';
+import { isTwoDecimals, problem, requireWorkshop, validationProblem } from './workshop-common';
 
 // Esra paneli özel sipariş sahte API'si (g7-06): teklif talepleri, ayrıntı, teklif verme ve durum
 // değiştirme. G6'daki özel sipariş deposunu kullanır; kurallar g7-01 ve g7-03 ile aynıdır.
@@ -55,18 +52,6 @@ const ALLOWED_TRANSITIONS: Partial<Record<CustomOrderStatus, CustomOrderStatus[]
   Shipped: ['Completed'],
 };
 
-export function forbidden() {
-  return problem(403, 'Yetkisiz erişim', 'Bu işlem için yetkiniz yok.', 'Auth.Forbidden');
-}
-
-/** WorkshopOnly politikası: Workshop ya da Admin rolü. Değilse 401 ya da 403 yanıtı döner. */
-export function requireWorkshop(request: Request): CurrentUser | Response {
-  const user = parseMockToken(request.headers.get('Authorization'));
-  if (!user) return unauthorized();
-  if (!user.roles.some((role) => role === 'Workshop' || role === 'Admin')) return forbidden();
-  return user;
-}
-
 export function invalidTransition(detail = 'Bu durumdan istenen duruma geçilemez.') {
   return problem(409, 'Çakışma', detail, 'Tailoring.InvalidStatusTransition');
 }
@@ -97,10 +82,6 @@ function toWorkshopSummary(order: StoredCustomOrder): WorkshopCustomOrderSummary
     customerName: customerOf(order).fullName,
     trackingNo: order.trackingNo ?? null,
   };
-}
-
-function isTwoDecimals(value: number): boolean {
-  return Math.abs(Math.round(value * 100) - value * 100) < 1e-6;
 }
 
 function validateQuote(body: Partial<CreateQuoteRequest>): Record<string, string[]> {

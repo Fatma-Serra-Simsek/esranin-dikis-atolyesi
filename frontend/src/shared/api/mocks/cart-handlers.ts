@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type { AddCartItemRequest, Cart, CartItem, UpdateCartItemRequest } from '../generated/model';
 import { parseMockToken } from './authHandlers';
 import { findMockVariant } from './catalog-products';
+import { getMockShippingSettings } from './workshop-shipping-handlers';
 
 // Sepet sahte API'si (g5-09). Durum tutar ve sayfa yenilenince kaybolmasın diye
 // localStorage'da saklanır. Kurallar backend'deki Cart domain'i ile aynıdır.
@@ -10,8 +11,6 @@ const STORAGE_KEY = 'esra.mock.carts';
 const GUEST_TOKEN_HEADER = 'X-Guest-Token';
 const MIN_QUANTITY = 1;
 const MAX_QUANTITY = 10;
-const SHIPPING_FEE = 90;
-const FREE_SHIPPING_THRESHOLD = 1500;
 
 type StoredCartItem = { id: string; productVariantId: string; quantity: number };
 type StoredCart = { id: string; items: StoredCartItem[]; updatedAt: string };
@@ -41,9 +40,14 @@ export function roundMoney(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/**
+ * Bir gönderimin kargo ücreti (g5-04). Ücret ve eşik g7-08'deki sahte kargo ayarından okunur;
+ * ayar yoksa G5'teki sabitler (90,00 TL, eşik 1.500,00 TL). Eşik boşsa ücretsiz kargo yoktur.
+ */
 export function calculateShippingFee(subtotal: number): number {
   if (subtotal <= 0) return 0;
-  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
+  const { shippingFee, freeShippingThreshold } = getMockShippingSettings();
+  return freeShippingThreshold !== null && subtotal >= freeShippingThreshold ? 0 : shippingFee;
 }
 
 function problem(status: number, title: string, detail: string, code: string) {

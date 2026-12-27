@@ -19,6 +19,7 @@ const NAV_ITEMS = [
   { to: '/panel/kumaslar', label: 'Kumaş Yönetimi', end: false },
   { to: '/panel/teklifler', label: 'Teklif Talepleri', end: false },
   { to: '/panel/siparisler', label: 'Siparişler', end: false },
+  { to: '/panel/kargo', label: 'Kargo', end: false },
 ] as const;
 
 const NAV_LINK_CLASS =
@@ -112,6 +113,7 @@ export function WorkshopLayout() {
       '/panel/kumaslar': 'Kumaş yönetimi · Esra paneli',
       '/panel/teklifler': 'Teklifler · Esra paneli',
       '/panel/siparisler': 'Siparişler · Esra paneli',
+      '/panel/kargo': 'Kargo ayarları · Esra paneli',
     };
     const title = titles[location.pathname];
     if (title) {

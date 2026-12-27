@@ -8,20 +8,15 @@ import type {
 } from '../generated/model';
 import { increaseMockStock } from './catalog-products';
 import {
-  problem,
   readOrderingStore,
   toOrderDetail,
   writeOrderingStore,
   type StoredOrder,
 } from './checkout-handlers';
 import { readCustomOrderStore } from './custom-order-store';
-import { validationProblem } from './measurement-handlers';
 import { findMockCustomer } from './mock-seed';
-import {
-  onCustomOrderStatusChange,
-  requireWorkshop,
-  validateTrackingNo,
-} from './workshop-tailoring-handlers';
+import { problem, requireWorkshop, validationProblem } from './workshop-common';
+import { onCustomOrderStatusChange, validateTrackingNo } from './workshop-tailoring-handlers';
 
 // Esra paneli sipariş sahte API'si (g7-07). G5'teki sahte sipariş deposunu kullanır; kurallar
 // g7-03 ile aynıdır. Sahte API'de iade her zaman başarılı sayılır (Fake sağlayıcı).
