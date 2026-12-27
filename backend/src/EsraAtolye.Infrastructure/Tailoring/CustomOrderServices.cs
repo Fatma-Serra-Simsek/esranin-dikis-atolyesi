@@ -229,3 +229,24 @@ internal sealed class CustomOrderNumberGenerator(AppDbContext dbContext, TimePro
         return $"OZ-{year:D4}-{nextValue:D6}";
     }
 }
+
+/// <summary>Panel özeti için özel sipariş sayıları (g7-11).</summary>
+internal sealed class CustomOrderCounts(AppDbContext dbContext) : ICustomOrderCounts
+{
+    private static readonly CustomOrderStatus[] InProduction =
+        [CustomOrderStatus.Paid, CustomOrderStatus.Cutting, CustomOrderStatus.Sewing];
+
+    public async Task<CustomOrderCountsDto> GetWorkshopCountsAsync(CancellationToken cancellationToken = default)
+    {
+        var counts = await dbContext.Set<CustomOrder>()
+            .AsNoTracking()
+            .Where(o => o.Status == CustomOrderStatus.AwaitingQuote || InProduction.Contains(o.Status))
+            .GroupBy(o => o.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var awaitingQuote = counts.Where(c => c.Status == CustomOrderStatus.AwaitingQuote).Sum(c => c.Count);
+        var inProduction = counts.Where(c => c.Status != CustomOrderStatus.AwaitingQuote).Sum(c => c.Count);
+        return new CustomOrderCountsDto(awaitingQuote, inProduction);
+    }
+}

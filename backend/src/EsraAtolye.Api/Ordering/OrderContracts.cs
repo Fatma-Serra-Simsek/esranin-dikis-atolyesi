@@ -174,3 +174,14 @@ public sealed record ShippingSettingsResponse(decimal ShippingFee, decimal? Free
 }
 
 public sealed record UpdateShippingSettingsRequest(decimal ShippingFee, decimal? FreeShippingThreshold);
+
+/// <summary>Sözleşmedeki WorkshopSummary (g7-11).</summary>
+public sealed record WorkshopSummaryResponse(
+    int PendingQuoteCount,
+    int OrdersToPrepareCount,
+    int LowStockProductCount,
+    int LowStockFabricCount)
+{
+    public static WorkshopSummaryResponse FromDto(EsraAtolye.Application.Ordering.Workshop.WorkshopSummaryDto dto) =>
+        new(dto.PendingQuoteCount, dto.OrdersToPrepareCount, dto.LowStockProductCount, dto.LowStockFabricCount);
+}

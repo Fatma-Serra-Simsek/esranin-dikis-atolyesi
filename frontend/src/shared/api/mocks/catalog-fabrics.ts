@@ -275,6 +275,11 @@ export function findMockFabric(id: string): FabricDetail | undefined {
   return mockFabrics.find((item) => item.id === id);
 }
 
+/** Panel özeti (g7-11): stoğu eşikte ya da altında (metre) olan kumaş sayısı. Sahte veride hepsi aktiftir. */
+export function countLowStockMockFabrics(fabricMeters: number): number {
+  return mockFabrics.filter((fabric) => fabric.stockMeters <= fabricMeters).length;
+}
+
 function toSummary(fabric: FabricDetail): FabricSummary {
   const firstImage = [...fabric.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {
