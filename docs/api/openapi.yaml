@@ -1184,6 +1184,8 @@ paths:
       description: |-
         Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
 
+        Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
+
         **Gerekli rol:** Workshop veya Admin.
       parameters:
       - name: status
@@ -3705,6 +3707,7 @@ components:
         price:
           allOf:
           - $ref: '#/components/schemas/Money'
+          description: Kargo hariç ürün fiyatı; kargo sepette hesaplanır. 0'dan büyük, en fazla 1.000.000, iki ondalık.
           example: 2150.0
         deliveryDays:
           type: integer
