@@ -241,6 +241,12 @@ export function findMockVariant(
   return undefined;
 }
 
+/** Panelde hazır ürün iptalinde düşen stok sahte veride geri eklenir (g7-07). */
+export function increaseMockStock(variantId: string, quantity: number): void {
+  const found = findMockVariant(variantId);
+  if (found) found.variant.stockQuantity += quantity;
+}
+
 function toSummary(product: ProductDetail): ProductSummary {
   const firstImage = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {

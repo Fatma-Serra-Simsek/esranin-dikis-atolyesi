@@ -15,7 +15,6 @@ import { CheckoutAddressPage } from '@/pages/storefront/CheckoutAddressPage';
 import { CheckoutLayout } from '@/pages/storefront/CheckoutLayout';
 import { CheckoutPaymentPage } from '@/pages/storefront/CheckoutPaymentPage';
 import { CheckoutReviewPage } from '@/pages/storefront/CheckoutReviewPage';
-import { ComingSoonPage } from '@/pages/storefront/ComingSoonPage';
 import { CustomDesignIndexRedirect, CustomDesignPage } from '@/pages/storefront/CustomDesignPage';
 import { DistanceSalesContractPage } from '@/pages/storefront/DistanceSalesContractPage';
 import { FabricDetailPage } from '@/pages/storefront/FabricDetailPage';
@@ -33,6 +32,7 @@ import { RegisterPage } from '@/pages/storefront/RegisterPage';
 import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
 import { CustomOrderDetailPage as WorkshopCustomOrderDetailPage } from '@/pages/workshop/CustomOrderDetailPage';
 import { FabricsPage } from '@/pages/workshop/FabricsPage';
+import { OrdersPage } from '@/pages/workshop/OrdersPage';
 import { ProductsPage } from '@/pages/workshop/ProductsPage';
 import { QuoteRequestsPage } from '@/pages/workshop/QuoteRequestsPage';
 import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
@@ -117,7 +117,7 @@ export const router = createBrowserRouter([
       { path: 'kumaslar', element: <FabricsPage /> },
       { path: 'teklifler', element: <QuoteRequestsPage /> },
       { path: 'ozel-siparis/:id', element: <WorkshopCustomOrderDetailPage /> },
-      { path: 'siparisler', element: <ComingSoonPage title="Siparişler" /> },
+      { path: 'siparisler', element: <OrdersPage /> },
     ],
   },
   {

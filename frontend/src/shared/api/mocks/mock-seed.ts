@@ -1,6 +1,10 @@
 import type {
   CurrentUser,
   CustomOrderStatus,
+  OrderItem,
+  OrderStatus,
+  ShippingAddress,
+  ShippingMode,
   CustomOrderStatusChange,
   MeasurementValue,
   OptionGroup,
@@ -9,6 +13,8 @@ import type {
   TemplateCode,
 } from '../generated/model';
 import { findMockUser } from './authHandlers';
+import { findMockVariant } from './catalog-products';
+import type { StoredOrder } from './checkout-handlers';
 import type { StoredCustomOrder } from './custom-order-store';
 
 // G7 sahte API'lerinin örnek verisi. Panel ekranları (teklifler, siparişler) ve müşterinin
@@ -299,4 +305,240 @@ export function seedCustomOrders(): StoredCustomOrder[] {
   return inputs.map(buildSeedCustomOrder);
 }
 
-export const SEED = { FABRICS, HOUR, DAY };
+function address(fullName: string, district: string): ShippingAddress {
+  return {
+    fullName,
+    phone: '+90 555 000 00 99',
+    city: 'İstanbul',
+    district,
+    addressLine: 'Örnek Mah. Atölye Sk. No:12 D:4',
+  };
+}
+
+const ADDRESSES = {
+  a: address('Örnek Müşteri', 'Kadıköy'),
+  b: address('Örnek Müşteri B', 'Beşiktaş'),
+  c: address('Örnek Müşteri C', 'Üsküdar'),
+  d: address('Örnek Müşteri D', 'Şişli'),
+  e: address('Örnek Müşteri E', 'Bakırköy'),
+};
+
+/**
+ * Ödenmiş örnek özel siparişler (g7-07). Her biri seedOrders()'daki bir siparişin kalemidir;
+ * teslimat adresi ödemede siparişten kopyalanmış sayılır.
+ */
+export function seedPaidCustomOrders(): StoredCustomOrder[] {
+  const quoted = (price: number, days: number) => ({
+    price,
+    deliveryDays: days,
+    agoMs: 4 * DAY,
+    validForMs: -1 * DAY,
+  });
+  const inputs: SeedCustomOrderInput[] = [
+    {
+      key: '907',
+      number: 907,
+      userId: SEED_CUSTOMER_IDS.b,
+      template: 'DRESS',
+      fabric: FABRICS.bejKeten,
+      createdAgoMs: 5 * DAY,
+      quote: quoted(2320, 14),
+      steps: [
+        { status: 'Approved', agoMs: 3 * DAY },
+        { status: 'Paid', agoMs: 1 * DAY },
+      ],
+      shippingAddress: ADDRESSES.b,
+    },
+    {
+      key: '908',
+      number: 908,
+      userId: SEED_CUSTOMER_IDS.d,
+      template: 'DRESS',
+      fabric: FABRICS.yesilViskon,
+      createdAgoMs: 9 * DAY,
+      quote: quoted(2150, 14),
+      steps: [
+        { status: 'Approved', agoMs: 7 * DAY },
+        { status: 'Paid', agoMs: 6 * DAY },
+        { status: 'Cutting', agoMs: 4 * DAY },
+        { status: 'Sewing', agoMs: 2 * DAY },
+      ],
+      shippingAddress: ADDRESSES.d,
+    },
+    {
+      key: '909',
+      number: 909,
+      userId: SEED_CUSTOMER_IDS.e,
+      template: 'SKIRT',
+      fabric: FABRICS.lacivertKrep,
+      createdAgoMs: 15 * DAY,
+      quote: quoted(1560, 10),
+      steps: [
+        { status: 'Approved', agoMs: 13 * DAY },
+        { status: 'Paid', agoMs: 12 * DAY },
+        { status: 'Cutting', agoMs: 10 * DAY },
+        { status: 'Sewing', agoMs: 6 * DAY },
+        { status: 'Shipped', agoMs: 1 * DAY },
+      ],
+      trackingNo: 'ORNEK654321',
+      shippingAddress: ADDRESSES.e,
+    },
+    {
+      key: '910',
+      number: 910,
+      userId: SEED_CUSTOMER_IDS.a,
+      template: 'SHIRT',
+      fabric: FABRICS.beyazPoplin,
+      createdAgoMs: 4 * DAY,
+      quote: quoted(1750, 12),
+      steps: [
+        { status: 'Approved', agoMs: 2 * DAY },
+        { status: 'Paid', agoMs: 6 * HOUR },
+      ],
+      shippingAddress: ADDRESSES.a,
+    },
+  ];
+  return inputs.map(buildSeedCustomOrder);
+}
+
+function productItem(variantId: string, quantity = 1): OrderItem {
+  const found = findMockVariant(variantId);
+  const unitPrice = found?.product.price ?? 0;
+  return {
+    kind: 'Product',
+    productVariantId: variantId,
+    customOrderId: null,
+    productName: found?.product.name ?? 'Ürün',
+    size: found?.variant.size ?? null,
+    unitPrice,
+    quantity,
+    lineTotal: Math.round(unitPrice * quantity * 100) / 100,
+  };
+}
+
+function customItem(key: string, number: number, templateName: string, price: number): OrderItem {
+  return {
+    kind: 'CustomOrder',
+    productVariantId: null,
+    customOrderId: seedCustomOrderId(key),
+    productName: `Özel dikim: ${templateName} (OZ-2026-${String(number).padStart(6, '0')})`,
+    size: null,
+    unitPrice: price,
+    quantity: 1,
+    lineTotal: price,
+  };
+}
+
+type SeedOrderInput = {
+  number: number;
+  userId: string;
+  status: OrderStatus;
+  shippingMode: ShippingMode;
+  items: OrderItem[];
+  /** Siparişin verildiği andaki ayarla hesaplanmış kargo ücreti (gönderim başına 90,00 TL). */
+  shippingFee: number;
+  createdAgoMs: number;
+  trackingNo?: string;
+  shippingAddress: ShippingAddress;
+};
+
+function buildSeedOrder(input: SeedOrderInput): StoredOrder {
+  const subtotal =
+    Math.round(input.items.reduce((sum, item) => sum + item.lineTotal, 0) * 100) / 100;
+  return {
+    id: `0e000000-0000-4000-8000-${String(input.number).padStart(12, '0')}`,
+    userId: input.userId,
+    cartCleared: true,
+    orderNo: `ES-2026-${String(input.number).padStart(6, '0')}`,
+    status: input.status,
+    shippingMode: input.shippingMode,
+    items: input.items,
+    subtotal,
+    shippingFee: input.shippingFee,
+    total: Math.round((subtotal + input.shippingFee) * 100) / 100,
+    shippingAddress: input.shippingAddress,
+    trackingNo: input.trackingNo ?? null,
+    createdAt: at(-input.createdAgoMs),
+  };
+}
+
+/** Panelin Siparişler ekranı için örnek ödenmiş siparişler (g7-07). */
+export function seedOrders(): StoredOrder[] {
+  const inputs: SeedOrderInput[] = [
+    // Separate: hazır ürün gönderimi 849,90 TL (kargo 90,00), özel dikim 2.320,00 TL (ücretsiz).
+    {
+      number: 901,
+      userId: SEED_CUSTOMER_IDS.b,
+      status: 'Paid',
+      shippingMode: 'Separate',
+      items: [productItem('v-02-s'), customItem('907', 907, 'Elbise', 2320)],
+      shippingFee: 90,
+      createdAgoMs: 1 * DAY,
+      shippingAddress: ADDRESSES.b,
+    },
+    // Together: hazır ürünler dikimdeki özel siparişi bekler.
+    {
+      number: 902,
+      userId: SEED_CUSTOMER_IDS.d,
+      status: 'Paid',
+      shippingMode: 'Together',
+      items: [productItem('v-01-m'), customItem('908', 908, 'Elbise', 2150)],
+      shippingFee: 0,
+      createdAgoMs: 6 * DAY,
+      shippingAddress: ADDRESSES.d,
+    },
+    {
+      number: 903,
+      userId: SEED_CUSTOMER_IDS.c,
+      status: 'Preparing',
+      shippingMode: 'Together',
+      items: [productItem('v-03-s')],
+      shippingFee: 90,
+      createdAgoMs: 2 * DAY,
+      shippingAddress: ADDRESSES.c,
+    },
+    {
+      number: 904,
+      userId: SEED_CUSTOMER_IDS.a,
+      status: 'Shipped',
+      shippingMode: 'Together',
+      items: [productItem('v-02-m')],
+      shippingFee: 90,
+      createdAgoMs: 5 * DAY,
+      trackingNo: 'ORNEK123456',
+      shippingAddress: ADDRESSES.a,
+    },
+    // Yalnızca özel dikim: panelin Hazır ürün listesinde görünmez.
+    {
+      number: 905,
+      userId: SEED_CUSTOMER_IDS.e,
+      status: 'Paid',
+      shippingMode: 'Together',
+      items: [customItem('909', 909, 'Etek', 1560)],
+      shippingFee: 0,
+      createdAgoMs: 12 * DAY,
+      shippingAddress: ADDRESSES.e,
+    },
+    {
+      number: 906,
+      userId: SEED_CUSTOMER_IDS.a,
+      status: 'Cancelled',
+      shippingMode: 'Together',
+      items: [productItem('v-12-m')],
+      shippingFee: 90,
+      createdAgoMs: 10 * DAY,
+      shippingAddress: ADDRESSES.a,
+    },
+    {
+      number: 907,
+      userId: SEED_CUSTOMER_IDS.a,
+      status: 'Paid',
+      shippingMode: 'Together',
+      items: [productItem('v-02-m'), customItem('910', 910, 'Gömlek', 1750)],
+      shippingFee: 0,
+      createdAgoMs: 6 * HOUR,
+      shippingAddress: ADDRESSES.a,
+    },
+  ];
+  return inputs.map(buildSeedOrder);
+}

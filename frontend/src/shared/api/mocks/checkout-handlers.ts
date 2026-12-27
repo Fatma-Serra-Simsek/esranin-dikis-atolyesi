@@ -11,6 +11,7 @@ import type {
 import { parseMockToken } from './authHandlers';
 import { clearMockUserCart, getMockUserCart, toCartDto } from './cart-handlers';
 import { findMockVariant } from './catalog-products';
+import { applySeedOnce, seedOrders } from './mock-seed';
 
 // Adres ve checkout sahte API'si (g5-11). Durum tutar; sayfa yenilenince kaybolmasın diye
 // localStorage'da saklanır. Adres kuralları backend'deki Address domain'i (g5-02) ile aynıdır.
@@ -30,13 +31,18 @@ type OrderingStore = {
 };
 
 export function readOrderingStore(): OrderingStore {
+  let store: OrderingStore = { addresses: {}, orders: [], sequence: 0 };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as OrderingStore;
+    if (raw) store = JSON.parse(raw) as OrderingStore;
   } catch {
     // Bozuk ya da erişilemeyen kayıt yok sayılır.
   }
-  return { addresses: {}, orders: [], sequence: 0 };
+  // G7 örnek siparişleri (panelin Siparişler ekranı boş açılmasın diye) bir kez eklenir.
+  if (applySeedOnce('g7-orders', () => store.orders.push(...seedOrders()))) {
+    writeOrderingStore(store);
+  }
+  return store;
 }
 
 export function writeOrderingStore(store: OrderingStore): void {

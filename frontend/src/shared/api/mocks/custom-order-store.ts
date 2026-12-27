@@ -1,5 +1,5 @@
 import type { CustomOrderDetail, CustomOrderSummary, Quote } from '../generated/model';
-import { applySeedOnce, seedCustomOrders } from './mock-seed';
+import { applySeedOnce, seedCustomOrders, seedPaidCustomOrders } from './mock-seed';
 
 // Özel siparişlerin sahte deposu (g6-07'de tailoring-handlers.ts içindeydi; G7'de panel, sepet ve
 // checkout sahte API'leri de kullandığı için ayrı dosyaya alındı). Durum localStorage'da tutulur.
@@ -18,9 +18,11 @@ export function readCustomOrderStore(): CustomOrderStore {
     // Bozuk ya da erişilemeyen kayıt yok sayılır.
   }
   // G7 örnek verisi (panel ve müşteri ekranları boş açılmasın diye) bir kez eklenir.
-  if (applySeedOnce('g7-custom-orders', () => store.orders.push(...seedCustomOrders()))) {
-    writeCustomOrderStore(store);
-  }
+  const seeded = [
+    applySeedOnce('g7-custom-orders', () => store.orders.push(...seedCustomOrders())),
+    applySeedOnce('g7-paid-custom-orders', () => store.orders.push(...seedPaidCustomOrders())),
+  ];
+  if (seeded.some(Boolean)) writeCustomOrderStore(store);
   return store;
 }
 

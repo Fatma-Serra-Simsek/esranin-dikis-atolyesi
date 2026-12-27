@@ -59,3 +59,9 @@ export { MeasurementList } from './custom-order/MeasurementList';
 export { StatusHistoryList } from './custom-order/StatusHistoryList';
 export { QuoteForm } from './workshop/QuoteForm';
 export { QuoteRequestTable } from './workshop/QuoteRequestTable';
+export {
+  WORKSHOP_ORDER_CUSTOM_STATUSES,
+  canCancelCustomOrder,
+  customOrderNextStep,
+} from './workshop/customOrderTransitions';
+export { WorkshopCustomOrderTable } from './workshop/WorkshopCustomOrderTable';
