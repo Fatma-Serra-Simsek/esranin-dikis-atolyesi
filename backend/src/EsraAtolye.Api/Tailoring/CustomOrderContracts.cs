@@ -107,3 +107,60 @@ public sealed record CustomOrderPageResponse(
     public static CustomOrderPageResponse FromDto(PagedResult<CustomOrderSummaryDto> paged) =>
         new(paged.Items.Select(CustomOrderSummaryResponse.FromDto).ToArray(), paged.Page, paged.PageSize, paged.TotalCount);
 }
+
+public sealed record CreateQuoteRequest(decimal Price, int DeliveryDays, string? Note);
+
+public sealed record UpdateCustomOrderStatusRequest(string? Status, string? TrackingNo);
+
+public sealed record WorkshopCustomerResponse(Guid Id, string FullName, string Email, string? Phone)
+{
+    public static WorkshopCustomerResponse FromDto(WorkshopCustomerDto dto) => new(dto.Id, dto.FullName, dto.Email, dto.Phone);
+}
+
+/// <summary>WorkshopCustomOrderDetail: CustomOrderDetail alanları ve customer (sözleşmede allOf).</summary>
+public sealed record WorkshopCustomOrderDetailResponse(
+    Guid Id,
+    string OrderNo,
+    string Status,
+    CustomDesignResponse Design,
+    IReadOnlyList<MeasurementValueResponse> Measurements,
+    CustomOrderShippingAddressResponse? ShippingAddress,
+    string? TrackingNo,
+    IReadOnlyList<QuoteResponse> Quotes,
+    IReadOnlyList<CustomOrderStatusChangeResponse> StatusHistory,
+    DateTimeOffset CreatedAt,
+    WorkshopCustomerResponse Customer)
+{
+    public static WorkshopCustomOrderDetailResponse FromDto(WorkshopCustomOrderDetailDto dto)
+    {
+        var o = CustomOrderDetailResponse.FromDto(dto.Order);
+        return new(
+            o.Id, o.OrderNo, o.Status, o.Design, o.Measurements, o.ShippingAddress, o.TrackingNo, o.Quotes, o.StatusHistory, o.CreatedAt,
+            WorkshopCustomerResponse.FromDto(dto.Customer));
+    }
+}
+
+public sealed record WorkshopCustomOrderSummaryResponse(
+    Guid Id,
+    string OrderNo,
+    string Status,
+    string TemplateName,
+    string FabricName,
+    decimal? LatestQuotePrice,
+    DateTimeOffset CreatedAt,
+    string CustomerName,
+    string? TrackingNo)
+{
+    public static WorkshopCustomOrderSummaryResponse FromDto(WorkshopCustomOrderSummaryDto dto) =>
+        new(dto.Id, dto.OrderNo, dto.Status.ToString(), dto.TemplateName, dto.FabricName, dto.LatestQuotePrice, dto.CreatedAt, dto.CustomerName, dto.TrackingNo);
+}
+
+public sealed record WorkshopCustomOrderPageResponse(
+    IReadOnlyList<WorkshopCustomOrderSummaryResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount)
+{
+    public static WorkshopCustomOrderPageResponse FromDto(PagedResult<WorkshopCustomOrderSummaryDto> paged) =>
+        new(paged.Items.Select(WorkshopCustomOrderSummaryResponse.FromDto).ToArray(), paged.Page, paged.PageSize, paged.TotalCount);
+}
