@@ -40,6 +40,10 @@ internal static class OrderEmailTemplates
         html.Append($"<p><strong>Ara Toplam:</strong> {Encode(FormatTry(order.Subtotal))}<br/>");
         html.Append($"<strong>Kargo:</strong> {Encode(FormatTry(order.ShippingFee))}<br/>");
         html.Append($"<strong>Genel Toplam:</strong> {Encode(FormatTry(order.Total))}</p>");
+        if (ShippingModeText(order) is { } modeText)
+        {
+            html.Append($"<p><strong>Gönderim:</strong> {Encode(modeText)}</p>");
+        }
 
         var addr = order.ShippingAddress;
         html.Append("<h3>Teslimat Adresi</h3>");
@@ -62,6 +66,10 @@ internal static class OrderEmailTemplates
         text.AppendLine($"Ara Toplam: {FormatTry(order.Subtotal)}");
         text.AppendLine($"Kargo: {FormatTry(order.ShippingFee)}");
         text.AppendLine($"Genel Toplam: {FormatTry(order.Total)}");
+        if (ShippingModeText(order) is { } modeTextPlain)
+        {
+            text.AppendLine($"Gönderim: {modeTextPlain}");
+        }
         text.AppendLine();
         text.AppendLine("Teslimat Adresi:");
         text.AppendLine(addr.FullName);
@@ -114,6 +122,21 @@ internal static class OrderEmailTemplates
         text.AppendLine($"Esra paneli: {panelUrl}");
 
         return new EmailContent(subject, html.ToString(), text.ToString());
+    }
+
+    /// <summary>Siparişte hem hazır ürün hem özel dikim varsa seçilen gönderim türü (g7-05).</summary>
+    private static string? ShippingModeText(OrderDetailDto order)
+    {
+        var hasCustom = order.Items.Any(i => i.Kind == EsraAtolye.Domain.Ordering.OrderItemKind.CustomOrder);
+        var hasProduct = order.Items.Any(i => i.Kind == EsraAtolye.Domain.Ordering.OrderItemKind.Product);
+        if (!hasCustom || !hasProduct)
+        {
+            return null;
+        }
+
+        return order.ShippingMode == EsraAtolye.Domain.Ordering.ShippingMode.Separate
+            ? "Hazır ürünler önce gelsin (iki ayrı kargo)"
+            : "Hepsi birlikte gelsin (hazır ürünler özel dikimle birlikte gönderilir)";
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);
