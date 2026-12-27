@@ -74,7 +74,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 - [ ] 2. bölümdeki Esra geri bildirimi.
 - [ ] GitHub secret scanning sonucunun 3. bölüme yazılması.
 - [ ] #44'ün ve bu PR'ın birleşmesi.
-- [ ] 10d, 11 ve 11b tasarımlarının 9 ölçülü rehbere göre güncellenmesi (nerede yapılacağına takım lideri karar verir).
+- [ ] 10d, 11 ve 11b tasarımlarını 9 ölçülü rehbere göre güncelleyen #46'nın birleşmesi.
 - [ ] #42'de yazılan 8 ölçünün adım metinlerini Esra'nın kontrol etmesi.
 - [ ] Gereksinim raporundaki Senaryo 7 hâlâ "Öde" düğmesini anlatıyor; onaylanan teklif artık sepete eklenir (17 Aralık kararı). G7'de düzeltilmeli.
 - [ ] G7'den önce netleşmesi gereken tasarım konuları ([docs/design/README.md](../design/README.md)).
