@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
+import { CustomOrderThumbnail } from '@/features/tailoring';
 import type { CartItem } from '@/shared/api/generated/model';
 import { formatPrice } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/utils';
+import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { ImageWithFallback } from '@/shared/ui/image-with-fallback';
 import {
@@ -47,6 +49,18 @@ export function CartLineItem({ item }: CartLineItemProps) {
   };
 
   const productLink = item.productId ? `/urunler/${item.productId}` : undefined;
+
+  if (item.kind === 'CustomOrder' && item.customOrderId) {
+    return (
+      <CustomOrderLine
+        item={item}
+        customOrderId={item.customOrderId}
+        isPending={isPending}
+        message={message}
+        onRemove={remove}
+      />
+    );
+  }
 
   return (
     <li
@@ -117,6 +131,81 @@ export function CartLineItem({ item }: CartLineItemProps) {
             </Button>
           </div>
           <Button type="button" variant="secondary" size="sm" disabled={isPending} onClick={remove}>
+            Sil
+          </Button>
+        </div>
+      </div>
+
+      {message ? (
+        <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+          {message}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+/**
+ * Özel dikim satırı (g7-10; taslak 05): görsel GarmentPreview, adet seçici ve beden yok (adet her
+ * zaman 1), "Ayrıntı" özel sipariş sayfasını açar, kaldırma çalışır.
+ */
+function CustomOrderLine({
+  item,
+  customOrderId,
+  isPending,
+  message,
+  onRemove,
+}: {
+  item: CartItem;
+  customOrderId: string;
+  isPending: boolean;
+  message: string | null;
+  onRemove: () => void;
+}) {
+  return (
+    <li
+      aria-busy={isPending}
+      className={cn(
+        'rounded-xl border border-border bg-card p-3 transition-opacity sm:p-4',
+        isPending && 'pointer-events-none opacity-60',
+      )}
+    >
+      <div className="flex items-center gap-3 sm:gap-4">
+        <CustomOrderThumbnail
+          customOrderId={customOrderId}
+          className="size-15 shrink-0 rounded-lg sm:size-21"
+        />
+
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="line-clamp-2 text-[0.9375rem] font-medium sm:text-base">
+              {item.productName}
+            </p>
+            <Badge variant="accent">Özel dikim</Badge>
+          </div>
+          <p className="text-xs text-muted-foreground sm:text-sm">
+            Kendi ölçülerinize göre dikilir · 1 adet
+          </p>
+          <p className="text-sm font-semibold text-primary sm:text-base">
+            {formatPrice(item.lineTotal)}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <Link
+            to={`/siparislerim/ozel/${customOrderId}`}
+            className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            aria-label={`${item.productName} ayrıntısı`}
+          >
+            Ayrıntı
+          </Link>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={isPending}
+            onClick={onRemove}
+          >
             Sil
           </Button>
         </div>

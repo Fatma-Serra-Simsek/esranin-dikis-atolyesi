@@ -9,8 +9,15 @@ import type {
   PaymentInitResponse,
 } from '../generated/model';
 import { parseMockToken } from './authHandlers';
-import { clearMockUserCart, getMockUserCart, toCartDto } from './cart-handlers';
+import {
+  clearMockUserCart,
+  dropUnavailableCustomOrders,
+  getMockUserCart,
+  toCartDto,
+} from './cart-handlers';
 import { findMockVariant } from './catalog-products';
+import { readCustomOrderStore, writeCustomOrderStore } from './custom-order-store';
+import { applySeedOnce, seedOrders } from './mock-seed';
 
 // Adres ve checkout sahte API'si (g5-11). Durum tutar; sayfa yenilenince kaybolmasın diye
 // localStorage'da saklanır. Adres kuralları backend'deki Address domain'i (g5-02) ile aynıdır.
@@ -30,13 +37,18 @@ type OrderingStore = {
 };
 
 export function readOrderingStore(): OrderingStore {
+  let store: OrderingStore = { addresses: {}, orders: [], sequence: 0 };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as OrderingStore;
+    if (raw) store = JSON.parse(raw) as OrderingStore;
   } catch {
     // Bozuk ya da erişilemeyen kayıt yok sayılır.
   }
-  return { addresses: {}, orders: [], sequence: 0 };
+  // G7 örnek siparişleri (panelin Siparişler ekranı boş açılmasın diye) bir kez eklenir.
+  if (applySeedOnce('g7-orders', () => store.orders.push(...seedOrders()))) {
+    writeOrderingStore(store);
+  }
+  return store;
 }
 
 export function writeOrderingStore(store: OrderingStore): void {
@@ -248,12 +260,23 @@ export const checkoutHandlers = [
       return problem(404, 'Bulunamadı', 'Adres bulunamadı.', 'Ordering.AddressNotFound');
     }
 
+    // g7-02 kuralı: özel dikim satırı kullanıcının ve Approved olmalı; değilse satır sepetten düşer.
+    if (dropUnavailableCustomOrders(userId)) {
+      return problem(
+        409,
+        'Çakışma',
+        'Sepetinizdeki özel dikim artık satın alınamıyor; sepetten çıkarıldı.',
+        'Ordering.CustomOrderUnavailable',
+      );
+    }
+
     const storedCart = getMockUserCart(userId);
     const cart = storedCart ? toCartDto(storedCart) : undefined;
     if (!cart || cart.items.length === 0) {
       return problem(409, 'Çakışma', 'Sepetiniz boş.', 'Ordering.CartEmpty');
     }
     for (const item of cart.items) {
+      if (item.kind === 'CustomOrder') continue;
       const stock = item.productVariantId
         ? (findMockVariant(item.productVariantId)?.variant.stockQuantity ?? 0)
         : 0;
@@ -272,6 +295,11 @@ export const checkoutHandlers = [
       .filter((order) => order.userId === userId && order.status === 'PendingPayment')
       .forEach((order) => (order.status = 'Cancelled'));
 
+    // Gönderim seçeneği: boş ya da null ise Together; sepette geçerli olmayan seçenek de Together sayılır.
+    const option =
+      cart.shippingOptions.find((entry) => entry.mode === (body.shippingMode ?? 'Together')) ??
+      cart.shippingOptions[0];
+
     store.sequence += 1;
     const now = new Date();
     const order: StoredOrder = {
@@ -280,7 +308,7 @@ export const checkoutHandlers = [
       cartCleared: false,
       orderNo: `ES-${now.getFullYear()}-${String(store.sequence).padStart(6, '0')}`,
       status: 'Paid',
-      shippingMode: 'Together',
+      shippingMode: option.mode,
       items: cart.items.map((item) => ({
         kind: item.kind,
         productVariantId: item.productVariantId,
@@ -292,8 +320,8 @@ export const checkoutHandlers = [
         lineTotal: item.lineTotal,
       })),
       subtotal: cart.subtotal,
-      shippingFee: cart.shippingFee,
-      total: cart.total,
+      shippingFee: option.shippingFee,
+      total: option.total,
       shippingAddress: {
         fullName: address.fullName,
         phone: address.phone,
@@ -306,6 +334,7 @@ export const checkoutHandlers = [
     };
     store.orders.push(order);
     writeOrderingStore(store);
+    markCustomOrdersPaid(order);
 
     const response: PaymentInitResponse = {
       orderId: order.id,
@@ -353,6 +382,29 @@ export const checkoutHandlers = [
     return HttpResponse.json(toOrderDetail(order));
   }),
 ];
+
+/**
+ * Sahte API'de sipariş checkout anında ödenmiş sayılır; satırdaki özel siparişler de Paid olur ve
+ * siparişin teslimat adresi özel siparişe kopyalanır (g7-02'deki ICustomOrderPayment karşılığı).
+ */
+function markCustomOrdersPaid(order: StoredOrder): void {
+  const customIds = order.items
+    .filter((item) => item.kind === 'CustomOrder' && item.customOrderId)
+    .map((item) => item.customOrderId as string);
+  if (customIds.length === 0) return;
+  const store = readCustomOrderStore();
+  for (const custom of store.orders) {
+    if (!customIds.includes(custom.id) || custom.status !== 'Approved') continue;
+    custom.statusHistory.push({
+      fromStatus: custom.status,
+      toStatus: 'Paid',
+      changedAt: order.createdAt,
+    });
+    custom.status = 'Paid';
+    custom.shippingAddress = { ...order.shippingAddress };
+  }
+  writeCustomOrderStore(store);
+}
 
 export function toOrderDetail(order: StoredOrder): OrderDetail {
   const { userId: _userId, cartCleared: _cartCleared, ...detail } = order;

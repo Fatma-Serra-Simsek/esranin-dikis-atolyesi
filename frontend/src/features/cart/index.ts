@@ -11,6 +11,7 @@ export { MiniCartProvider } from './MiniCartProvider';
 export { cartQueryKey, useCart } from './useCart';
 export {
   getCartErrorMessage,
+  useAddCustomOrderToCart,
   useAddToCart,
   useRemoveFromCart,
   useUpdateCartItemQuantity,

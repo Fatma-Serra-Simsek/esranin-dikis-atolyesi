@@ -118,7 +118,7 @@ export function RequestReceivedStep() {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button asChild size="lg" className="flex-1">
-            <Link to="/siparislerim">Siparişlerim</Link>
+            <Link to="/siparislerim?sekme=ozel-dikim">Siparişlerim</Link>
           </Button>
           <Button asChild size="lg" variant="outline" className="flex-1">
             <Link to="/urunler">Alışverişe devam et</Link>

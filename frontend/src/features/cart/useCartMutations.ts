@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useAddCartItem,
+  useAddCustomOrderToCart as useAddCustomOrderToCartMutation,
   useRemoveCartItem,
   useUpdateCartItem,
 } from '@/shared/api/generated/cart/cart';
@@ -16,6 +17,12 @@ function useSetCartData() {
 export function useAddToCart() {
   const setCart = useSetCartData();
   return useAddCartItem({ mutation: { onSuccess: setCart } });
+}
+
+/** Onaylanan özel siparişi sepete ekler (g7-09; addCustomOrderToCart). */
+export function useAddCustomOrderToCart() {
+  const setCart = useSetCartData();
+  return useAddCustomOrderToCartMutation({ mutation: { onSuccess: setCart } });
 }
 
 export function useUpdateCartItemQuantity() {
