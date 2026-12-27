@@ -16,6 +16,7 @@ Diyagramların kaynağı bu klasördeki `.puml` (PlantUML) dosyalarıdır. PNG'l
 | [state-custom-order.puml](state-custom-order.puml) | [state-custom-order.png](state-custom-order.png) | g6-18 |
 | [class-tailoring.puml](class-tailoring.puml) | [class-tailoring.png](class-tailoring.png) | g6-19 |
 | [activity-custom-order.puml](activity-custom-order.puml) | [activity-custom-order.png](activity-custom-order.png) | g6-17 |
+| [seq-quote.puml](seq-quote.puml) | [seq-quote.png](seq-quote.png) | g7-13 |
 
 Bir `.puml` dosyasında birden fazla `@startuml <ad>` bloğu varsa her blok `<ad>.png` adıyla ayrı bir görüntü üretir.
 
