@@ -35,6 +35,9 @@ public static class ResultExtensions
             ErrorType.Forbidden => (StatusCodes.Status403Forbidden,
                 "https://tools.ietf.org/html/rfc9110#section-15.5.4", "Yetkisiz işlem",
                 "Bu işlem için yetkiniz yok."),
+            ErrorType.Unavailable => (StatusCodes.Status503ServiceUnavailable,
+                "https://tools.ietf.org/html/rfc9110#section-15.6.4", "Hizmet kullanılamıyor",
+                "Bu hizmet şu an kullanılamıyor."),
             _ => (StatusCodes.Status500InternalServerError,
                 "https://tools.ietf.org/html/rfc9110#section-15.6.1", "Sunucu hatası",
                 "Beklenmeyen bir hata oluştu.")

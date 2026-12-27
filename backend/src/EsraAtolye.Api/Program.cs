@@ -1,10 +1,12 @@
 using EsraAtolye.Infrastructure.Ordering;
 using System.Text;
+using EsraAtolye.Api.Assistant;
 using EsraAtolye.Api.Common;
 using EsraAtolye.Api.Identity;
 using EsraAtolye.Application;
 using EsraAtolye.Application.Identity;
 using EsraAtolye.Infrastructure;
+using EsraAtolye.Infrastructure.Assistant.Seed;
 using EsraAtolye.Infrastructure.Catalog.Seed;
 using EsraAtolye.Infrastructure.Common.Persistence;
 using EsraAtolye.Infrastructure.Identity;
@@ -37,7 +39,7 @@ builder.Services.AddCors(options => options.AddPolicy(FrontendCorsPolicy, policy
     .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()
-    .WithExposedHeaders("X-Guest-Token")));
+    .WithExposedHeaders("X-Guest-Token", "Retry-After")));
 
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
@@ -79,6 +81,7 @@ builder.Services.AddInfrastructure(
     builder.Environment.ContentRootPath,
     allowFakePayments: builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"),
     isTesting: builder.Environment.IsEnvironment("Testing"));
+builder.Services.AddAssistantApi();
 
 var app = builder.Build();
 
@@ -91,6 +94,7 @@ if (app.Environment.IsDevelopment())
     await CatalogSeeder.SeedAsync(app.Services, app.Environment.ContentRootPath);
     await TailoringSeeder.SeedAsync(app.Services);
     await ShippingSettingsSeeder.SeedAsync(app.Services);
+    await AssistantSeeder.SeedAsync(app.Services);
 }
 
 var storageRoot = CatalogSeeder.ResolveStorageRoot(app.Configuration, app.Environment.ContentRootPath);
@@ -106,6 +110,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

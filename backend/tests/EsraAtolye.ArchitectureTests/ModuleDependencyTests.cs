@@ -3,7 +3,7 @@ using NetArchTest.Rules;
 
 namespace EsraAtolye.ArchitectureTests;
 
-/// <summary>Tailoring ve Measurement, başka bir modülün Infrastructure sınıflarını kullanmaz (g6-22).</summary>
+/// <summary>Tailoring, Measurement ve Assistant, başka bir modülün Infrastructure sınıflarını kullanmaz (g6-22).</summary>
 public sealed class ModuleDependencyTests
 {
     private const string InfrastructureNamespace = "EsraAtolye.Infrastructure";
@@ -39,6 +39,7 @@ public sealed class ModuleDependencyTests
         {
             data.Add("Tailoring", layer);
             data.Add("Measurement", layer);
+            data.Add("Assistant", layer);
         }
 
         return data;
