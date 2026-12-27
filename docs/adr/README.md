@@ -15,6 +15,7 @@ ADR (Architecture Decision Record), önemli bir mimari kararı bağlamı, değer
 | ADR-007 | [Özel sipariş yaşam döngüsü](0007-siparis-yasam-dongusu.md) | Kabul edildi | 2026-12-20 |
 | ADR-008 | [Tasarım görselleştirme (2D)](0008-tasarim-gorsellestirme.md) | Kabul edildi | 2026-12-20 |
 | ADR-009 | [Kimlik doğrulama](0009-kimlik-dogrulama.md) | Kabul edildi | 2026-12-12 |
+| ADR-010 | [Asistan servisinin konumu](0010-asistan-servisinin-konumu.md) | Kabul edildi | 2026-12-27 |
 | ADR-011 | [3D ve simülasyon teknolojisi](0011-3d-ve-simulasyon-teknolojisi.md) | Kabul edildi | 2026-12-20 |
 | ADR-012 | [Modüller arası iletişim](0012-moduller-arasi-iletisim.md) | Kabul edildi | 2026-12-18 |
 | ADR-013 | [Modül haritası](0013-modul-haritasi.md) | Kabul edildi | 2026-12-07 |
