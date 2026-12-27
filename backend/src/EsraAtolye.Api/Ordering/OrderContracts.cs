@@ -98,3 +98,79 @@ public sealed record OrderDetailResponse(
             dto.TrackingNo,
             dto.CreatedAt);
 }
+
+public sealed record UpdateOrderStatusRequest(string? Status, string? TrackingNo);
+
+public sealed record WorkshopOrderSummaryResponse(
+    Guid Id,
+    string OrderNo,
+    string Status,
+    decimal Total,
+    int ItemCount,
+    IReadOnlyList<string> ProductNames,
+    DateTimeOffset CreatedAt,
+    string CustomerName,
+    string? TrackingNo,
+    string ShippingMode,
+    bool WaitingForCustomOrder)
+{
+    public static WorkshopOrderSummaryResponse FromDto(EsraAtolye.Application.Ordering.Workshop.WorkshopOrderSummaryDto dto) =>
+        new(
+            dto.Order.Id,
+            dto.Order.OrderNo,
+            dto.Order.Status.ToString(),
+            dto.Order.Total,
+            dto.Order.ItemCount,
+            dto.Order.ProductNames,
+            dto.Order.CreatedAt,
+            dto.CustomerName,
+            dto.TrackingNo,
+            dto.ShippingMode.ToString(),
+            dto.WaitingForCustomOrder);
+}
+
+public sealed record WorkshopOrderPageResponse(
+    IReadOnlyList<WorkshopOrderSummaryResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount)
+{
+    public static WorkshopOrderPageResponse FromDto(PagedResult<EsraAtolye.Application.Ordering.Workshop.WorkshopOrderSummaryDto> paged) =>
+        new(paged.Items.Select(WorkshopOrderSummaryResponse.FromDto).ToArray(), paged.Page, paged.PageSize, paged.TotalCount);
+}
+
+public sealed record WorkshopOrderCustomerResponse(Guid Id, string FullName, string Email, string? Phone);
+
+/// <summary>WorkshopOrderDetail: OrderDetail alanları, waitingForCustomOrder ve customer (sözleşmede allOf).</summary>
+public sealed record WorkshopOrderDetailResponse(
+    Guid Id,
+    string OrderNo,
+    string Status,
+    string ShippingMode,
+    IReadOnlyList<OrderItemResponse> Items,
+    decimal Subtotal,
+    decimal ShippingFee,
+    decimal Total,
+    ShippingAddressResponse ShippingAddress,
+    string? TrackingNo,
+    DateTimeOffset CreatedAt,
+    bool WaitingForCustomOrder,
+    WorkshopOrderCustomerResponse Customer)
+{
+    public static WorkshopOrderDetailResponse FromDto(EsraAtolye.Application.Ordering.Workshop.WorkshopOrderDetailDto dto)
+    {
+        var o = OrderDetailResponse.FromDto(dto.Order);
+        return new(
+            o.Id, o.OrderNo, o.Status, o.ShippingMode, o.Items, o.Subtotal, o.ShippingFee, o.Total, o.ShippingAddress, o.TrackingNo, o.CreatedAt,
+            dto.WaitingForCustomOrder,
+            new WorkshopOrderCustomerResponse(dto.Customer.Id, dto.Customer.FullName, dto.Customer.Email, dto.Customer.Phone));
+    }
+}
+
+public sealed record ShippingSettingsResponse(decimal ShippingFee, decimal? FreeShippingThreshold, DateTimeOffset UpdatedAt)
+{
+    public static ShippingSettingsResponse FromDto(EsraAtolye.Application.Ordering.Shipping.ShippingSettingsDto dto) =>
+        new(dto.ShippingFee, dto.FreeShippingThreshold, dto.UpdatedAt);
+}
+
+public sealed record UpdateShippingSettingsRequest(decimal ShippingFee, decimal? FreeShippingThreshold);

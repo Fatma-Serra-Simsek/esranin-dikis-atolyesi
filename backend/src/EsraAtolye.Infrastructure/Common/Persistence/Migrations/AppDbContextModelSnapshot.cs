@@ -554,6 +554,37 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("EsraAtolye.Domain.Ordering.ShippingSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<decimal?>("FreeShippingThreshold")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("free_shipping_threshold");
+
+                    b.Property<decimal>("ShippingFee")
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("shipping_fee");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shipping_settings");
+
+                    b.ToTable("shipping_settings", "ordering", t =>
+                        {
+                            t.HasCheckConstraint("ck_shipping_settings_singleton", "id = 1");
+                        });
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Payments.Payment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -748,6 +779,9 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
                     b.HasIndex("OrderNo")
                         .IsUnique()
                         .HasDatabaseName("ix_custom_orders_order_no");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_custom_orders_status_created_at");
 
                     b.HasIndex("UserId", "CreatedAt")
                         .HasDatabaseName("ix_custom_orders_user_id_created_at");

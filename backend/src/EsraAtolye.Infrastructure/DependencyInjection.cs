@@ -102,6 +102,11 @@ public static class DependencyInjection
         services.AddScoped<ICustomOrderRepository, CustomOrderRepository>();
         services.AddScoped<ICustomOrderQueries, CustomOrderQueries>();
         services.AddScoped<ICustomOrderNumberGenerator, CustomOrderNumberGenerator>();
+        services.AddOptions<QuoteOptions>()
+            .Bind(configuration.GetSection(QuoteOptions.SectionName))
+            .Validate(o => o.QuoteValidityDays is >= 1 and <= 30, "Tailoring:QuoteValidityDays 1 ile 30 arasında olmalıdır.")
+            .ValidateOnStart();
+        services.AddSingleton<IQuoteSettings, ConfigurationQuoteSettings>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -110,7 +115,8 @@ public static class DependencyInjection
             .Validate(o => o.Fee >= 0m, "Shipping:Fee 0 veya daha büyük olmalıdır.")
             .Validate(o => o.FreeThreshold >= 0m, "Shipping:FreeThreshold 0 veya daha büyük olmalıdır.")
             .ValidateOnStart();
-        services.AddSingleton<IShippingSettings, ConfigurationShippingSettings>();
+        services.AddScoped<IShippingSettings, DatabaseShippingSettings>();
+        services.AddScoped<IShippingSettingsRepository, ShippingSettingsRepository>();
 
         services.Configure<PaymentsOptions>(configuration.GetSection(PaymentsOptions.SectionName));
         services.Configure<IyzicoOptions>(configuration.GetSection(IyzicoOptions.SectionName));
