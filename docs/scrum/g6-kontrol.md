@@ -37,8 +37,8 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 | Kontrol | Sonuç |
 | --- | --- |
 | G6 PR'ları | #38, #39, #40, #41 ve #43 birleşti; çözülmemiş satır yorumu yok. #36 birleşmeden kapandı, yerine #39 geldi |
-| Diğer açık PR'lar | #44 (geliştirme sayfasındaki 3D manken düzeltmesi; müşteri ekranını değiştirmez). #42 (3D rehberin 9 ölçüye genişletilmesi) birleşti |
-| `main` üzerinde CI | Yeşil (`b954093`, #42 ve #43 dahil) |
+| Diğer açık PR'lar | #46 (10d, 11 ve 11b tasarımları). #42 (3D rehberin 9 ölçüye genişletilmesi) ve #44 (geliştirme sayfasındaki 3D manken düzeltmesi) birleşti |
+| `main` üzerinde CI | Yeşil (`5fc9db8`, #42, #43 ve #44 dahil) |
 | GitHub secret scanning | Asistan erişemedi; takım lideri GitHub'da Security > Secret scanning sayfasından bakmalı |
 | ER sözlüğü | Güncel |
 | Sözleşme eklemeleri | Ölçü kodları açıklaması ve `optionIds` `minItems: 1`, [docs/api/README.md](../api/README.md)'de kayıtlı |
@@ -55,7 +55,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 | g6-18 | [state-custom-order.puml](../uml/state-custom-order.puml) | Kodla aynı |
 | g6-19 | [class-tailoring.puml](../uml/class-tailoring.puml) | Üyeler kodla aynı; eksik `GarmentTemplateId` notu bu kontrolde eklendi (5. bölüm) |
 | g6-20 | [ADR-007](../adr/0007-siparis-yasam-dongusu.md), [ADR-008](../adr/0008-tasarim-gorsellestirme.md), [ADR-011](../adr/0011-3d-ve-simulasyon-teknolojisi.md) | Repoda; ADR-008'e ölçüm sonucu eklendi |
-| g6-21 | [docs/design/](../design/README.md) (`g7-prototip.html` ve PNG'leri) | Repoda; 10d, 11 ve 11b güncel değil (6. bölüm) |
+| g6-21 | [docs/design/](../design/README.md) (`g7-prototip.html` ve PNG'leri) | Repoda; 10d, 11 ve 11b'nin güncel hali #46'da |
 | g6-22 | [g6-2d-olcum.md](g6-2d-olcum.md) | Repoda. 4x yavaşlatmada en kötü 9,0 ms (hedef 100 ms) |
 
 ## 5. Bulunan sorunlar ve nasıl kapatıldıkları
@@ -73,7 +73,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 - [ ] 1. bölümdeki manuel kabul (ekip), 3D rehberin gerçek telefonda denenmesi dahil.
 - [ ] 2. bölümdeki Esra geri bildirimi.
 - [ ] GitHub secret scanning sonucunun 3. bölüme yazılması.
-- [ ] #44'ün ve bu PR'ın birleşmesi.
+- [ ] Bu PR'ın birleşmesi.
 - [ ] 10d, 11 ve 11b tasarımlarını 9 ölçülü rehbere göre güncelleyen #46'nın birleşmesi.
 - [ ] #42'de yazılan 8 ölçünün adım metinlerini Esra'nın kontrol etmesi.
 - [ ] Gereksinim raporundaki Senaryo 7 hâlâ "Öde" düğmesini anlatıyor; onaylanan teklif artık sepete eklenir (17 Aralık kararı). G7'de düzeltilmeli.
