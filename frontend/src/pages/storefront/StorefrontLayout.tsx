@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ChevronDown, LogOut, Menu, Shield, Store, User } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { AssistantChat } from '@/features/assistant';
 import { CartButton, MiniCart } from '@/features/cart';
 import { useSession } from '@/features/identity';
 import { MeasurementGuideDialog } from '@/features/measurement';
@@ -315,6 +316,7 @@ export function StorefrontLayout() {
         onOpenChange={setGuideOpen}
         returnFocusRef={guideReturnRef}
       />
+      <AssistantChat />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 md:py-7 lg:px-8">
         <Outlet />

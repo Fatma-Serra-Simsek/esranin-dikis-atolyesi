@@ -1,3 +1,4 @@
+import { assistantHandlers } from './assistant-handlers';
 import { authHandlers } from './authHandlers';
 import { cartHandlers } from './cart-handlers';
 import { checkoutHandlers } from './checkout-handlers';
@@ -23,6 +24,7 @@ import {
 } from './generated/index.msw';
 
 export const handlers = [
+  ...assistantHandlers,
   ...authHandlers,
   ...workshopUploadHandlers,
   ...catalogProductHandlers,
