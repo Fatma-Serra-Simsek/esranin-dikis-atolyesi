@@ -118,3 +118,15 @@ Yalnızca açıklama, isteğe bağlı yanıt alanı ve yeni uç eklendiği için
 | g7-03 | Açıklama | `listWorkshopOrders`: yalnızca ödenmiş ve hazır ürün kalemi olan siparişler, en yeni üstte. `updateWorkshopOrderStatus` ve `updateWorkshopCustomOrderStatus`: Together kuralı, iptal ve kısmi iade, `Ordering.WaitingForCustomOrder` ve `Payments.RefundFailed`. |
 | g7-04 | Eklendi | `GET` ve `PUT /api/workshop/shipping-settings` (`getShippingSettings`, `updateShippingSettings`), `ShippingSettings` ve `UpdateShippingSettingsRequest` şemaları. |
 | g7-12 | Eklendi | `CustomOrderDetail` (ve onu genişleten `WorkshopCustomOrderDetail`): isteğe bağlı `paidOrder` (`CustomOrderPaidOrder`: `id`, `orderNo`). Ön yüz ödenen siparişi satır adından aramak yerine bu alanı kullanır. |
+
+## Sürüm 0.4.0 değişiklikleri (g8-00)
+
+Sohbet penceresinin yedek mesajı ve mesaj sınırını gösterebilmesi için `chatWithAssistant` tamamlandı (g7-15'te açık kalan iki nokta). Ön yüz (g8-05) ve backend (g8-04) bu sürümle paralel çalışır; ön yüz tarafının (Melisa) ve backend tarafının onayı gerekir.
+
+| Tür | Değişiklik |
+| --- | --- |
+| Açıklama | `chatWithAssistant`: akış biçimi (`data:` parçaları, çok satırlı parça, her zaman `event: done` ile biten akış) ve üç olay yazıldı. |
+| Eklendi | `event: fallback`: servis 10 sn içinde ilk parçayı göndermezse ya da kapalıysa yedek mesaj (200). `event: error`: yanıt yarıda kesildi. 200 yanıtına üç örnek (normal, yedek mesaj, yarıda kesilen) eklendi; eski örnek BR-10'a uymadığı için değişti. |
+| Eklendi | 429 yanıtına `Retry-After` başlığı (saniye, tam sayı). |
+| Kısıt (kırıcı) | `ChatRequest.message`: `minLength: 1` (boş mesaj 400). Sürüm 0.3.0'dan 0.4.0'a yükseltildi. |
+

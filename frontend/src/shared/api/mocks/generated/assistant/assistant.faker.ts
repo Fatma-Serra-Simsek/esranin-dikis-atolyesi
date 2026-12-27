@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import { faker } from '@faker-js/faker';
 
@@ -45,4 +45,4 @@ export const getUpdateAdminFaqResponseMock = (
 });
 
 export const getChatWithAssistantResponseMock = (): string =>
-  'data: Evet, M bedeni stokta.\n\nevent: done\ndata: \n\n';
+  'data: Keten elbisenizi 30 derecede, \n\ndata: ters çevirerek yıkayın.\n\nevent: done\ndata: \n\n';

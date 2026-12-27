@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -865,7 +865,19 @@ export const getChatWithAssistantUrl = () => {
 };
 
 /**
- * Yanıt Server-Sent Events akışıdır: her `data:` satırı cevabın bir parçasını taşır, akış `event: done` ile biter. Giriş isteğe bağlıdır. Dakikada 10 mesaj sınırı vardır (girişli kullanıcıda kullanıcıya, misafirde IP adresine göre); aşılınca 429. v0.1'de yanıtlar yalnızca SSS bilgi tabanına dayanır; sipariş durumu sorgulama v1.0'dadır. Asistan site ayarlarından kapatılmışsa 503 döner; sohbet penceresi "Asistan şu an kapalı" mesajını gösterir.
+ * Yanıt Server-Sent Events akışıdır. Giriş isteğe bağlıdır; oturum varsa `Authorization` başlığı gönderilir. v0.1'de yanıtlar yalnızca SSS bilgi tabanına dayanır; fiyat, indirim, stok sayısı ve teslim tarihi verilmez (BR-10). Sipariş durumu sorgulama v1.0'dadır.
+ *
+ * **Akış biçimi:** her parça `data: <metin>` satırı ve ardından boş satırdır; istemci parçaları aynı balona ekler. Parçanın içindeki satır sonları SSE kuralına göre art arda `data:` satırlarıyla gönderilir; istemci bunları `\n` ile birleştirir. Akış her zaman `event: done` ile biter.
+ *
+ * **Olaylar:**
+ * - `data:` (olay adı yok): asistanın yanıt parçası.
+ * - `event: fallback`: asistan servisi 10 saniye içinde ilk parçayı göndermezse ya da servise ulaşılamazsa sunucu tek bir yedek mesaj gönderir (`data: Şu an sorunuza yanıt veremiyorum. Lütfen birkaç dakika sonra tekrar deneyin.`), ardından `event: done`. Yanıt yine 200'dür; sohbet penceresi bu metni "Otomatik mesaj" etiketiyle gösterir ve konuşma geçmişine eklemez.
+ * - `event: error`: yanıt akış sırasında yarıda kesilirse (servis düşerse) gönderilir ve akış `event: done` ile kapanır. Pencere gelen kısmı korur ve "Yanıt yarıda kesildi." yazar.
+ * - `event: done`: akışın sonu; `data:` satırı boştur.
+ *
+ * **Mesaj sınırı:** dakikada 10 mesaj (girişli kullanıcıda kullanıcı kimliğine, misafirde IP adresine göre). Aşılınca 429 ve `Retry-After` başlığı döner.
+ *
+ * **Asistan kapalı:** asistan kapatılmışsa (G9'a kadar `Assistant:Enabled` yapılandırması, sonra site ayarı) 503 döner; sohbet penceresi "Asistan şu an kapalı." mesajını gösterir.
  * @summary Asistana mesaj gönderir, cevabı akış olarak döner
  */
 export const chatWithAssistant = async (

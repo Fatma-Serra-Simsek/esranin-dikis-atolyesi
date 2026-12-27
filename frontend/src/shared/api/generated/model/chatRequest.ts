@@ -3,12 +3,15 @@
  * Do not edit manually.
  * Esra'nın Dikiş Atölyesi API
  * Esra'nın Dikiş Atölyesi web uygulamasının API sözleşmesi (taslak). Kurallar ve değişiklik süreci için docs/api/README.md dosyasına bakın.
- * OpenAPI spec version: 0.3.0
+ * OpenAPI spec version: 0.4.0
  */
 import type { ChatMessage } from './chatMessage';
 
 export interface ChatRequest {
-  /** @maxLength 1000 */
+  /**
+   * @minLength 1
+   * @maxLength 1000
+   */
   message: string;
   /**
    * Önceki mesajlar, eskiden yeniye.
