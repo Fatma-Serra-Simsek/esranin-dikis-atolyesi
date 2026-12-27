@@ -1,3 +1,4 @@
+using EsraAtolye.Application.Assistant;
 using EsraAtolye.Application.Cart;
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Logging;
@@ -12,6 +13,7 @@ using EsraAtolye.Application.Ordering.Shipping;
 using EsraAtolye.Application.Payments;
 using EsraAtolye.Application.Tailoring.CustomOrders;
 using EsraAtolye.Application.Tailoring.Templates;
+using EsraAtolye.Infrastructure.Assistant;
 using EsraAtolye.Infrastructure.Cart;
 using EsraAtolye.Infrastructure.Catalog;
 using EsraAtolye.Infrastructure.Catalog.Seed;
@@ -114,6 +116,14 @@ public static class DependencyInjection
             .Validate(o => o.QuoteValidityDays is >= 1 and <= 30, "Tailoring:QuoteValidityDays 1 ile 30 arasında olmalıdır.")
             .ValidateOnStart();
         services.AddSingleton<IQuoteSettings, ConfigurationQuoteSettings>();
+        services.AddScoped<IFaqReader, FaqReader>();
+        services.AddOptions<AssistantOptions>()
+            .Bind(configuration.GetSection(AssistantOptions.SectionName))
+            .Validate(o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out _), "Assistant:BaseUrl geçerli bir adres olmalıdır.")
+            .Validate(o => o.FirstChunkTimeoutSeconds is >= 1 and <= 60, "Assistant:FirstChunkTimeoutSeconds 1 ile 60 arasında olmalıdır.")
+            .Validate(o => o.RateLimit.PermitLimit >= 1 && o.RateLimit.WindowSeconds >= 1, "Assistant:RateLimit değerleri 1 veya daha büyük olmalıdır.")
+            .ValidateOnStart();
+        services.AddSingleton<IAssistantSettings, ConfigurationAssistantSettings>();
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 

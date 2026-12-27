@@ -130,3 +130,18 @@ Geliştirme ortamında mağaza ve testlerin gerçekçi veriyle çalışması iç
 ```powershell
 docker exec esra-postgres psql -U <kullanici> -d esra_atolye -c "TRUNCATE TABLE catalog.product_images, catalog.product_variants, catalog.products, catalog.categories, catalog.fabric_images, catalog.fabrics;"
 ```
+
+## Asistan (G8)
+
+Sohbet ucu (`POST /api/assistant/chat`) soruyu ayrı Python servisine (`assistant/`, kök README'deki "Asistan servisi") `PythonAssistantAdapter` ile iletir ve yanıtı Server-Sent Events olarak aktarır. Servis kapalıysa ya da 10 saniye içinde ilk parçayı göndermezse ziyaretçiye 200 ile yedek mesaj (`event: fallback`) gider; sitenin geri kalanı etkilenmez.
+
+| Ayar | Varsayılan | Açıklama |
+| --- | --- | --- |
+| `Assistant:Enabled` | `true` | `false` ise uç 503 "Asistan şu an kapalı." döner. G9'da site ayarlarına taşınır. |
+| `Assistant:BaseUrl` | `http://127.0.0.1:8001` | Python servisinin adresi |
+| `Assistant:FirstChunkTimeoutSeconds` | `10` | İlk parçanın en geç geleceği süre |
+| `Assistant:RateLimit:PermitLimit` / `WindowSeconds` | `10` / `60` | Dakikada 10 mesaj; girişli kullanıcıda kullanıcıya, misafirde IP'ye göre. Aşılınca 429 ve `Retry-After` |
+
+- **SSS seed'i:** `assistant.assistant_faqs` tablosu boşsa Development açılışında `Infrastructure/Assistant/Seed/faqs.json` (20 kayıt) yüklenir (`Seed:Assistant`, varsayılan `true`). Bu kayıtlar başlangıç verisidir; G9'da admin panelinden yönetilir.
+- **Akışı denemek:** Python servisi açıkken `curl -N -X POST http://localhost:5080/api/assistant/chat -H "Content-Type: application/json" -d '{"message":"Keten elbise nasıl yıkanır?"}'`. Parçalar ayrı ayrı gelmelidir.
+- IP adresi `HttpContext.Connection.RemoteIpAddress`'tan okunur. Uygulama ileride bir ters vekil sunucunun arkasına konursa forwarded headers ayarı gerekir (v1.0 notu).

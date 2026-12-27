@@ -18,4 +18,8 @@ public record Error(string Code, string Message, ErrorType Type)
 
     public static Error Forbidden(string code, string message) =>
         new(Guard.AgainstNullOrEmpty(code), Guard.AgainstNullOrEmpty(message), ErrorType.Forbidden);
+
+    /// <summary>Hizmet geçici olarak kapalı (503), ör. asistan kapatılmışsa.</summary>
+    public static Error Unavailable(string code, string message) =>
+        new(Guard.AgainstNullOrEmpty(code), Guard.AgainstNullOrEmpty(message), ErrorType.Unavailable);
 }
