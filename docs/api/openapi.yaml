@@ -1432,6 +1432,55 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/workshop/shipping-settings:
+    get:
+      tags:
+      - Ordering
+      operationId: getShippingSettings
+      summary: Kargo ayarlarını getirir
+      description: |-
+        Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+
+        **Gerekli rol:** Workshop veya Admin.
+      responses:
+        '200':
+          description: Kargo ayarları.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingSettings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags:
+      - Ordering
+      operationId: updateShippingSettings
+      summary: Kargo ayarlarını günceller
+      description: |-
+        Değişiklik yeni sepet hesaplarına ve yeni siparişlere uygulanır; verilmiş siparişin kargo ücreti değişmez. Kargo ücreti 0–10.000 TL; eşik boş ya da 0'dan büyük ve en fazla 1.000.000 TL; iki ondalık.
+
+        **Gerekli rol:** Workshop veya Admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateShippingSettingsRequest'
+      responses:
+        '200':
+          description: Güncel kargo ayarları.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /api/workshop/summary:
     get:
       tags:
@@ -3369,6 +3418,45 @@ components:
           type: string
           description: iyzico ödeme formu içeriği; ön yüz sayfaya yerleştirir.
           example: <script type="text/javascript">/* iyzico ödeme formu */</script>
+    ShippingSettings:
+      type: object
+      description: Kargo ücreti ve ücretsiz kargo eşiği (ordering.shipping_settings).
+      required:
+      - shippingFee
+      - freeShippingThreshold
+      - updatedAt
+      properties:
+        shippingFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Gönderim başına kargo ücreti.
+          example: 90.0
+        freeShippingThreshold:
+          description: Ücretsiz kargo eşiği; gönderimin ara toplamı bu tutar ya da üstündeyse kargo ücretsizdir. Boşsa ücretsiz kargo kapalıdır.
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+          example: 1500.0
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-06T10:15:00Z'
+    UpdateShippingSettingsRequest:
+      type: object
+      required:
+      - shippingFee
+      properties:
+        shippingFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 0–10.000 TL, iki ondalık.
+          example: 90.0
+        freeShippingThreshold:
+          description: Boş ya da 0'dan büyük ve en fazla 1.000.000 TL, iki ondalık. Boş gönderilirse ücretsiz kargo kapanır.
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+          example: 1500.0
     WorkshopSummary:
       type: object
       description: Atölye paneli özet kartları.

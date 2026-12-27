@@ -37,14 +37,14 @@
 | Identity | `/api/auth/*`, `/api/admin/users*` |
 | Catalog | `/api/categories`, `/api/products*`, `/api/fabrics*`, `/api/workshop/products*`, `/api/workshop/fabrics*`, `/api/workshop/uploads`, `/api/admin/categories*` |
 | Cart | `/api/cart*` |
-| Ordering | `/api/addresses*`, `/api/checkout`, `/api/orders*`, `/api/workshop/orders*`, `/api/workshop/summary` |
+| Ordering | `/api/addresses*`, `/api/checkout`, `/api/orders*`, `/api/workshop/orders*`, `/api/workshop/shipping-settings`, `/api/workshop/summary` |
 | Payments | `/api/payments/iyzico/callback` |
 | Tailoring | `/api/design/templates*`, `/api/custom-orders*`, `/api/workshop/quote-requests`, `/api/workshop/custom-orders*` |
 | Measurement | `/api/measurements/profile` |
 | Assistant | `/api/assistant/chat`, `/api/admin/faqs*` |
 | Administration | `/api/admin/settings`, `/api/admin/audit-logs`, `/api/admin/system-status`, `/health` |
 
-Toplam 63 işlem. `/health` için görev kartında tag belirtilmediğinden sistem durumu ucuyla birlikte Administration altına konmuştur.
+Toplam 66 işlem. `/health` için görev kartında tag belirtilmediğinden sistem durumu ucuyla birlikte Administration altına konmuştur.
 
 ## Değişiklik süreci
 
@@ -104,3 +104,16 @@ Teklif talebinde teslimat adresi alınmaz. Adres, teklif onaylanıp sepete eklen
 | Kaldırıldı (kırıcı) | `CreateCustomOrderRequest.addressId` kaldırıldı; istek yalnızca `templateId`, `fabricId`, `optionIds` ve `measurements` taşır. |
 | Değişti (kırıcı) | `CustomOrderDetail.shippingAddress` zorunlu alanlardan çıkarıldı ve null olabilir: "Ödemeden önce boş; ödemede siparişin teslimat adresi kopyalanır." `WorkshopCustomOrderDetail` bu şemayı kullandığı için aynı değişiklik orada da geçerlidir. |
 | Değişti | `createCustomOrder` açıklaması: teslimat adresi talepte alınmaz, ödeme anında kopyalanır. |
+
+## G7 eklemeleri (g7-01, g7-03, g7-04)
+
+Yalnızca açıklama, isteğe bağlı yanıt alanı ve yeni uç eklendiği için `info.version` artırılmadı (0.3.0). Ön yüz tarafının onayı G7 PR'ında alınır.
+
+| Görev | Tür | Değişiklik |
+| --- | --- | --- |
+| g7-01 | Açıklama | `listWorkshopQuoteRequests`: yalnızca `status=AwaitingQuote` istenirse en eski üstte, diğer durumlarda en yeni üstte. |
+| g7-01 | Açıklama | `CreateQuoteRequest.price`: "Kargo hariç ürün fiyatı; kargo sepette hesaplanır" ve sınırlar. |
+| g7-03 | Eklendi | `GET /api/workshop/orders/{id}` (`getWorkshopOrder`) ve `WorkshopOrderDetail` şeması (`OrderDetail` + `customer`, `waitingForCustomOrder`). |
+| g7-03 | Eklendi | `WorkshopOrderSummary`: isteğe bağlı `shippingMode` ve `waitingForCustomOrder` alanları (backend her zaman doldurur). |
+| g7-03 | Açıklama | `listWorkshopOrders`: yalnızca ödenmiş ve hazır ürün kalemi olan siparişler, en yeni üstte. `updateWorkshopOrderStatus` ve `updateWorkshopCustomOrderStatus`: Together kuralı, iptal ve kısmi iade, `Ordering.WaitingForCustomOrder` ve `Payments.RefundFailed`. |
+| g7-04 | Eklendi | `GET` ve `PUT /api/workshop/shipping-settings` (`getShippingSettings`, `updateShippingSettings`), `ShippingSettings` ve `UpdateShippingSettingsRequest` şemaları. |
