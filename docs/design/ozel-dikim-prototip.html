@@ -185,7 +185,7 @@ const GUIDE={
  etekboyu:['Etek boyu','Etek Boyu',22,'40 0 320 530',['Mezuranın başını belinizin en ince yerine koyun.','Mezurayı önden aşağı serbest bırakın.','Eteğin bitmesini istediğiniz yerdeki değeri okuyun.']],
  boy:['Boy (omuzdan ayak bileğine)','Boy (Omuzdan Ayak Bileğine)',22,'0 0 400 760',['Ayakkabısız, dik durun; bir yakınınızdan yardım isteyin.','Mezuranın başını omzunuzun üstüne koyup önden aşağı bırakın.','Ayak bileğinizdeki değeri okuyun.']],
  gomlekboyu:['Gömlek boyu','Gömlek Boyu',152,'65 0 270 440',['Başınızı öne eğip ense kökünüzdeki çıkıntıyı bulun.','Mezurayı buradan sırtınız boyunca aşağı bırakın; bir yakınınızdan yardım isteyin.','Gömleğin bitmesini istediğiniz yerdeki değeri okuyun.']]};
-let ang=-28,gk='gogus';
+let ang=-28,gk='gogus',picked='gogus';
 const KEY=[[20,14,14,0],[40,15,15,0],[54,22,18,0],[64,48,24,0],[76,72,30,1],[96,82,40,6],[125,85,46,19],[152,77,42,12],[180,64,36,2],[205,59,34,0],[235,68,40,0],[270,82,48,0],[305,86,52,0],[335,82,50,0]];
 function level(y){
  let k=KEY.findIndex((p,n)=>n<KEY.length-1&&y<=KEY[n+1][0]);if(k<0)k=KEY.length-2;
@@ -295,7 +295,7 @@ function openGuide(full,k='gogus'){
   t.onpointermove=e=>{if(x===null)return;ang=((ang+(e.clientX-x)*.8+540)%360)-180;x=e.clientX;$('an').value=ang;draw()};
   t.onpointerup=t.onpointercancel=()=>{x=null}};
  drag();
- if(!full)$('gp').onchange=e=>{gk=e.target.value;const g=GUIDE[gk];ang=g[2];$('an').value=ang;$('t3').outerHTML=turnSvg();drag();$('gt').textContent=`${g[1]} Nasıl Ölçülür?`;$('gs').innerHTML=g[4].map(t=>`<li>${t}</li>`).join('')}}
+ if(!full)$('gp').onchange=e=>{gk=picked=e.target.value;const g=GUIDE[gk];ang=g[2];$('an').value=ang;$('t3').outerHTML=turnSvg();drag();$('gt').textContent=`${g[1]} Nasıl Ölçülür?`;$('gs').innerHTML=g[4].map(t=>`<li>${t}</li>`).join('')}}
 // #11 ve #rehber göğüs çevresini, #11-bel ve #rehber-boyun gibi adresler o ölçüyü açar.
 const guideHash=()=>{const [h,k='gogus']=location.hash.slice(1).split('-');return h==='11'&&MEAS.some(m=>m[0]===k)?[true,k]:h==='rehber'&&GUIDE[k]?[false,k]:null};
 function render(){
@@ -336,7 +336,7 @@ addEventListener('hashchange',()=>{const g=guideHash();if(g?.[0]&&now==='10d'&&!
 const top_=document.querySelector('header.top'),bur=top_.querySelector('.burger');
 const menu=o=>{top_.classList.toggle('open',o);bur.setAttribute('aria-expanded',o);bur.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')};
 bur.onclick=()=>menu(!top_.classList.contains('open'));
-top_.querySelector('nav').onclick=e=>{const l=e.target.closest('a');if(!l)return;menu(false);if('rehber' in l.dataset){e.preventDefault();openGuide(false)}};
+top_.querySelector('nav').onclick=e=>{const l=e.target.closest('a');if(!l)return;menu(false);if('rehber' in l.dataset){e.preventDefault();openGuide(false,picked)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&top_.classList.contains('open')){menu(false);bur.focus()}});
 menu(false);document.body.insertAdjacentHTML('afterbegin',DEF);render();
 </script></body></html>
