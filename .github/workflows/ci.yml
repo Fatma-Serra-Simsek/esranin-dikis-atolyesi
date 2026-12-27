@@ -89,3 +89,8 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+      - name: Değerlendirme duman testi (g8-10, fake sağlayıcı)
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8001 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8001/health && break; sleep 1; done
+          python -m eval.run_eval --label "fake (CI)" --min-correct 17 --require-traps
