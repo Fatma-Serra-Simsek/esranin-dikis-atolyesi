@@ -66,9 +66,10 @@ dialog::backdrop{background:#22302AB3}.dg{display:grid;grid-template-columns:48%
 .turn label{font-size:14px;font-weight:500;display:grid;width:260px;text-align:center;gap:4px}.turn input{accent-color:var(--rose);height:28px}
 .how{padding:32px 40px;display:flex;flex-direction:column;gap:20px;overflow:auto}.how header{display:flex;justify-content:space-between;align-items:start;gap:16px}
 .how h2{font-size:30px;line-height:38px}.how ol{padding-left:24px;display:grid;gap:12px;font-size:17px;line-height:26px}.how li::marker{font-weight:700;color:var(--rose)}
-.how .m{border:0;display:block}.how .inp{margin-top:6px}.how .btn1{margin-top:auto;min-height:48px}
+.pick{display:grid;gap:6px;font-weight:600}.pick select{appearance:none;width:100%;height:46px;border:1px solid #A9979D;border-radius:8px;padding:0 42px 0 14px;font:500 16px Jakarta,sans-serif;color:var(--fg);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2357625B' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center}
+.m .link{font-size:14px;line-height:20px}.how .m{border:0;display:block}.how .inp{margin-top:6px}.how .btn1{margin-top:auto;min-height:48px}
 .skin{fill:#F3E8DA;stroke:#22302A;stroke-width:1.6px}.w3{fill:none;stroke:#22302A;stroke-width:.7px;opacity:.55}
-.tp{fill:none;stroke:#B8456E;stroke-width:10px}.tk{fill:none;stroke:#fff;stroke-width:5px;stroke-dasharray:1.5 8}.tp,.tk{stroke-linecap:butt!important}.tb{fill:none;stroke:#B8456E;stroke-width:2px;stroke-dasharray:5 5}
+.tp{fill:none;stroke:#B8456E;stroke-width:calc(10px*var(--z,1))}.tk{fill:none;stroke:#fff;stroke-width:calc(5px*var(--z,1));stroke-dasharray:1.5 8}.tp,.tk{stroke-linecap:butt!important}.tb{fill:none;stroke:#B8456E;stroke-width:2px;stroke-dasharray:5 5}
 /* 12 */
 .done12{justify-content:center;gap:26px}.done12 h1{font-size:42px;line-height:50px}
 .next{list-style:none;padding:0}.next li{position:relative;padding:0 0 22px 40px}
@@ -172,8 +173,19 @@ const swatch=i=>{
  for(let y=6;y<102;y+=8)t+='l-4 -4 l4 -4';
  return `<svg viewBox="-2 0 156 110" preserveAspectRatio="none" aria-hidden="true"><path class="edge" d="${t}Z" fill="url(#fab${i})"/></svg>`};
 
-// Dönen manken: v0.1'deki gerçek 3D modelin yer tutucusu.
-let ang=-28;
+// Dönen manken: uygulamadaki gerçek 3D modelin yer tutucusu. Açılış açıları uygulamayla aynıdır.
+// Kod: ad, başlık, açılış açısı, görünüm kutusu, üç adım (metinler uygulamadaki taslak metinlerdir; Esra kontrol eder).
+const GUIDE={
+ gogus:['Göğüs çevresi','Göğüs Çevresi',-28,'80 0 240 400',['Mezurayı göğsünüzün en geniş yerinden geçirin.','Mezurayı yere paralel tutun, sıkmayın.','Normal nefes alın ve değeri okuyun.']],
+ bel:['Bel çevresi','Bel Çevresi',-28,'80 0 240 400',['Belinizin en ince yerini bulun.','Mezurayı yere paralel dolayın; araya bir parmak girsin.','Karnınızı içeri çekmeden değeri okuyun.']],
+ kalca:['Kalça çevresi','Kalça Çevresi',-28,'80 0 240 400',['Ayaklarınızı bitiştirip dik durun.','Mezurayı kalçanızın en geniş yerinden geçirin.','Mezurayı yere paralel tutun, sıkmadan değeri okuyun.']],
+ omuz:['Omuz genişliği','Omuz Genişliği',152,'80 0 240 400',['Kollarınızı yanlara bırakıp dik durun; bir yakınınızdan yardım isteyin.','Mezurayı sırtınızdan, bir omuz ucundan diğerine uzatın.','Mezurayı düz tutun ve değeri okuyun.']],
+ kol:['Kol boyu','Kol Boyu',-62,'80 0 240 400',['Kolunuzu yana bırakın ve dirseğinizi hafifçe bükün.','Mezuranın başını omuz ucunuza koyun.','Mezurayı kolunuzun dışından bileğinize kadar uzatın ve değeri okuyun.']],
+ boyun:['Boyun çevresi','Boyun Çevresi',-28,'80 0 240 400',['Mezurayı boynunuzun alt kısmına dolayın.','Mezurayla boynunuz arasında bir parmak boşluk bırakın.','Başınızı dik tutun ve değeri okuyun.']],
+ etekboyu:['Etek boyu','Etek Boyu',22,'40 0 320 530',['Mezuranın başını belinizin en ince yerine koyun.','Mezurayı önden aşağı serbest bırakın.','Eteğin bitmesini istediğiniz yerdeki değeri okuyun.']],
+ boy:['Boy (omuzdan ayak bileğine)','Boy (Omuzdan Ayak Bileğine)',22,'0 0 400 760',['Ayakkabısız, dik durun; bir yakınınızdan yardım isteyin.','Mezuranın başını omzunuzun üstüne koyup önden aşağı bırakın.','Ayak bileğinizdeki değeri okuyun.']],
+ gomlekboyu:['Gömlek boyu','Gömlek Boyu',152,'65 0 270 440',['Başınızı öne eğip ense kökünüzdeki çıkıntıyı bulun.','Mezurayı buradan sırtınız boyunca aşağı bırakın; bir yakınınızdan yardım isteyin.','Gömleğin bitmesini istediğiniz yerdeki değeri okuyun.']]};
+let ang=-28,gk='gogus',picked='gogus';
 const KEY=[[20,14,14,0],[40,15,15,0],[54,22,18,0],[64,48,24,0],[76,72,30,1],[96,82,40,6],[125,85,46,19],[152,77,42,12],[180,64,36,2],[205,59,34,0],[235,68,40,0],[270,82,48,0],[305,86,52,0],[335,82,50,0]];
 function level(y){
  let k=KEY.findIndex((p,n)=>n<KEY.length-1&&y<=KEY[n+1][0]);if(k<0)k=KEY.length-2;
@@ -183,7 +195,9 @@ function level(y){
   return (2*t**3-3*t*t+1)*p1[c]+(t**3-2*t*t+t)*h*s1+(-2*t**3+3*t*t)*p2[c]+(t**3-t*t)*h*s2})]}
 function turned(){
  const r=ang*Math.PI/180,N=120;
- const pt=([y,a,b,bu],f)=>{const x=a*Math.cos(f),z=b*Math.sin(f)+Math.max(0,bu)*Math.max(0,Math.sin(f))**2,Z=-x*Math.sin(r)+z*Math.cos(r);return[200+x*Math.cos(r)+z*Math.sin(r),y+Z*.13,Z]};
+ const pj=(x,y,z)=>{const Z=-x*Math.sin(r)+z*Math.cos(r);return[200+x*Math.cos(r)+z*Math.sin(r),y+Z*.13,Z]};
+ const dep=([,,b,bu],f)=>b*Math.sin(f)+Math.max(0,bu)*Math.max(0,Math.sin(f))**2;
+ const pt=(l,f)=>pj(l[1]*Math.cos(f),l[0],dep(l,f));
  const ring=p=>[...Array(N)].map((_,i)=>pt(p,i/N*2*Math.PI));
  const path=(ps,c='M')=>ps.map((p,i)=>`${i?'L':c}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
  // Halkayı en sol ve en sağ noktasından ikiye böler; önde kalan yarı soldan sağa döner.
@@ -197,10 +211,26 @@ function turned(){
  const left=H.map(h=>h[0]),right=H.map(h=>h.at(-1)).reverse();
  const line=ps=>{let o='',on=false;ps.forEach(p=>{if(p[2]>=0){o+=path([p],on?'L':'M');on=true}else on=false});return o};
  const mer=[0,1,2,3,4,5,6,7].map(j=>A('w3',line(lv.map(p=>pt(p,j*Math.PI/4+.39))))).join('');
- const [front,back]=halves(ring(level(125)));
- return `<rect class="wd" x="196" y="330" width="8" height="66"/>${A('skin',path(left)+path(H.at(-1),'L')+path(right,'L')+'Z')}${mer}${[96,152,180,205,235,270,305].map(y=>A('w3',path(halves(ring(level(y)))[0]))).join('')}${A('tb',path(back))}${A('tp',path(front))}${A('tk',path(front))}${A('wd','M184 22 Q184 13 200 13 Q216 13 216 22 Q200 27 184 22Z')}<rect class="wd" x="196" y="3" width="8" height="11" rx="2.5"/>`}
+ const both=(front,back)=>[A('tb',back),A('tp',front)+A('tk',front)];
+ const loop=y=>{const [f,b]=halves(ring(level(y)));return both(path(f),path(b))};
+ // Açık mezura: bakana dönük parçalar şerit, arkada kalan parçalar kesik çizgidir.
+ const open=(ps,vis)=>{const part=w=>{let o='',on=false;ps.forEach((p,i)=>{if(vis(p,i)===w){o+=path([p],on?'L':'M');on=true}else on=false});return o};return both(part(true),part(false))};
+ // Gövdeye değip en çıkıntılı yerden sonra serbest sarkan mezura (gövdenin altında her açıdan görünür); side 1 ön, -1 arka.
+ const hang=(x,y0,y1,side)=>{const ps=[];let z=0;for(let y=y0;y<=y1;y+=3){if(y<335){const l=level(y);if(l[1]>Math.abs(x))z=Math.max(z,side*dep(l,side*Math.acos(x/l[1])))}ps.push(pj(x,y,side*z))}return open(ps,(p,i)=>side*Math.cos(r)>=0||y0+3*i>335)};
+ // Takılabilir kol yalnızca kol boyunda görünür: [x, y, z, yarıçap].
+ const ARM=[[76,86,0,13],[84,120,0,16],[91,170,0,14],[97,215,4,12],[101,265,13,11],[102,322,26,8]];
+ const arm=()=>{const c=ARM.map(([x,y,z])=>pj(x,y,z)),n=c.map((p,i)=>{const a=c[Math.max(0,i-1)],b=c[Math.min(c.length-1,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[1]-a[1])/h,-(b[0]-a[0])/h]});
+  const e=k=>c.map((p,i)=>[p[0]+k*n[i][0]*ARM[i][3],p[1]+k*n[i][1]*ARM[i][3]]);const L=e(-1),Rr=e(1).reverse(),q=ps=>ps.slice(1).map((p,i)=>{const m=ps[i],o=ps[i+2];return o?`Q${p.map((v,j)=>v.toFixed(1)).join(' ')} ${((p[0]+o[0])/2).toFixed(1)} ${((p[1]+o[1])/2).toFixed(1)}`:`L${p.map(v=>v.toFixed(1)).join(' ')}`}).join('');
+  return A('skin',path([L[0]])+q(L)+path([Rr[0]],'L')+q(Rr)+`A${ARM[0][3]} ${ARM[0][3]} 0 0 0 ${L[0][0].toFixed(1)} ${L[0][1].toFixed(1)}Z`)};
+ const armTape=()=>{const ps=[];ARM.forEach(([x,y,z,w],i)=>{const b=ARM[i+1];if(b)for(let t=0;t<1;t+=.1)ps.push(pj(x+w+(b[0]+b[3]-x-w)*t,y+(b[1]-y)*t,z+(b[2]-z)*t))});return open(ps,()=>-Math.sin(r)>=0)};
+ const [hid,vis]={gogus:()=>loop(125),bel:()=>loop(205),kalca:()=>loop(305),boyun:()=>loop(57),
+  omuz:()=>open([...Array(61)].map((_,i)=>pt(level(89),-.12-i/60*(Math.PI-.24))),p=>p[2]>=0),
+  kol:armTape,etekboyu:()=>hang(29,205,495,1),boy:()=>hang(40,72,705,1),gomlekboyu:()=>hang(0,60,399,-1)}[gk]();
+ const end=+GUIDE[gk][3].split(' ')[3],limb=gk==='kol'?arm():'',front=-Math.sin(r)>=0;
+ const foot=gk==='boy'?A('wd','M192 690 L130 738 L136 748 L200 706 L264 748 L270 738 L208 690Z'):'';
+ return `<rect class="wd" x="196" y="330" width="8" height="${(gk==='boy'?706:end-4)-330}"/>${foot}${front?'':limb}${A('skin',path(left)+path(H.at(-1),'L')+path(right,'L')+'Z')}${mer}${[96,152,180,205,235,270,305].map(y=>A('w3',path(halves(ring(level(y)))[0]))).join('')}${gk==='kol'&&front?limb+hid+vis:hid+vis}${A('wd','M184 22 Q184 13 200 13 Q216 13 216 22 Q200 27 184 22Z')}<rect class="wd" x="196" y="3" width="8" height="11" rx="2.5"/>`}
 
-const MEAS=[['gogus','Göğüs','Göğüs çevresi','',76,134],['bel','Bel','Bel çevresi','Belin en ince yerinden ölçün.',58,118],['kalca','Kalça','Kalça çevresi','Kalçanın en geniş yerinden ölçün.',82,144],['omuz','Omuz','Omuz genişliği','Bir omuz ucundan diğerine ölçün.',30,55],['boy','Boy','Boy','Omuzdan ayak bileğinize kadar ölçün.',110,165]];
+const MEAS=[['gogus','Göğüs','Göğüs çevresi','Mezurayı göğsünüzün en geniş yerinden, yere paralel geçirin.',76,134],['bel','Bel','Bel çevresi','Belin en ince yerinden ölçün.',58,118],['kalca','Kalça','Kalça çevresi','Kalçanın en geniş yerinden ölçün.',82,144],['omuz','Omuz','Omuz genişliği','Bir omuz ucundan diğerine ölçün.',30,55],['boy','Boy','Boy','Omuzdan ayak bileğinize kadar ölçün.',110,165]];
 const app={model:'elbise',fab:1,type:'Tümü',more:false,save:true,val:{gogus:'90',bel:'72',kalca:'96',omuz:'38',boy:'138'},err:{},active:'gogus'};
 const $=i=>document.getElementById(i);
 let raf,cur=HEM[state.boy],now='';
@@ -238,10 +268,11 @@ const S={
  '10a':()=>`<main class="full">${stepper(0)}<form onsubmit="return false">${head('Hangi Modeli Diktirmek İstersiniz?','Modeli seçin, ayrıntılarını sonraki adımda siz belirleyin.')}<div class="models">${MODELS.map(([v,n,t,g])=>`<label><input class="vh" type="radio" name="model" value="${v}" ${app.model===v?'checked':''}><svg viewBox="70 2 260 638" aria-hidden="true">${g()}</svg><div class="t"><b>${n}</b><span>${t}</span></div></label>`).join('')}</div><p class="proto" id="p" role="status"></p><div class="bar one"><button type="button" class="btn1" data-go="10b">Özelleştirmeye Devam Et</button></div></form></main>`,
  '10b':()=>split(1,'',dressed(false),'Seçimlerinize göre çizilen elbise, ön ve arka',head('Elbisenizi Biçimlendirin',sentence())+GROUPS.map(([g,n,o])=>`<fieldset class="g ${g}"><legend>${n}</legend><div class="o n${o.length}">${o.map(([v,t])=>`<label><input class="vh" type="radio" name="${g}" value="${v}" ${state[g]===v?'checked':''}>${thumb(g,v)}<span>${t}</span></label>`).join('')}</div></fieldset>`).join('')+bar('10a','Kumaşa Devam Et','10c'),'Kumaşı sonraki adımda seçersiniz.'),
  '10c':()=>split(2,'long',dressed(true),'Seçtiğiniz kumaşla elbise, ön ve arka',head('Kumaşınızı Seçin','Atölyedeki kumaşlardan birini seçin, elbisenizin üzerinde görün.')+`<div class="chips" role="group" aria-label="Kumaş türü">${['Tümü','Keten','Pamuklu','Krep','Saten','Viskon'].map(t=>`<button type="button" data-type="${t}" aria-pressed="${app.type===t}">${t}</button>`).join('')}</div><div class="fabs" id="f">${fabrics()}</div><div id="mr" ${app.more||app.type!=='Tümü'?'hidden':''}><button type="button" class="link" data-more>Daha fazla kumaş göster</button></div><p class="hint">Metre fiyatı bilgi içindir. Dikim dahil fiyatı Esra teklifinde bildirir.</p>`+bar('10b','Ölçülere Devam Et','10d')),
- '10d':()=>split(3,'static',measure(),'Ölçülerin manken üzerindeki yerleri',head('Ölçülerinizi Girin','Kayıtlı ölçülerinizle doldurduk. İsterseniz değiştirin.')+`<div>${MEAS.map(([k,,n,h])=>`<div class="m ${app.err[k]?'bad':''}" id="m-${k}"><label for="i-${k}">${n}</label><div class="h" id="h-${k}">${h||'<button type="button" class="link" data-guide>Nasıl ölçülür?</button>'}</div><div class="inp"><input id="i-${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${app.val[k]}" aria-describedby="h-${k} e-${k}" aria-invalid="${!!app.err[k]}"><i>cm</i></div><p class="e" id="e-${k}" ${app.err[k]?'':'hidden'}>${app.err[k]||''}</p></div>`).join('')}</div><label class="chk"><input type="checkbox" name="save" ${app.save?'checked':''}>Ölçülerimi profilime kaydet</label>`+bar('10c','Özete Devam Et','10e')),
+ '10d':()=>split(3,'static',measure(),'Ölçülerin manken üzerindeki yerleri',head('Ölçülerinizi Girin','Kayıtlı ölçülerinizle doldurduk. İsterseniz değiştirin.')+`<div>${MEAS.map(([k,,n,h])=>`<div class="m ${app.err[k]?'bad':''}" id="m-${k}"><label for="i-${k}">${n}</label><div class="h" id="h-${k}"><p id="t-${k}">${h}</p><button type="button" class="link" data-guide="${k}" aria-haspopup="dialog" aria-label="Nasıl ölçülür? ${n}">Nasıl ölçülür?</button></div><div class="inp"><input id="i-${k}" name="${k}" inputmode="decimal" autocomplete="off" value="${app.val[k]}" aria-describedby="t-${k} e-${k}" aria-invalid="${!!app.err[k]}"><i>cm</i></div><p class="e" id="e-${k}" ${app.err[k]?'':'hidden'}>${app.err[k]||''}</p></div>`).join('')}</div><label class="chk"><input type="checkbox" name="save" ${app.save?'checked':''}>Ölçülerimi profilime kaydet</label>`+bar('10c','Özete Devam Et','10e')),
  '10e':()=>split(4,'static long',dressed(true),'Tasarladığınız elbise, ön ve arka',head('Talebinizi Kontrol Edin','Her şey doğruysa teklif isteyin.')+`<dl class="rows">${[['Model','Elbise','10a'],['Seçenekler',sentence().replace(/ elbise$/,' boy'),'10b'],['Kumaş',FAB[app.fab][0],'10c'],['Ölçüler',MEAS.map(([k,s],i)=>`${i?s.toLocaleLowerCase('tr'):s} ${app.val[k]}`).join(', ')+'\u00a0cm','10d']].map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}</dd><dd><button type="button" class="link" data-go="${c}" aria-label="${a} bilgisini değiştir">Değiştir</button></dd></div>`).join('')}</dl><p class="hint">Fiyatı Esra belirler. Teklifi onaylamadan ödeme yapmazsınız. Teslimat adresini ödemede seçersiniz.</p>`+bar('10d','Teklif İste','12')),
  '12':()=>split(null,'static',dressed(true,TAG),'Talep etiketi takılmış elbiseniz',`<div><h1 tabindex="-1">Teklif Talebiniz Alındı</h1><p class="sum" style="font-size:16px;margin-top:8px">Talep numaranız <b style="color:var(--rose-d)">OZ-2026-000045</b></p></div><ol class="next"><li><b>Esra talebinizi inceler</b><span>En geç 24 saat içinde yanıt vermeyi hedefler.</span></li><li><b>Teklifiniz e-postayla gelir</b><span>Fiyatı ve teslim süresini Siparişlerim sayfasında da görürsünüz.</span></li><li><b>Onaylarsanız ödemeye geçersiniz</b><span>Dikim, ödemenizden sonra başlar.</span></li></ol><div class="bar"><button type="button" class="btn1">Siparişlerime Git</button><button type="button" class="btn2">Ana Sayfaya Dön</button></div>`)};
-const guide=full=>`<dialog aria-labelledby="gt"><div class="dg"><div class="turn"><svg id="t3" viewBox="80 0 240 400" role="img" aria-label="Göğüs çevresinde mezura olan manken">${turned()}</svg><label>Mankeni çevirin<input type="range" id="an" min="-180" max="180" value="${ang}"></label></div><form class="how" onsubmit="return false"><header><h2 id="gt">Göğüs Çevresi Nasıl Ölçülür?</h2><button type="button" class="link" data-close>Kapat</button></header><ol><li>Mezurayı göğsünüzün en geniş yerinden geçirin.</li><li>Mezurayı yere paralel tutun, sıkmayın.</li><li>Normal nefes alın ve değeri okuyun.</li></ol>${full?`<div class="m" id="gm"><label for="gi">Göğüs çevresi</label><div class="inp"><input id="gi" inputmode="decimal" autocomplete="off" value="${app.val.gogus}" aria-describedby="ge"><i>cm</i></div><p class="e" id="ge" hidden></p></div><button type="button" class="btn1" data-use>Ölçüyü Kullan</button>`:`<p class="hint">Ölçülerinizi özel dikim sırasında girersiniz. Bu rehberi o adımda da açabilirsiniz.</p><button type="button" class="btn1" data-close>Tamam</button>`}</form></div></dialog>`;
+const turnSvg=()=>{const [n,,,vb]=GUIDE[gk];return `<svg id="t3" viewBox="${vb}" style="--z:${(400/vb.split(' ')[3]).toFixed(2)}" role="img" aria-label="${n} ölçüsünü mezurayla gösteren manken">${turned()}</svg>`};
+const guide=full=>{const [n,h,,,st]=GUIDE[gk];return `<dialog aria-labelledby="gt"><div class="dg"><div class="turn">${turnSvg()}<label>Mankeni çevirin<input type="range" id="an" min="-180" max="180" value="${ang}"></label></div><form class="how" onsubmit="return false"><header><h2 id="gt">${h} Nasıl Ölçülür?</h2><button type="button" class="link" data-close>Kapat</button></header><ol id="gs">${st.map(t=>`<li>${t}</li>`).join('')}</ol>${full?`<div class="m" id="gm"><label for="gi">${n}</label><div class="inp"><input id="gi" inputmode="decimal" autocomplete="off" value="${app.val[gk]}" aria-describedby="ge"><i>cm</i></div><p class="e" id="ge" hidden></p></div><button type="button" class="btn1" data-use>Ölçüyü Kullan</button>`:`<label class="pick">Başka bir ölçü seçin<select id="gp">${Object.entries(GUIDE).map(([k,g])=>`<option value="${k}" ${k===gk?'selected':''}>${g[0]}</option>`).join('')}</select></label><p class="hint">Ölçülerinizi özel dikim sırasında girersiniz. Bu rehberi o adımda da açabilirsiniz.</p><button type="button" class="btn1" data-close>Tamam</button>`}</form></div></dialog>`};
 
 function animate(){
  cancelAnimationFrame(raf);
@@ -249,23 +280,32 @@ function animate(){
  if(a===h||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=h;return d()}
  const f=t=>{if(now!=='10b')return;const p=Math.max(0,Math.min(1,(t-t0)/320));cur=a+(h-a)*(1-(1-p)**3);d();if(p<1)raf=requestAnimationFrame(f)};
  raf=requestAnimationFrame(f)}
-function openGuide(full=now==='10d'){
+// full: ölçü adımından açılır ve değeri forma aktarır; değilse (üst menü) ölçü pencerede seçilir.
+function openGuide(full,k='gogus'){
  document.querySelector('dialog')?.remove();
+ gk=k;ang=GUIDE[k][2];
  $('app').insertAdjacentHTML('beforeend',guide(full));
- const d=document.querySelector('dialog'),t=$('t3');let x=null;
+ const d=document.querySelector('dialog');let x=null;
  d.showModal();
- d.addEventListener('close',()=>{d.remove();if(location.hash==='#rehber')history.replaceState(null,'','#10a');if(location.hash==='#11')history.replaceState(null,'','#10d');if(full)document.querySelector('[data-guide]')?.focus()});
- $('an').oninput=e=>{ang=+e.target.value;t.innerHTML=turned()};
- t.onpointerdown=e=>{x=e.clientX;t.setPointerCapture(e.pointerId)};
- t.onpointermove=e=>{if(x===null)return;ang=((ang+(e.clientX-x)*.8+540)%360)-180;x=e.clientX;$('an').value=ang;t.innerHTML=turned()};
- t.onpointerup=t.onpointercancel=()=>{x=null}}
+ d.addEventListener('close',()=>{d.remove();if(location.hash.startsWith('#rehber'))history.replaceState(null,'','#10a');if(location.hash.startsWith('#11'))history.replaceState(null,'','#10d');if(full)document.querySelector(`[data-guide=${k}]`)?.focus()});
+ const draw=()=>{$('t3').innerHTML=turned()};
+ $('an').oninput=e=>{ang=+e.target.value;draw()};
+ const drag=()=>{const t=$('t3');
+  t.onpointerdown=e=>{x=e.clientX;t.setPointerCapture(e.pointerId)};
+  t.onpointermove=e=>{if(x===null)return;ang=((ang+(e.clientX-x)*.8+540)%360)-180;x=e.clientX;$('an').value=ang;draw()};
+  t.onpointerup=t.onpointercancel=()=>{x=null}};
+ drag();
+ if(!full)$('gp').onchange=e=>{gk=picked=e.target.value;const g=GUIDE[gk];ang=g[2];$('an').value=ang;$('t3').outerHTML=turnSvg();drag();$('gt').textContent=`${g[1]} Nasıl Ölçülür?`;$('gs').innerHTML=g[4].map(t=>`<li>${t}</li>`).join('')}}
+// #11 ve #rehber göğüs çevresini, #11-bel ve #rehber-boyun gibi adresler o ölçüyü açar.
+const guideHash=()=>{const [h,k='gogus']=location.hash.slice(1).split('-');return h==='11'&&MEAS.some(m=>m[0]===k)?[true,k]:h==='rehber'&&GUIDE[k]?[false,k]:null};
 function render(){
  const h=location.hash.slice(1)||'10a';
  cancelAnimationFrame(raf);cur=HEM[state.boy];
  if(h==='10d-hata'){Object.assign(app.val,{bel:'115',kalca:'960',omuz:''});app.err=Object.fromEntries(MEAS.map(([k])=>[k,check(k)]));app.active='bel'}
- now=h==='11'||h==='10d-hata'?'10d':S[h]?h:'10a';
+ const g=guideHash();
+ now=g?.[0]||h==='10d-hata'?'10d':S[h]?h:'10a';
  $('app').innerHTML=S[now]();scrollTo(0,0);
- if(h==='11'||h==='rehber')openGuide();else document.querySelector('h1').focus({preventScroll:true})}
+ if(g)openGuide(...g);else document.querySelector('h1').focus({preventScroll:true})}
 const refreshM=()=>{$('d').innerHTML=measure()};
 function setErr(k){app.err[k]=check(k);const bad=!!app.err[k];$('m-'+k).classList.toggle('bad',bad);$('e-'+k).hidden=!bad;$('e-'+k).textContent=app.err[k];$('i-'+k).setAttribute('aria-invalid',bad)}
 
@@ -275,12 +315,12 @@ document.addEventListener('click',e=>{
   if(now==='10a'&&d.go==='10b'&&app.model!=='elbise'){$('p').textContent='Bu prototipte yalnızca elbise akışı çizildi. Devam etmek için Elbise’yi seçin.';return}
   if(now==='10d'&&d.go==='10e'){MEAS.forEach(([k])=>setErr(k));refreshM();const bad=MEAS.find(([k])=>app.err[k]);if(bad){$('i-'+bad[0]).focus();return}}
   location.hash=d.go}
- else if('guide' in d)location.hash='11';
+ else if(d.guide)location.hash=d.guide==='gogus'?'11':'11-'+d.guide;
  else if('close' in d)b.closest('dialog').close();
  else if('use' in d){
-  const old=app.val.gogus;app.val.gogus=$('gi').value;const er=check('gogus');
-  if(er){app.val.gogus=old;$('gm').classList.add('bad');$('ge').hidden=false;$('ge').textContent=er;$('gi').focus()}
-  else{b.closest('dialog').close();$('i-gogus').value=app.val.gogus;setErr('gogus');setErr('bel');refreshM()}}
+  const k=gk,old=app.val[k];app.val[k]=$('gi').value;const er=check(k);
+  if(er){app.val[k]=old;$('gm').classList.add('bad');$('ge').hidden=false;$('ge').textContent=er;$('gi').focus()}
+  else{b.closest('dialog').close();$('i-'+k).value=app.val[k];setErr(k);if(k==='gogus')setErr('bel');app.active=k;refreshM()}}
  else if(d.type){app.type=d.type;document.querySelectorAll('[data-type]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('f').innerHTML=fabrics();$('mr').hidden=app.type!=='Tümü'||app.more}
  else if('more' in d){app.more=true;$('f').innerHTML=fabrics();$('mr').hidden=true}});
 document.addEventListener('change',e=>{
@@ -292,11 +332,11 @@ document.addEventListener('change',e=>{
  else if(now==='10d'&&n in app.val){setErr(n);if(n==='gogus')setErr('bel');refreshM()}});
 document.addEventListener('input',e=>{const n=e.target.name;if(now==='10d'&&n in app.val){app.val[n]=e.target.value;refreshM()}});
 document.addEventListener('focusin',e=>{const n=e.target.name;if(now==='10d'&&n in app.val){app.active=n;refreshM()}});
-addEventListener('hashchange',()=>{if(location.hash==='#11'&&now==='10d'&&!document.querySelector('dialog'))return openGuide();render()});
+addEventListener('hashchange',()=>{const g=guideHash();if(g?.[0]&&now==='10d'&&!document.querySelector('dialog'))return openGuide(...g);render()});
 const top_=document.querySelector('header.top'),bur=top_.querySelector('.burger');
 const menu=o=>{top_.classList.toggle('open',o);bur.setAttribute('aria-expanded',o);bur.setAttribute('aria-label',o?'Menüyü kapat':'Menüyü aç')};
 bur.onclick=()=>menu(!top_.classList.contains('open'));
-top_.querySelector('nav').onclick=e=>{const l=e.target.closest('a');if(!l)return;menu(false);if('rehber' in l.dataset){e.preventDefault();openGuide()}};
+top_.querySelector('nav').onclick=e=>{const l=e.target.closest('a');if(!l)return;menu(false);if('rehber' in l.dataset){e.preventDefault();openGuide(false,picked)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&top_.classList.contains('open')){menu(false);bur.focus()}});
 menu(false);document.body.insertAdjacentHTML('afterbegin',DEF);render();
 </script></body></html>

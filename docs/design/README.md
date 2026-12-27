@@ -89,10 +89,11 @@ Taslaklardan (`docs/wireframes/` 10a–12) ayrılan ya da taslakta belirsiz kala
 | Boy ölçüsü | "Elbise boyu" yerine "Boy": omuzdan ayak bileğine. Elbisenin uzunluğu 10b'deki mini, midi, maxi seçiminden gelir |
 | Ölçü sınırları | Göğüs 76–134, bel 58–118, kalça 82–144 cm (beden tablosunun uçlarına 10 cm pay). Omuz 30–55 ve boy 110–165 cm tahmindir; Esra'nın onayı gerekir. Gereksinim raporundaki BR-09 gereği sınırlar modele göre tanımlanır (19 Aralık kararı); bu değerler başlangıç değeridir ve model bazlı tablo G6 Görev Kartları'nın ortak kararlarındadır |
 | Oran kuralı | Bel, göğüsten 20 cm'den fazla büyükse hata verilir (BR-09). Eşik öneridir |
-| "Nasıl ölçülür?" | v0.1'de yalnızca göğüs çevresinde vardır (FR-6.4). Diğer ölçülerde tek cümlelik açıklama yazar |
-| Ölçü rehberi | Üst menüden de açılır, giriş gerektirmez. Menüden açılınca yalnızca anlatır; ölçü adımında açılınca değeri forma aktarır |
+| "Nasıl ölçülür?" | Her ölçüde tek cümlelik açıklama ve "Nasıl ölçülür?" bağlantısı vardır; bağlantı 3D rehberi o ölçüyle açar (26 Aralık kararı, us-201; önceden yalnızca göğüs çevresindeydi) |
+| Ölçü rehberi | Üst menüden de açılır, giriş gerektirmez. Menüden açılınca yalnızca anlatır; 9 ölçüden biri "Başka bir ölçü seçin" listesinden seçilir ve pencere yeniden açılınca son seçim korunur. Ölçü adımında açılınca değeri forma aktarır |
+| Rehberdeki manken | Her ölçü, mezuranın göründüğü açıyla açılır. Takılabilir kol yalnızca kol boyunda görünür; etek, gömlek boyu ve boyda manken uzaklaşır |
 
-Etek ve gömlek yalnızca 10a'da çizilidir; seçenek ekranları elbise üzerinden tasarlandı. Son SVG çizimleri g6-09'da, gerçek 3D manken G6'da yapılır; buradaki çizimler yer tutucudur.
+Etek ve gömlek yalnızca 10a'da çizilidir; seçenek ekranları elbise üzerinden tasarlandı. Son SVG çizimleri g6-09'da, gerçek 3D manken G6'da yapılır; buradaki çizimler yer tutucudur. Prototipte `#rehber-<ölçü>` adresi rehberi o ölçüyle açar: `gogus`, `bel`, `kalca`, `omuz`, `kol`, `boyun`, `etekboyu`, `boy`, `gomlekboyu`. Rehberdeki adım metinleri taslaktır; Esra kontrol eder.
 
 ## G7 ekranlarında alınan kararlar (g6-21)
 
