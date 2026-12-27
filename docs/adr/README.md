@@ -11,6 +11,7 @@ ADR (Architecture Decision Record), önemli bir mimari kararı bağlamı, değer
 | ADR-003 | [Backend dili ve çatısı](0003-backend-dili.md) | Kabul edildi | 2026-12-07 |
 | ADR-004 | [Frontend yaklaşımı](0004-frontend-yaklasimi.md) | Kabul edildi | 2026-12-12 |
 | ADR-005 | [Veritabanı](0005-veritabani.md) | Kabul edildi | 2026-12-12 |
+| ADR-006 | [Fiyatlandırma](0006-fiyatlandirma.md) | Kabul edildi | 2026-12-27 |
 | ADR-007 | [Özel sipariş yaşam döngüsü](0007-siparis-yasam-dongusu.md) | Kabul edildi | 2026-12-20 |
 | ADR-008 | [Tasarım görselleştirme (2D)](0008-tasarim-gorsellestirme.md) | Kabul edildi | 2026-12-20 |
 | ADR-009 | [Kimlik doğrulama](0009-kimlik-dogrulama.md) | Kabul edildi | 2026-12-12 |
