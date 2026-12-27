@@ -38,7 +38,7 @@ repeat
 
   |Müşteri|
   repeat
-    if (Göğüs çevresi için\nyardım gerekiyor mu?) then (evet)
+    if (Ölçü için yardım\ngerekiyor mu?) then (evet)
       :"Nasıl ölçülür?" ile
       3D ölçü rehberini aç;
     else (hayır)
