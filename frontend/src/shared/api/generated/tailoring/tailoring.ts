@@ -916,6 +916,8 @@ export const getListWorkshopQuoteRequestsUrl = (params?: ListWorkshopQuoteReques
 /**
  * Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
  *
+ * Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişleri ve teklif taleplerini listeler
  */
@@ -970,6 +972,8 @@ export type ListWorkshopQuoteRequestsQueryError = ErrorType<
 /**
  * Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
  *
+ * Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişleri ve teklif taleplerini listeler
  */
@@ -996,6 +1000,8 @@ export function useListWorkshopQuoteRequests<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
+ *
+ * Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
  *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişleri ve teklif taleplerini listeler
@@ -1024,6 +1030,8 @@ export function useListWorkshopQuoteRequests<
 /**
  * Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
  *
+ * Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişleri ve teklif taleplerini listeler
  */
@@ -1042,6 +1050,8 @@ export function useListWorkshopQuoteRequests<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * Teklif talepleri ekranı (17a) `status=AwaitingQuote` gönderir. Siparişler ekranının özel dikim sekmesi (18) seçilen durumları gönderir; "Tümü" seçiliyken `status` göndermez.
+ *
+ * Sıralama: yalnızca `status=AwaitingQuote` istenirse en eski talep üstte gelir (24 saat hedefi, BR-02); diğer durumlarda ve `status` gönderilmediğinde en yeni üstte gelir.
  *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişleri ve teklif taleplerini listeler
@@ -1340,6 +1350,8 @@ export const getUpdateWorkshopCustomOrderStatusUrl = (id: string) => {
 /**
  * İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok). Shipped durumuna geçerken `trackingNo` zorunludur. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
  *
+ * İptalde özel dikim kalemi (ve boşalan gönderimin kargo kalemi) iade edilir; iade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner. `Together` siparişinde özel dikim kargolanınca siparişin hazır ürün kısmı da aynı takip numarasıyla kargoya verilir.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişin durumunu değiştirir
  */
@@ -1419,6 +1431,8 @@ export type UpdateWorkshopCustomOrderStatusMutationVariables = {
 
 /**
  * İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok). Shipped durumuna geçerken `trackingNo` zorunludur. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
+ *
+ * İptalde özel dikim kalemi (ve boşalan gönderimin kargo kalemi) iade edilir; iade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner. `Together` siparişinde özel dikim kargolanınca siparişin hazır ürün kısmı da aynı takip numarasıyla kargoya verilir.
  *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Özel siparişin durumunu değiştirir
