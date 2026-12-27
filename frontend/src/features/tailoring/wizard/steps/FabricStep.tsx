@@ -81,7 +81,7 @@ export function FabricStep() {
         fabricImageUrl={imageUrl}
       />
 
-      <section aria-labelledby="wizard-step-title" className="space-y-5">
+      <section aria-labelledby="wizard-step-title" className="min-w-0 space-y-5">
         <div className="space-y-1">
           <h2
             id="wizard-step-title"
