@@ -31,8 +31,10 @@ import { ProductDetailPage } from '@/pages/storefront/ProductDetailPage';
 import { ProductListPage } from '@/pages/storefront/ProductListPage';
 import { RegisterPage } from '@/pages/storefront/RegisterPage';
 import { StorefrontLayout } from '@/pages/storefront/StorefrontLayout';
+import { CustomOrderDetailPage as WorkshopCustomOrderDetailPage } from '@/pages/workshop/CustomOrderDetailPage';
 import { FabricsPage } from '@/pages/workshop/FabricsPage';
 import { ProductsPage } from '@/pages/workshop/ProductsPage';
+import { QuoteRequestsPage } from '@/pages/workshop/QuoteRequestsPage';
 import { WorkshopHomePage } from '@/pages/workshop/WorkshopHomePage';
 import { WorkshopLayout } from '@/pages/workshop/WorkshopLayout';
 
@@ -113,7 +115,8 @@ export const router = createBrowserRouter([
       { index: true, element: <WorkshopHomePage /> },
       { path: 'urunler', element: <ProductsPage /> },
       { path: 'kumaslar', element: <FabricsPage /> },
-      { path: 'teklifler', element: <ComingSoonPage title="Teklifler" /> },
+      { path: 'teklifler', element: <QuoteRequestsPage /> },
+      { path: 'ozel-siparis/:id', element: <WorkshopCustomOrderDetailPage /> },
       { path: 'siparisler', element: <ComingSoonPage title="Siparişler" /> },
     ],
   },

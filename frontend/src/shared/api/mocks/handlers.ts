@@ -5,6 +5,7 @@ import { measurementHandlers } from './measurement-handlers';
 import { tailoringHandlers } from './tailoring-handlers';
 import { catalogFabricHandlers } from './catalog-fabrics';
 import { catalogProductHandlers } from './catalog-products';
+import { workshopTailoringHandlers } from './workshop-tailoring-handlers';
 import { workshopUploadHandlers } from './workshop-uploads';
 import {
   getAdministrationMock,
@@ -26,6 +27,7 @@ export const handlers = [
   ...cartHandlers,
   ...checkoutHandlers,
   ...tailoringHandlers,
+  ...workshopTailoringHandlers,
   ...measurementHandlers,
   ...getIdentityMock(),
   ...getCatalogMock(),

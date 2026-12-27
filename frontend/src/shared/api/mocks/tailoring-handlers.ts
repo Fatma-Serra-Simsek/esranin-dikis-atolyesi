@@ -1,9 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import type {
   CreateCustomOrderRequest,
-  CustomOrderDetail,
   CustomOrderPage,
-  CustomOrderSummary,
   GarmentTemplate,
   OptionGroup,
   TemplateCode,
@@ -12,6 +10,13 @@ import type {
 } from '../generated/model';
 import { findMockFabric } from './catalog-fabrics';
 import { currentUserId, problem, unauthorized } from './checkout-handlers';
+import {
+  readCustomOrderStore,
+  toCustomOrderDetail,
+  toCustomOrderSummary,
+  writeCustomOrderStore,
+  type StoredCustomOrder,
+} from './custom-order-store';
 import {
   MOCK_TEMPLATE_MEASUREMENTS,
   measurementName,
@@ -23,7 +28,6 @@ import {
 // Özel dikim sahte API'si (g6-07): şablonlar, seçenekler, teklif talebi ve özel sipariş okuma.
 // Durum tutar (localStorage) ve sunucunun Builder ile Strategy kurallarını uygular.
 
-const STORAGE_KEY = 'esra.mock.customOrders';
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 48;
 
@@ -193,45 +197,6 @@ function toTemplateOptions(seed: TemplateSeed): TemplateOptions {
   };
 }
 
-type StoredCustomOrder = CustomOrderDetail & { userId: string };
-type CustomOrderStore = { orders: StoredCustomOrder[]; sequence: number };
-
-function readStore(): CustomOrderStore {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as CustomOrderStore;
-  } catch {
-    // Bozuk ya da erişilemeyen kayıt yok sayılır.
-  }
-  return { orders: [], sequence: 0 };
-}
-
-function writeStore(store: CustomOrderStore): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // localStorage erişilemezse durum yalnızca bu istekte kalır.
-  }
-}
-
-function toSummary(order: StoredCustomOrder): CustomOrderSummary {
-  const latest = [...order.quotes].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  return {
-    id: order.id,
-    orderNo: order.orderNo,
-    status: order.status,
-    templateName: order.design.template.name,
-    fabricName: order.design.fabric.name,
-    latestQuotePrice: latest?.price ?? null,
-    createdAt: order.createdAt,
-  };
-}
-
-function toDetail(order: StoredCustomOrder): CustomOrderDetail {
-  const { userId: _userId, ...detail } = order;
-  return detail;
-}
-
 /** Builder kuralları: seçenekler (BR-07) ve zorunlu ya da koşullu zorunlu ölçüler. */
 function validateDesign(
   seed: TemplateSeed,
@@ -308,7 +273,7 @@ export const tailoringHandlers = [
     const measurementErrors = validateForTemplate(seed.code, values, 'measurements.');
     if (Object.keys(measurementErrors).length > 0) return validationProblem(measurementErrors);
 
-    const store = readStore();
+    const store = readCustomOrderStore();
     store.sequence += 1;
     const now = new Date();
     const order: StoredCustomOrder = {
@@ -340,8 +305,8 @@ export const tailoringHandlers = [
       createdAt: now.toISOString(),
     };
     store.orders.push(order);
-    writeStore(store);
-    return HttpResponse.json(toDetail(order), { status: 201 });
+    writeCustomOrderStore(store);
+    return HttpResponse.json(toCustomOrderDetail(order), { status: 201 });
   }),
 
   http.get('*/api/custom-orders', ({ request }) => {
@@ -353,11 +318,11 @@ export const tailoringHandlers = [
       MAX_PAGE_SIZE,
       Math.max(1, Number(url.searchParams.get('pageSize')) || DEFAULT_PAGE_SIZE),
     );
-    const orders = readStore()
+    const orders = readCustomOrderStore()
       .orders.filter((order) => order.userId === userId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const response: CustomOrderPage = {
-      items: orders.slice((page - 1) * pageSize, page * pageSize).map(toSummary),
+      items: orders.slice((page - 1) * pageSize, page * pageSize).map(toCustomOrderSummary),
       page,
       pageSize,
       totalCount: orders.length,
@@ -368,7 +333,7 @@ export const tailoringHandlers = [
   http.get('*/api/custom-orders/:id', ({ request, params }) => {
     const userId = currentUserId(request);
     if (!userId) return unauthorized();
-    const order = readStore().orders.find(
+    const order = readCustomOrderStore().orders.find(
       (item) => item.id === params.id && item.userId === userId,
     );
     if (!order) {
@@ -379,6 +344,6 @@ export const tailoringHandlers = [
         'Tailoring.CustomOrderNotFound',
       );
     }
-    return HttpResponse.json(toDetail(order));
+    return HttpResponse.json(toCustomOrderDetail(order));
   }),
 ];

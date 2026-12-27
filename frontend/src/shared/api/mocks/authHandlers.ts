@@ -58,6 +58,14 @@ const mockAccounts = new Map<string, MockAccount>([
   ],
 ]);
 
+/** Panel sahte API'leri müşteri adını ve iletişimini buradan okur (g7-06). */
+export function findMockUser(id: string): CurrentUser | undefined {
+  for (const account of mockAccounts.values()) {
+    if (account.user.id === id) return account.user;
+  }
+  return undefined;
+}
+
 function problemResponse(
   status: number,
   payload: {
