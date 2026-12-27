@@ -1,6 +1,6 @@
 import { OrbitControls, PerspectiveCamera, useGLTF } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { MathUtils, Mesh, MeshStandardMaterial, type Group } from 'three';
 import { MEASUREMENT_CODES, type MeasurementCode } from '../constants';
 
@@ -49,7 +49,9 @@ type MannequinProps = { code: MeasurementCode; animate: boolean; onReady: () => 
 
 function Mannequin({ code, animate, onReady }: MannequinProps) {
   // Dosya sıkıştırılmamıştır; Draco ve Meshopt çözücüleri indirilmez.
-  const { scene } = useGLTF(MODEL_URL, false, false);
+  const { scene: source } = useGLTF(MODEL_URL, false, false);
+  // useGLTF her çağrıda aynı nesneyi verir; birden fazla sahne açılınca her biri kendi kopyasını kullanır.
+  const scene = useMemo(() => source.clone(), [source]);
   const mannequin = useRef<Group>(null);
 
   const invalidate = useThree((state) => state.invalidate);
