@@ -77,7 +77,13 @@ public enum PaymentOutcomeKind
     Failed
 }
 
-public sealed record PaymentOutcomeResult(PaymentOutcomeKind Kind, string? Reason = null);
+/// <param name="PartialRefundOrderItemIds">Onaylanan ödemede yalnızca bu kalemler iade edilir (ör. ödeme anında artık Approved olmayan özel sipariş; g7-02).</param>
+/// <param name="PartialRefundShippingRefs">Kısmi iadeyle boşalan gönderimlerin kargo anahtarları.</param>
+public sealed record PaymentOutcomeResult(
+    PaymentOutcomeKind Kind,
+    string? Reason = null,
+    IReadOnlyList<Guid>? PartialRefundOrderItemIds = null,
+    IReadOnlyList<string>? PartialRefundShippingRefs = null);
 
 public sealed record PaymentCallbackRedirect(string RedirectUrl);
 
@@ -126,6 +132,9 @@ public interface IPaymentRepository
     Task<Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Payment?> GetByProviderTokenAsync(string token, CancellationToken cancellationToken = default);
+
+    /// <summary>Siparişin başarılı (iade edilmiş kalemleri olabilir) ödemesi; yoksa null.</summary>
+    Task<Payment?> GetPaidByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default);
 
     void Add(Payment payment);
 }

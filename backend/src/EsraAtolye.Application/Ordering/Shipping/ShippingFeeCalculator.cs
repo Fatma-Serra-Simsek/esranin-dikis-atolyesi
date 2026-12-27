@@ -13,7 +13,7 @@ internal sealed class ShippingFeeCalculator(IShippingSettings settings) : IShipp
         }
 
         var threshold = OrderTotals.Round(settings.FreeThreshold);
-        if (roundedSubtotal >= threshold)
+        if (settings.IsFreeShippingEnabled && roundedSubtotal >= threshold)
         {
             return 0m;
         }

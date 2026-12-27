@@ -71,7 +71,22 @@ public interface ICustomDesignRepository
 public interface ICustomOrderRepository
 {
     void Add(CustomOrder order);
+
+    /// <summary>Değiştirmek için izlenen sipariş (geçmiş ve tekliflerle); yoksa null.</summary>
+    Task<CustomOrder?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 }
+
+/// <summary>Panel listesi satırı (g7-01); müşteri adı Identity'den, kumaş adı Catalog'dan eklenir.</summary>
+public sealed record WorkshopCustomOrderListRow(
+    Guid Id,
+    string OrderNo,
+    Guid UserId,
+    CustomOrderStatus Status,
+    string TemplateName,
+    Guid FabricId,
+    decimal? LatestQuotePrice,
+    string? TrackingNo,
+    DateTimeOffset CreatedAt);
 
 public interface ICustomOrderQueries
 {
@@ -84,6 +99,23 @@ public interface ICustomOrderQueries
     Task<CustomOrderDetailData?> GetDetailForUserAsync(
         Guid orderId,
         Guid userId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Panel listesi (g7-01). Durum boşsa hepsi. Yalnızca AwaitingQuote istenirse en eski üstte, diğer durumda en yeni üstte.
+    /// </summary>
+    Task<PagedResult<WorkshopCustomOrderListRow>> ListForWorkshopAsync(
+        IReadOnlyCollection<CustomOrderStatus> statuses,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Panel ayrıntısı; kullanıcı filtresi yoktur.</summary>
+    Task<CustomOrderDetailData?> GetDetailAsync(Guid orderId, CancellationToken cancellationToken = default);
+
+    /// <summary>Sepet ve ödeme için özet bilgi (g7-02).</summary>
+    Task<IReadOnlyDictionary<Guid, CustomOrderCartInfoDto>> GetCartInfoAsync(
+        IReadOnlyCollection<Guid> orderIds,
         CancellationToken cancellationToken = default);
 }
 

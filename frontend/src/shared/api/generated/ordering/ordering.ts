@@ -34,8 +34,11 @@ import type {
   OrderDetail,
   OrderPage,
   PaymentInitResponse,
+  ShippingSettings,
   UnauthorizedResponse,
   UpdateOrderStatusRequest,
+  UpdateShippingSettingsRequest,
+  WorkshopOrderDetail,
   WorkshopOrderPage,
   WorkshopSummary,
 } from '../model';
@@ -862,6 +865,8 @@ export const getListWorkshopOrdersUrl = (params?: ListWorkshopOrdersParams) => {
 };
 
 /**
+ * Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Hazır ürün siparişlerini listeler
  */
@@ -911,6 +916,8 @@ export type ListWorkshopOrdersQueryError = ErrorType<
 >;
 
 /**
+ * Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Hazır ürün siparişlerini listeler
  */
@@ -934,6 +941,8 @@ export function useListWorkshopOrders<
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Hazır ürün siparişlerini listeler
  */
@@ -959,6 +968,8 @@ export function useListWorkshopOrders<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Hazır ürün siparişlerini listeler
  */
@@ -974,6 +985,8 @@ export function useListWorkshopOrders<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
+ * Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+ *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Hazır ürün siparişlerini listeler
  */
@@ -997,12 +1010,164 @@ export function useListWorkshopOrders<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getGetWorkshopOrderUrl = (id: string) => {
+  return `/api/workshop/orders/${id}`;
+};
+
+/**
+ * Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+ */
+export const getWorkshopOrder = async (
+  id: string,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<WorkshopOrderDetail> => {
+  return httpClient<WorkshopOrderDetail>(getGetWorkshopOrderUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetWorkshopOrderQueryKey = (id: string) => {
+  return [`/api/workshop/orders/${id}`] as const;
+};
+
+export const getGetWorkshopOrderQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkshopOrder>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData>>;
+    request?: SecondParameter<typeof httpClient>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWorkshopOrderQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshopOrder>>> = ({ signal }) =>
+    getWorkshopOrder(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetWorkshopOrderQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshopOrder>>>;
+export type GetWorkshopOrderQueryError = ErrorType<
+  UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+>;
+
+/**
+ * Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+ */
+export function useGetWorkshopOrder<
+  TData = Awaited<ReturnType<typeof getWorkshopOrder>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopOrder>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopOrder>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+ */
+export function useGetWorkshopOrder<
+  TData = Awaited<ReturnType<typeof getWorkshopOrder>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkshopOrder>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkshopOrder>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+ */
+export function useGetWorkshopOrder<
+  TData = Awaited<ReturnType<typeof getWorkshopOrder>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData>>;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+ */
+export function useGetWorkshopOrder<
+  TData = Awaited<ReturnType<typeof getWorkshopOrder>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkshopOrder>>, TError, TData>>;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWorkshopOrderQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getUpdateWorkshopOrderStatusUrl = (id: string) => {
   return `/api/workshop/orders/${id}/status`;
 };
 
 /**
- * İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+ * Hazır ürün kısmının durumunu değiştirir. İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; Paid ya da Preparing durumunda iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+ *
+ * - `Together` siparişinde özel dikim kargolanmadan ya da iptal edilmeden hazır ürün kısmı kargolanamaz (409 `Ordering.WaitingForCustomOrder`); özel dikim kargolanınca hazır ürün kısmı aynı takip numarasıyla otomatik Shipped olur.
+ * - İptalde hazır ürün kalemleri (ve boşalan gönderimin kargo kalemi) iade edilir, stok geri eklenir. İade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner.
  *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Siparişin durumunu değiştirir
@@ -1081,7 +1246,10 @@ export type UpdateWorkshopOrderStatusMutationVariables = {
 };
 
 /**
- * İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+ * Hazır ürün kısmının durumunu değiştirir. İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; Paid ya da Preparing durumunda iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+ *
+ * - `Together` siparişinde özel dikim kargolanmadan ya da iptal edilmeden hazır ürün kısmı kargolanamaz (409 `Ordering.WaitingForCustomOrder`); özel dikim kargolanınca hazır ürün kısmı aynı takip numarasıyla otomatik Shipped olur.
+ * - İptalde hazır ürün kalemleri (ve boşalan gönderimin kargo kalemi) iade edilir, stok geri eklenir. İade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner.
  *
  * **Gerekli rol:** Workshop veya Admin.
  * @summary Siparişin durumunu değiştirir
@@ -1113,6 +1281,249 @@ export const useUpdateWorkshopOrderStatus = <
   TContext
 > => {
   return useMutation(getUpdateWorkshopOrderStatusMutationOptions(options), queryClient);
+};
+export const getGetShippingSettingsUrl = () => {
+  return `/api/workshop/shipping-settings`;
+};
+
+/**
+ * Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını getirir
+ */
+export const getShippingSettings = async (
+  options?: Parameters<typeof httpClient>[1],
+): Promise<ShippingSettings> => {
+  return httpClient<ShippingSettings>(getGetShippingSettingsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetShippingSettingsQueryKey = () => {
+  return [`/api/workshop/shipping-settings`] as const;
+};
+
+export const getGetShippingSettingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getShippingSettings>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getShippingSettings>>, TError, TData>>;
+  request?: SecondParameter<typeof httpClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetShippingSettingsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getShippingSettings>>> = ({ signal }) =>
+    getShippingSettings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getShippingSettings>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetShippingSettingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getShippingSettings>>
+>;
+export type GetShippingSettingsQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>;
+
+/**
+ * Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını getirir
+ */
+export function useGetShippingSettings<
+  TData = Awaited<ReturnType<typeof getShippingSettings>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getShippingSettings>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShippingSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getShippingSettings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını getirir
+ */
+export function useGetShippingSettings<
+  TData = Awaited<ReturnType<typeof getShippingSettings>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getShippingSettings>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getShippingSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getShippingSettings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını getirir
+ */
+export function useGetShippingSettings<
+  TData = Awaited<ReturnType<typeof getShippingSettings>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getShippingSettings>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * Kargo ücreti ve ücretsiz kargo eşiği. Eşik boşsa ücretsiz kargo kapalıdır.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını getirir
+ */
+export function useGetShippingSettings<
+  TData = Awaited<ReturnType<typeof getShippingSettings>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getShippingSettings>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetShippingSettingsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUpdateShippingSettingsUrl = () => {
+  return `/api/workshop/shipping-settings`;
+};
+
+/**
+ * Değişiklik yeni sepet hesaplarına ve yeni siparişlere uygulanır; verilmiş siparişin kargo ücreti değişmez. Kargo ücreti 0–10.000 TL; eşik boş ya da 0'dan büyük ve en fazla 1.000.000 TL; iki ondalık.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını günceller
+ */
+export const updateShippingSettings = async (
+  updateShippingSettingsRequest: UpdateShippingSettingsRequest,
+  options?: Parameters<typeof httpClient>[1],
+): Promise<ShippingSettings> => {
+  return httpClient<ShippingSettings>(getUpdateShippingSettingsUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateShippingSettingsRequest),
+  });
+};
+
+export const getUpdateShippingSettingsMutationKey = () => ['updateShippingSettings'] as const;
+
+export const getUpdateShippingSettingsMutationOptions = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateShippingSettings>>,
+    TError,
+    UpdateShippingSettingsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof httpClient>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateShippingSettings>>,
+  TError,
+  UpdateShippingSettingsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateShippingSettingsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateShippingSettings>>,
+    UpdateShippingSettingsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateShippingSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateShippingSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateShippingSettings>>
+>;
+export type UpdateShippingSettingsMutationBody = UpdateShippingSettingsRequest;
+export type UpdateShippingSettingsMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | ForbiddenResponse
+>;
+export type UpdateShippingSettingsMutationVariables = { data: UpdateShippingSettingsRequest };
+
+/**
+ * Değişiklik yeni sepet hesaplarına ve yeni siparişlere uygulanır; verilmiş siparişin kargo ücreti değişmez. Kargo ücreti 0–10.000 TL; eşik boş ya da 0'dan büyük ve en fazla 1.000.000 TL; iki ondalık.
+ *
+ * **Gerekli rol:** Workshop veya Admin.
+ * @summary Kargo ayarlarını günceller
+ */
+export const useUpdateShippingSettings = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateShippingSettings>>,
+      TError,
+      UpdateShippingSettingsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof httpClient>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateShippingSettings>>,
+  TError,
+  UpdateShippingSettingsMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateShippingSettingsMutationOptions(options), queryClient);
 };
 export const getGetWorkshopSummaryUrl = () => {
   return `/api/workshop/summary`;

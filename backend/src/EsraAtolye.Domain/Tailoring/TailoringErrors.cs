@@ -29,10 +29,13 @@ public static class TailoringErrors
         Error.Conflict("Tailoring.InvalidStatusTransition", "Özel sipariş bu durumda bu işleme izin vermiyor.");
 
     public static readonly Error QuoteExpired =
-        Error.Conflict("Tailoring.QuoteExpired", "Teklifin geçerlilik süresi doldu.");
+        Error.Conflict("Tailoring.QuoteExpired", "Teklifin süresi doldu; Esra'dan yeni teklif isteyin.");
 
     public static readonly Error QuoteNotExpired =
         Error.Conflict("Tailoring.QuoteNotExpired", "Teklifin geçerlilik süresi henüz dolmadı.");
+
+    public static readonly Error InvalidTrackingNo =
+        Error.Validation("Tailoring.InvalidTrackingNo", "Kargo takip numarası 3 ile 40 karakter arasında olmalı.");
 
     public static readonly Error TrackingNoRequired =
         Error.Validation("Tailoring.TrackingNoRequired", "Kargo takip numarası zorunlu.");

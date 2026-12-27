@@ -8,4 +8,12 @@ public interface ICatalogStock
     Task<bool> TryDecreaseAsync(
         IReadOnlyCollection<StockDecreaseItem> items,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// TryDecreaseAsync'in tersi (g7-03): iptal edilen kalemlerin stoğunu geri ekler. Silinmiş varyant atlanır.
+    /// Değişiklik çağıranın SaveChanges'ıyla (xmin ile) kaydedilir.
+    /// </summary>
+    Task IncreaseAsync(
+        IReadOnlyCollection<StockDecreaseItem> items,
+        CancellationToken cancellationToken = default);
 }

@@ -13,6 +13,9 @@ public sealed class FakePaymentGateway : IPaymentGateway
 
     public IReadOnlyCollection<GatewayRefundRequest> RecordedRefunds => _refunds.ToArray();
 
+    /// <summary>Testlerde iade hatası denemek için: true iken bütün iadeler başarısız döner.</summary>
+    public bool FailRefunds { get; set; }
+
     public Task<GatewayInitializeResult> InitializeAsync(
         GatewayInitializeRequest request,
         CancellationToken cancellationToken = default)
@@ -120,6 +123,11 @@ public sealed class FakePaymentGateway : IPaymentGateway
         GatewayRefundRequest request,
         CancellationToken cancellationToken = default)
     {
+        if (FailRefunds)
+        {
+            return Task.FromResult(new GatewayRefundResult(false, "Test iadesi başarısız."));
+        }
+
         _refunds.Enqueue(request);
         return Task.FromResult(new GatewayRefundResult(true, null));
     }

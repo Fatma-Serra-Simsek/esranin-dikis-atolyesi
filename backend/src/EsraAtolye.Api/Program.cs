@@ -1,3 +1,4 @@
+using EsraAtolye.Infrastructure.Ordering;
 using System.Text;
 using EsraAtolye.Api.Common;
 using EsraAtolye.Api.Identity;
@@ -89,6 +90,7 @@ if (app.Environment.IsDevelopment())
     await IdentitySeeder.SeedAsync(app.Services);
     await CatalogSeeder.SeedAsync(app.Services, app.Environment.ContentRootPath);
     await TailoringSeeder.SeedAsync(app.Services);
+    await ShippingSettingsSeeder.SeedAsync(app.Services);
 }
 
 var storageRoot = CatalogSeeder.ResolveStorageRoot(app.Configuration, app.Environment.ContentRootPath);

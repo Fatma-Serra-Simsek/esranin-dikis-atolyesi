@@ -23,6 +23,7 @@ internal sealed class HandlePaymentCallbackCommandHandler(
     IPaymentRepository paymentRepository,
     IPaymentGateway paymentGateway,
     IPaymentOutcomeHandler outcomeHandler,
+    IPaymentRefundService refundService,
     IPaymentUrls paymentUrls,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider,
@@ -134,6 +135,24 @@ internal sealed class HandlePaymentCallbackCommandHandler(
             {
                 await RefundAsync(payment, retrieve.ProviderPaymentId, command.ClientIp, cancellationToken);
                 return Result.Success(BuildRedirectForCompletedPayment(payment));
+            }
+
+            // Ödeme onaylandı ama bazı kalemler satın alınamıyor (ör. özel sipariş artık Approved değil): yalnızca onlar iade edilir.
+            if (outcome.Kind == PaymentOutcomeKind.Approved
+                && (outcome.PartialRefundOrderItemIds is { Count: > 0 } || outcome.PartialRefundShippingRefs is { Count: > 0 }))
+            {
+                var partial = await refundService.RefundItemsAsync(
+                    payment.OrderId,
+                    outcome.PartialRefundOrderItemIds ?? [],
+                    outcome.PartialRefundShippingRefs ?? [],
+                    cancellationToken);
+                if (partial.IsFailure)
+                {
+                    logger.LogError(
+                        null,
+                        "Ödemede satın alınamayan kalemin iadesi yapılamadı; elle iade gerekiyor. OrderId: {OrderId}",
+                        payment.OrderId);
+                }
             }
 
             return Result.Success(BuildRedirect(payment.OrderId, outcome));

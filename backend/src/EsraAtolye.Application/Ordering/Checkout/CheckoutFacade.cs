@@ -6,6 +6,7 @@ using EsraAtolye.Application.Ordering.Addresses;
 using EsraAtolye.Application.Ordering.Orders;
 using EsraAtolye.Application.Ordering.Shipping;
 using EsraAtolye.Application.Payments;
+using EsraAtolye.Application.Tailoring.CustomOrders;
 using EsraAtolye.Domain.Cart;
 using EsraAtolye.Domain.Common;
 using EsraAtolye.Domain.Ordering;
@@ -15,7 +16,9 @@ namespace EsraAtolye.Application.Ordering.Checkout;
 
 public sealed class CheckoutFacade(
     ICartReader cartReader,
+    ICartWriter cartWriter,
     IProductVariantLookup variantLookup,
+    ICustomOrderCartInfo customOrderCartInfo,
     IAddressRepository addressRepository,
     IOrderRepository orderRepository,
     IOrderNumberGenerator orderNumberGenerator,
@@ -38,9 +41,21 @@ public sealed class CheckoutFacade(
             return Result.Failure<PaymentStartResult>(OrderingErrors.CartEmpty);
         }
 
-        if (cartLines.Any(l => l.Kind == CartItemKind.CustomOrder))
+        // Özel dikim satırları (g7-02): kullanıcının ve Approved olmalı; değilse 409 ve satır sepetten düşer.
+        var customOrderIds = cartLines
+            .Where(l => l.Kind == CartItemKind.CustomOrder && l.CustomOrderId.HasValue)
+            .Select(l => l.CustomOrderId!.Value)
+            .Distinct()
+            .ToArray();
+        var customOrders = await customOrderCartInfo.GetAsync(customOrderIds, cancellationToken);
+        var unavailableCustomOrders = customOrderIds
+            .Where(id => !customOrders.TryGetValue(id, out var info) || !info.IsPurchasableBy(userId))
+            .ToArray();
+        if (unavailableCustomOrders.Length > 0)
         {
-            return Result.Failure<PaymentStartResult>(OrderingErrors.CustomOrderNotSupported);
+            await cartWriter.RemoveCustomOrderItemsAsync(userId, unavailableCustomOrders, cancellationToken);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+            return Result.Failure<PaymentStartResult>(OrderingErrors.CustomOrderUnavailable);
         }
 
         var variantIds = cartLines
@@ -56,6 +71,23 @@ public sealed class CheckoutFacade(
 
         foreach (var line in cartLines)
         {
+            if (line.Kind == CartItemKind.CustomOrder)
+            {
+                // Stok düşülmez; ProductVariantId ve Size boştur. Ad ve fiyat son teklifin sepetteki haliyle kopyalanır.
+                var info = customOrders[line.CustomOrderId!.Value];
+                var customPrice = OrderTotals.Round(info.LatestQuotePrice!.Value);
+                orderDrafts.Add(new OrderItemDraft(
+                    OrderItemKind.CustomOrder,
+                    null,
+                    info.Id,
+                    info.DisplayName,
+                    null,
+                    customPrice,
+                    1));
+                pricingLines.Add(new OrderLinePricing(customPrice, 1, true));
+                continue;
+            }
+
             if (!line.ProductVariantId.HasValue
                 || !variants.TryGetValue(line.ProductVariantId.Value, out var variant))
             {

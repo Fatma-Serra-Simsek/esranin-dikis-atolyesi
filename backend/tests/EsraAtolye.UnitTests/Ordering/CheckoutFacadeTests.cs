@@ -1,3 +1,5 @@
+using EsraAtolye.Application.Tailoring.CustomOrders;
+using CustomOrderStatus = EsraAtolye.Domain.Tailoring.CustomOrderStatus;
 using EsraAtolye.Application.Cart;
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Common.Persistence;
@@ -29,6 +31,8 @@ public sealed class CheckoutFacadeTests
         public FakeOrderRepository Orders { get; } = new();
         public FakePaymentService Payments { get; } = new();
         public CountingUnitOfWork UnitOfWork { get; } = new();
+        public FakeCustomOrders CustomOrders { get; } = new();
+        public FakeCartWriter CartWriter { get; } = new();
 
         public Scenario()
         {
@@ -39,7 +43,9 @@ public sealed class CheckoutFacadeTests
         public CheckoutFacade CreateFacade() =>
             new(
                 Cart,
+                CartWriter,
                 Variants,
+                CustomOrders,
                 Addresses,
                 Orders,
                 new SequentialOrderNumbers(),
@@ -183,15 +189,42 @@ public sealed class CheckoutFacadeTests
     }
 
     [Fact]
-    public async Task Custom_order_line_is_rejected_in_G5()
+    public async Task Custom_order_line_that_is_not_approved_returns_409_and_is_removed_from_cart()
     {
         var s = new Scenario();
-        s.Cart.Lines.Add(new CartLineSnapshot(Guid.NewGuid(), CartItemKind.CustomOrder, null, Guid.NewGuid(), 1));
+        var customOrderId = Guid.NewGuid();
+        s.CustomOrders.Add(customOrderId, s.UserId, CustomOrderStatus.Quoted, 2150m);
+        s.Cart.Lines.Add(new CartLineSnapshot(Guid.NewGuid(), CartItemKind.CustomOrder, null, customOrderId, 1));
 
         var result = await s.CheckoutAsync();
 
-        Assert.Equal("Ordering.CustomOrderNotSupported", result.Error.Code);
+        Assert.Equal("Ordering.CustomOrderUnavailable", result.Error.Code);
+        Assert.Equal([customOrderId], s.CartWriter.Removed);
         Assert.Empty(s.Orders.Added);
+    }
+
+    [Fact]
+    public async Task Approved_custom_order_is_added_as_order_item_with_quote_price_and_no_stock()
+    {
+        var s = new Scenario();
+        var customOrderId = Guid.NewGuid();
+        s.CustomOrders.Add(customOrderId, s.UserId, CustomOrderStatus.Approved, 2150m);
+        s.AddVariantLine(quantity: 1, price: 600m);
+        s.Cart.Lines.Add(new CartLineSnapshot(Guid.NewGuid(), CartItemKind.CustomOrder, null, customOrderId, 1));
+
+        var result = await s.CheckoutAsync();
+
+        Assert.True(result.IsSuccess);
+        var order = Assert.Single(s.Orders.Added);
+        var custom = Assert.Single(order.Items, i => i.Kind == OrderItemKind.CustomOrder);
+        Assert.Equal(customOrderId, custom.CustomOrderId);
+        Assert.Null(custom.ProductVariantId);
+        Assert.Null(custom.Size);
+        Assert.Equal(2150m, custom.UnitPrice);
+        Assert.Equal(1, custom.Quantity);
+        Assert.StartsWith("Özel dikim: Elbise (OZ-", custom.ProductName);
+        // Toplam 2750 TL: eşik (1500) aşıldığı için Together'da kargo ücretsiz.
+        Assert.Equal(2750m, order.Total);
     }
 
     internal static Order CreatePendingOrder(Guid userId, int quantity = 1, Guid? variantId = null) =>
@@ -203,6 +236,33 @@ public sealed class CheckoutFacadeTests
             ShippingAddress.Create("Ayşe Yılmaz", "+90 555 111 22 33", "İstanbul", "Kadıköy", "Moda Cad. No:10"),
             [new OrderItemDraft(OrderItemKind.Product, variantId ?? Guid.NewGuid(), null, "Keten Elbise", "M", 600m, quantity)],
             Now).Value;
+
+    internal sealed class FakeCustomOrders : ICustomOrderCartInfo
+    {
+        private readonly Dictionary<Guid, CustomOrderCartInfoDto> _items = [];
+
+        public void Add(Guid id, Guid userId, CustomOrderStatus status, decimal price) =>
+            _items[id] = new CustomOrderCartInfoDto(id, "OZ-2026-000045", userId, status, price, 14, "Elbise", null);
+
+        public Task<IReadOnlyDictionary<Guid, CustomOrderCartInfoDto>> GetAsync(
+            IReadOnlyCollection<Guid> customOrderIds,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, CustomOrderCartInfoDto>>(
+                _items.Where(kv => customOrderIds.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value));
+    }
+
+    internal sealed class FakeCartWriter : ICartWriter
+    {
+        public List<Guid> Removed { get; } = [];
+
+        public Task ClearUserCartAsync(Guid userId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+        public Task RemoveCustomOrderItemsAsync(Guid userId, IReadOnlyCollection<Guid> customOrderIds, CancellationToken cancellationToken = default)
+        {
+            Removed.AddRange(customOrderIds);
+            return Task.CompletedTask;
+        }
+    }
 
     internal sealed class FakeCartReader : ICartReader
     {
@@ -250,6 +310,9 @@ public sealed class CheckoutFacadeTests
         public Task<IReadOnlyList<Order>> ListPendingByUserIdAsync(Guid userId, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<Order>>(
                 Pending.Where(o => o.UserId == userId && o.Status == OrderStatus.PendingPayment).ToList());
+
+        public Task<IReadOnlyList<Order>> ListPaidByCustomOrderIdAsync(Guid customOrderId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<Order>>([]);
 
         public void Add(Order order) => Added.Add(order);
     }

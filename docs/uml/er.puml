@@ -158,6 +158,14 @@ package "Ordering" as Ordering {
     * unit_price : numeric(10,2)
     * quantity : int
   }
+  entity "shipping_settings" as shipping_settings {
+    * id : int <<PK>>
+    --
+    * shipping_fee : numeric(10,2)
+      free_shipping_threshold : numeric(10,2)
+    * updated_at : timestamptz
+      updated_by : uuid <<FK>>
+  }
 }
 
 package "Payments" as Payments {
@@ -328,6 +336,7 @@ product_variants |o..o{ cart_items : product_variant_id
 custom_orders |o..o{ cart_items : custom_order_id
 users ||..o{ addresses : user_id
 users ||..o{ orders : user_id
+users |o..o{ shipping_settings : updated_by
 product_variants |o..o{ order_items : product_variant_id
 custom_orders |o..o{ order_items : custom_order_id
 orders ||..o{ payments : order_id

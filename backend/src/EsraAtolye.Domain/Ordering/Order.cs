@@ -136,6 +136,131 @@ public sealed class Order : AggregateRoot<Guid>
         return Result.Success();
     }
 
+    public const int MinTrackingNoLength = 3;
+    public const int MaxTrackingNoLength = 40;
+
+    /// <summary>Kargo kaleminin ödeme kalemindeki anahtarı (payment_items.item_ref); ilk gönderim hazır ürünler ya da tek gönderimdir.</summary>
+    public const string ProductShipmentRef = "shipping-0";
+
+    /// <summary>Separate siparişte özel dikim gönderiminin kargo anahtarı.</summary>
+    public const string CustomOrderShipmentRef = "shipping-1";
+
+    public bool HasProductItems => _items.Any(i => i.Kind == OrderItemKind.Product);
+
+    public bool HasCustomOrderItems => _items.Any(i => i.Kind == OrderItemKind.CustomOrder);
+
+    /// <summary>Hazır ürün ve özel dikim iki ayrı gönderimle mi gidiyor (Separate ve iki tür de var).</summary>
+    public bool HasSeparateShipments => ShippingMode == ShippingMode.Separate && HasProductItems && HasCustomOrderItems;
+
+    /// <summary>Kalemin ait olduğu gönderimin kargo anahtarı (g7-03).</summary>
+    public string ShipmentRefFor(OrderItemKind kind) =>
+        HasSeparateShipments && kind == OrderItemKind.CustomOrder ? CustomOrderShipmentRef : ProductShipmentRef;
+
+    /// <summary>Hazır ürün kısmını hazırlamaya alır (Paid → Preparing).</summary>
+    public Result StartPreparing(DateTimeOffset now) =>
+        Status == OrderStatus.Paid && HasProductItems
+            ? TransitionTo(OrderStatus.Preparing, null, false, now)
+            : Result.Failure(OrderingErrors.InvalidStatusTransition);
+
+    /// <summary>
+    /// Hazır ürün kısmını kargoya verir (Preparing → Shipped). Together siparişinde özel dikim henüz kargolanmadıysa
+    /// waitingForCustomOrder true gelir ve 409 Ordering.WaitingForCustomOrder döner.
+    /// </summary>
+    public Result Ship(string? trackingNo, bool waitingForCustomOrder, DateTimeOffset now)
+    {
+        if (Status != OrderStatus.Preparing || !HasProductItems)
+        {
+            return Result.Failure(OrderingErrors.InvalidStatusTransition);
+        }
+
+        if (waitingForCustomOrder)
+        {
+            return Result.Failure(OrderingErrors.WaitingForCustomOrder);
+        }
+
+        var tracking = NormalizeTrackingNo(trackingNo);
+        return tracking.IsFailure
+            ? Result.Failure(tracking.Error)
+            : TransitionTo(OrderStatus.Shipped, tracking.Value, false, now);
+    }
+
+    /// <summary>
+    /// Together siparişinde özel dikim kargoya verilince hazır ürün kısmı aynı takip numarasıyla Shipped olur
+    /// (Paid ya da Preparing durumundan; G7 ortak kararları).
+    /// </summary>
+    public Result ShipWithCustomOrder(string trackingNo, DateTimeOffset now)
+    {
+        if (Status is not (OrderStatus.Paid or OrderStatus.Preparing) || !HasProductItems || ShippingMode != ShippingMode.Together)
+        {
+            return Result.Failure(OrderingErrors.InvalidStatusTransition);
+        }
+
+        var tracking = NormalizeTrackingNo(trackingNo);
+        return tracking.IsFailure
+            ? Result.Failure(tracking.Error)
+            : TransitionTo(OrderStatus.Shipped, tracking.Value, true, now);
+    }
+
+    /// <summary>Hazır ürün kısmı teslim edildi (Shipped → Delivered).</summary>
+    public Result Deliver(DateTimeOffset now) =>
+        Status == OrderStatus.Shipped
+            ? TransitionTo(OrderStatus.Delivered, TrackingNo, false, now)
+            : Result.Failure(OrderingErrors.InvalidStatusTransition);
+
+    /// <summary>
+    /// Ödenmiş hazır ürün kısmını iptal eder (Paid ya da Preparing → Cancelled; BR-06). İade bu metottan önce yapılır;
+    /// iade başarısızsa çağrılmaz. refundedAmount e-postada gösterilir.
+    /// </summary>
+    public Result CancelProducts(decimal refundedAmount, DateTimeOffset now)
+    {
+        if (Status is not (OrderStatus.Paid or OrderStatus.Preparing) || !HasProductItems)
+        {
+            return Result.Failure(OrderingErrors.InvalidStatusTransition);
+        }
+
+        return TransitionTo(OrderStatus.Cancelled, null, false, now, refundedAmount);
+    }
+
+    private Result TransitionTo(
+        OrderStatus toStatus,
+        string? trackingNo,
+        bool withCustomOrder,
+        DateTimeOffset now,
+        decimal? refundedAmount = null)
+    {
+        var fromStatus = Status;
+        Status = toStatus;
+        if (toStatus == OrderStatus.Shipped)
+        {
+            TrackingNo = trackingNo;
+        }
+
+        RaiseDomainEvent(new OrderStatusChanged(
+            Id,
+            OrderNo,
+            UserId,
+            fromStatus,
+            toStatus,
+            TrackingNo,
+            withCustomOrder,
+            refundedAmount,
+            now));
+        return Result.Success();
+    }
+
+    private static Result<string> NormalizeTrackingNo(string? trackingNo)
+    {
+        if (string.IsNullOrWhiteSpace(trackingNo))
+        {
+            return Result.Failure<string>(OrderingErrors.TrackingNoRequired);
+        }
+
+        var trimmed = trackingNo.Trim();
+        return trimmed.Length is < MinTrackingNoLength or > MaxTrackingNoLength
+            ? Result.Failure<string>(OrderingErrors.InvalidTrackingNo)
+            : Result.Success(trimmed);
+    }
+
     /// <summary>Gönderim türüne göre kalemleri gönderim gruplarına böler.</summary>
     public IReadOnlyList<(string Label, decimal Subtotal)> GetShipments()
     {

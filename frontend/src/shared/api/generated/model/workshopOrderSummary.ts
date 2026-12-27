@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 import type { OrderSummary } from './orderSummary';
+import type { ShippingMode } from './shippingMode';
 
 /**
  * Atölye panelindeki sipariş satırı.
@@ -14,4 +15,7 @@ export type WorkshopOrderSummary = OrderSummary & {
   customerName: string;
   /** @nullable */
   trackingNo?: string | null;
+  shippingMode?: ShippingMode;
+  /** `Together` siparişinde özel dikim henüz kargolanmadı ya da iptal edilmedi; hazır ürün kısmı tek başına kargoya verilemez. */
+  waitingForCustomOrder?: boolean;
 };

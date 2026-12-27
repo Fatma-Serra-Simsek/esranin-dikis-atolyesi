@@ -47,7 +47,7 @@ public sealed class HandlePaymentCallbackTests
         var handler = new HandlePaymentCallbackCommandHandler(
             repo,
             gateway,
-            outcome,
+            outcome, new NoopRefundService(),
             urls,
             uow,
             TimeProvider.System,
@@ -86,7 +86,7 @@ public sealed class HandlePaymentCallbackTests
         var oh = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Failed, "payment-failed"));
         var uow = new StubUnitOfWork();
         var sut = new HandlePaymentCallbackCommandHandler(
-            repo, gw, oh, new StubPaymentUrls(), uow, TimeProvider.System,
+            repo, gw, oh, new NoopRefundService(), new StubPaymentUrls(), uow, TimeProvider.System,
             new NullAppLogger<HandlePaymentCallbackCommandHandler>());
 
         var result = await sut.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
@@ -104,7 +104,7 @@ public sealed class HandlePaymentCallbackTests
         var gwBadPrice = new StubGateway(new GatewayRetrieveResult(true, p1.Id.ToString(), "p1", "SUCCESS", 499m, true, [], null));
         var oh1 = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Approved));
         var sut1 = new HandlePaymentCallbackCommandHandler(
-            new InMemoryPaymentRepository(p1), gwBadPrice, oh1, new StubPaymentUrls(), new StubUnitOfWork(),
+            new InMemoryPaymentRepository(p1), gwBadPrice, oh1, new NoopRefundService(), new StubPaymentUrls(), new StubUnitOfWork(),
             TimeProvider.System, new NullAppLogger<HandlePaymentCallbackCommandHandler>());
 
         var badPriceRes = await sut1.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
@@ -114,7 +114,7 @@ public sealed class HandlePaymentCallbackTests
 
         var gwBadSig = new StubGateway(new GatewayRetrieveResult(true, p1.Id.ToString(), "p1", "SUCCESS", 500m, false, [], null));
         var sut2 = new HandlePaymentCallbackCommandHandler(
-            new InMemoryPaymentRepository(p1), gwBadSig, oh1, new StubPaymentUrls(), new StubUnitOfWork(),
+            new InMemoryPaymentRepository(p1), gwBadSig, oh1, new NoopRefundService(), new StubPaymentUrls(), new StubUnitOfWork(),
             TimeProvider.System, new NullAppLogger<HandlePaymentCallbackCommandHandler>());
 
         var badSigRes = await sut2.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
@@ -189,7 +189,7 @@ public sealed class HandlePaymentCallbackTests
         var sut = new HandlePaymentCallbackCommandHandler(
             new InMemoryPaymentRepository(payment),
             gateway,
-            outcome,
+            outcome, new NoopRefundService(),
             new StubPaymentUrls(),
             uow,
             TimeProvider.System,
@@ -250,7 +250,7 @@ public sealed class HandlePaymentCallbackTests
         var handler = new HandlePaymentCallbackCommandHandler(
             repo,
             gateway,
-            outcome,
+            outcome, new NoopRefundService(),
             new StubPaymentUrls(),
             uow,
             TimeProvider.System,
@@ -280,7 +280,7 @@ public sealed class HandlePaymentCallbackTests
         var gw = new StubGateway(new GatewayRetrieveResult(false, null, null, "FAILURE", 0m, false, [], "Yetersiz bakiye."));
         var oh = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Failed, "payment-failed"));
         var sut = new HandlePaymentCallbackCommandHandler(
-            new InMemoryPaymentRepository(p4), gw, oh, new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
+            new InMemoryPaymentRepository(p4), gw, oh, new NoopRefundService(), new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
             new NullAppLogger<HandlePaymentCallbackCommandHandler>());
 
         var found = await sut.Handle(new HandlePaymentCallbackCommand("form-token-1", "127.0.0.1"), CancellationToken.None);
@@ -306,7 +306,7 @@ public sealed class HandlePaymentCallbackTests
         var gw = new StubGateway(new GatewayRetrieveResult(false, p3.Id.ToString(), null, "FAILURE", 0m, false, [], "Kart reddedildi."));
         var oh = new StubOutcomeHandler(new PaymentOutcomeResult(PaymentOutcomeKind.Failed, "payment-failed"));
         var sut = new HandlePaymentCallbackCommandHandler(
-            new InMemoryPaymentRepository(p3), gw, oh, new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
+            new InMemoryPaymentRepository(p3), gw, oh, new NoopRefundService(), new StubPaymentUrls(), new StubUnitOfWork(), TimeProvider.System,
             new NullAppLogger<HandlePaymentCallbackCommandHandler>());
 
         var result = await sut.Handle(new HandlePaymentCallbackCommand("tok", "127.0.0.1"), CancellationToken.None);
@@ -362,7 +362,7 @@ public sealed class HandlePaymentCallbackTests
         var handler = new HandlePaymentCallbackCommandHandler(
             repo,
             gateway,
-            outcome,
+            outcome, new NoopRefundService(),
             new StubPaymentUrls(),
             uow,
             TimeProvider.System,
@@ -422,7 +422,7 @@ public sealed class HandlePaymentCallbackTests
         var handler = new HandlePaymentCallbackCommandHandler(
             repo,
             gateway,
-            outcome,
+            outcome, new NoopRefundService(),
             new StubPaymentUrls(),
             uow,
             TimeProvider.System,
@@ -440,6 +440,9 @@ public sealed class HandlePaymentCallbackTests
 
         public void MarkCleared() => _cleared = true;
 
+        public Task<Payment?> GetPaidByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<Payment?>(null);
+
         public Task<Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
         {
             var entity = _cleared ? reload() : current();
@@ -453,8 +456,24 @@ public sealed class HandlePaymentCallbackTests
         public void Add(Payment p) { }
     }
 
+    private sealed class NoopRefundService : IPaymentRefundService
+    {
+        public Task<EsraAtolye.Domain.Common.Result<decimal>> RefundItemsAsync(
+            Guid orderId,
+            IReadOnlyCollection<Guid> orderItemIds,
+            IReadOnlyCollection<string> shippingRefs,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(EsraAtolye.Domain.Common.Result.Success(0m));
+
+        public Task<IReadOnlySet<string>> GetRefundedItemRefsAsync(Guid orderId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlySet<string>>(new HashSet<string>());
+    }
+
     private sealed class InMemoryPaymentRepository(Payment payment) : IPaymentRepository
     {
+        public Task<Payment?> GetPaidByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<Payment?>(payment.OrderId == orderId ? payment : null);
+
         public Task<Payment?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(id == payment.Id ? payment : null);
 

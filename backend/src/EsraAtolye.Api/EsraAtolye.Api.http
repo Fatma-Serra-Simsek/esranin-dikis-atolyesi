@@ -316,3 +316,124 @@ GET {{EsraAtolye.Api_HostAddress}}/api/custom-orders/00000000-0000-0000-0000-000
 Authorization: Bearer {{customerToken}}
 
 ###
+
+# ---------------------------------------------------------------------------
+# G7: teklifler (g7-01)
+# ---------------------------------------------------------------------------
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/quote-requests?status=AwaitingQuote&page=1&pageSize=24
+Authorization: Bearer {{workshopToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/quote-requests?status=Paid&status=Cutting&status=Sewing
+Authorization: Bearer {{workshopToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/custom-orders/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{workshopToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/custom-orders/00000000-0000-0000-0000-000000000001/quote
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "price": 2150.00,
+  "deliveryDays": 14,
+  "note": "Astar dahil."
+}
+
+###
+
+# ---------------------------------------------------------------------------
+# G7: onay, sepet ve ödeme (g7-02)
+# ---------------------------------------------------------------------------
+
+POST {{EsraAtolye.Api_HostAddress}}/api/custom-orders/00000000-0000-0000-0000-000000000001/approve
+Authorization: Bearer {{customerToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/custom-orders/00000000-0000-0000-0000-000000000001/reject
+Authorization: Bearer {{customerToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/cart/custom-orders
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "customOrderId": "00000000-0000-0000-0000-000000000001"
+}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/checkout
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "addressId": "00000000-0000-0000-0000-000000000001",
+  "shippingMode": "Separate"
+}
+
+###
+
+# ---------------------------------------------------------------------------
+# G7: sipariş durumları, iptal ve kısmi iade (g7-03)
+# ---------------------------------------------------------------------------
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/custom-orders/00000000-0000-0000-0000-000000000001/status
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "status": "Shipped",
+  "trackingNo": "YK123456789TR"
+}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/orders?status=Paid&page=1&pageSize=24
+Authorization: Bearer {{workshopToken}}
+
+###
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/orders/00000000-0000-0000-0000-000000000001
+Authorization: Bearer {{workshopToken}}
+
+###
+
+POST {{EsraAtolye.Api_HostAddress}}/api/workshop/orders/00000000-0000-0000-0000-000000000001/status
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+###
+
+# ---------------------------------------------------------------------------
+# G7: kargo ayarları (g7-04)
+# ---------------------------------------------------------------------------
+
+GET {{EsraAtolye.Api_HostAddress}}/api/workshop/shipping-settings
+Authorization: Bearer {{workshopToken}}
+
+###
+
+PUT {{EsraAtolye.Api_HostAddress}}/api/workshop/shipping-settings
+Authorization: Bearer {{workshopToken}}
+Content-Type: application/json
+
+{
+  "shippingFee": 90.00,
+  "freeShippingThreshold": 1500.00
+}
+
+###

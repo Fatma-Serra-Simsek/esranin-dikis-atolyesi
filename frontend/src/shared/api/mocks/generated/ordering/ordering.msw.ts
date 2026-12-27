@@ -15,7 +15,10 @@ import type {
   OrderDetail,
   OrderPage,
   PaymentInitResponse,
+  ShippingSettings,
   UpdateOrderStatusRequest,
+  UpdateShippingSettingsRequest,
+  WorkshopOrderDetail,
   WorkshopOrderPage,
   WorkshopSummary,
 } from '../../../generated/model';
@@ -24,11 +27,14 @@ import {
   getCheckoutResponseMock,
   getCreateAddressResponseMock,
   getGetOrderResponseMock,
+  getGetShippingSettingsResponseMock,
+  getGetWorkshopOrderResponseMock,
   getGetWorkshopSummaryResponseMock,
   getListAddressesResponseMock,
   getListOrdersResponseMock,
   getListWorkshopOrdersResponseMock,
   getUpdateAddressResponseMock,
+  getUpdateShippingSettingsResponseMock,
   getUpdateWorkshopOrderStatusResponseMock,
 } from './ordering.faker';
 
@@ -40,7 +46,10 @@ export {
   getListOrdersResponseMock,
   getGetOrderResponseMock,
   getListWorkshopOrdersResponseMock,
+  getGetWorkshopOrderResponseMock,
   getUpdateWorkshopOrderStatusResponseMock,
+  getGetShippingSettingsResponseMock,
+  getUpdateShippingSettingsResponseMock,
   getGetWorkshopSummaryResponseMock,
 } from './ordering.faker';
 
@@ -224,6 +233,30 @@ export const getListWorkshopOrdersMockHandler = (
   );
 };
 
+export const getGetWorkshopOrderMockHandler = (
+  overrideResponse?:
+    | WorkshopOrderDetail
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<WorkshopOrderDetail> | WorkshopOrderDetail),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ id: string }>(
+    '*/api/workshop/orders/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetWorkshopOrderResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getUpdateWorkshopOrderStatusMockHandler = (
   overrideResponse?:
     | OrderDetail
@@ -241,6 +274,54 @@ export const getUpdateWorkshopOrderStatusMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getUpdateWorkshopOrderStatusResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetShippingSettingsMockHandler = (
+  overrideResponse?:
+    | ShippingSettings
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ShippingSettings> | ShippingSettings),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/workshop/shipping-settings',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetShippingSettingsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUpdateShippingSettingsMockHandler = (
+  overrideResponse?:
+    | ShippingSettings
+    | ((
+        info: Parameters<HttpResponseResolver<PathParams, UpdateShippingSettingsRequest>>[0],
+      ) => Promise<ShippingSettings> | ShippingSettings),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<PathParams, UpdateShippingSettingsRequest>(
+    '*/api/workshop/shipping-settings',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, UpdateShippingSettingsRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateShippingSettingsResponseMock(),
         { status: 200 },
       );
     },
@@ -278,6 +359,9 @@ export const getOrderingMock = () => [
   getListOrdersMockHandler(),
   getGetOrderMockHandler(),
   getListWorkshopOrdersMockHandler(),
+  getGetWorkshopOrderMockHandler(),
   getUpdateWorkshopOrderStatusMockHandler(),
+  getGetShippingSettingsMockHandler(),
+  getUpdateShippingSettingsMockHandler(),
   getGetWorkshopSummaryMockHandler(),
 ];

@@ -12,6 +12,8 @@ import type {
   OrderDetail,
   OrderPage,
   PaymentInitResponse,
+  ShippingSettings,
+  WorkshopOrderDetail,
   WorkshopOrderPage,
   WorkshopSummary,
 } from '../../../generated/model';
@@ -150,9 +152,56 @@ export const getListWorkshopOrdersResponseMock = (): WorkshopOrderPage => ({
           ).map(() => 'Keten Yazlık Elbise'),
           createdAt: '2026-12-06T10:15:00Z',
         },
-        ...{ customerName: 'Ayşe Yılmaz', trackingNo: 'YK123456789TR' },
+        ...{
+          customerName: 'Ayşe Yılmaz',
+          trackingNo: 'YK123456789TR',
+          shippingMode: 'Together',
+          waitingForCustomOrder: false,
+        },
       }),
     ),
+  },
+});
+
+export const getGetWorkshopOrderResponseMock = (): WorkshopOrderDetail => ({
+  ...{
+    id: 'd9a0e1f2-0009-4c3d-8e7f-90abcdef1234',
+    orderNo: 'ES-2026-000123',
+    status: 'Paid',
+    shippingMode: 'Together',
+    items: Array.from({ length: faker.number.int({ min: 1, max: 10 }) }, (_, i) => i + 1).map(
+      () => ({
+        kind: 'Product',
+        productVariantId: 'd3a4e5f6-0003-4c7d-8e1f-34567890abcd',
+        customOrderId: null,
+        productName: 'Keten Yazlık Elbise',
+        size: 'M',
+        unitPrice: 1249.9,
+        quantity: 1,
+        lineTotal: 1249.9,
+      }),
+    ),
+    subtotal: 1249.9,
+    shippingFee: 90,
+    total: 1339.9,
+    shippingAddress: {
+      fullName: 'Ayşe Yılmaz',
+      phone: '+90 555 111 22 33',
+      city: 'İstanbul',
+      district: 'Kadıköy',
+      addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
+    },
+    trackingNo: 'YK123456789TR',
+    createdAt: '2026-12-06T10:15:00Z',
+  },
+  ...{
+    waitingForCustomOrder: false,
+    customer: {
+      id: '3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10',
+      fullName: 'Ayşe Yılmaz',
+      email: 'ayse@example.com',
+      phone: '+90 555 111 22 33',
+    },
   },
 });
 
@@ -185,6 +234,24 @@ export const getUpdateWorkshopOrderStatusResponseMock = (
   },
   trackingNo: 'YK123456789TR',
   createdAt: '2026-12-06T10:15:00Z',
+  ...overrideResponse,
+});
+
+export const getGetShippingSettingsResponseMock = (
+  overrideResponse: Partial<Extract<ShippingSettings, object>> = {},
+): ShippingSettings => ({
+  shippingFee: 90,
+  freeShippingThreshold: 1500,
+  updatedAt: '2026-12-06T10:15:00Z',
+  ...overrideResponse,
+});
+
+export const getUpdateShippingSettingsResponseMock = (
+  overrideResponse: Partial<Extract<ShippingSettings, object>> = {},
+): ShippingSettings => ({
+  shippingFee: 90,
+  freeShippingThreshold: 1500,
+  updatedAt: '2026-12-06T10:15:00Z',
   ...overrideResponse,
 });
 

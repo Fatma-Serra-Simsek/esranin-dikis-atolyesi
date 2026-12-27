@@ -8,6 +8,7 @@
 import type { Money } from './money';
 
 export interface CreateQuoteRequest {
+  /** Kargo hariç ürün fiyatı; kargo sepette hesaplanır. 0'dan büyük, en fazla 1.000.000, iki ondalık. */
   price: Money;
   /**
    * @minimum 1

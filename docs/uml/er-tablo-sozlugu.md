@@ -239,6 +239,18 @@ Sipariş kalemleri. Ürün/model adı, beden ve fiyat sipariş anındaki haliyle
 | `unit_price` | `numeric(10,2)` | Hayır |  | Birim fiyat (snapshot) |
 | `quantity` | `int` | Hayır |  | Adet |
 
+### `shipping_settings`
+
+Kargo ücreti ve ücretsiz kargo eşiği (g7-04). Tek satırlıdır (`id = 1`, `CHECK`); Esra (Workshop) ve Admin panelden değiştirir. İlk satır, migration sonrası açılışta yapılandırmadaki değerlerle (`Shipping:Fee`, `Shipping:FreeThreshold`) bir kez oluşturulur. Değişiklik yalnızca yeni sepet hesaplarına ve yeni siparişlere uygulanır; verilmiş siparişin `shipping_fee` değeri değişmez.
+
+| Sütun | Tip | Boş olabilir | Anahtar | Açıklama |
+| --- | --- | --- | --- | --- |
+| `id` | `int` | Hayır | PK | Her zaman 1 (tek satır) |
+| `shipping_fee` | `numeric(10,2)` | Hayır |  | Gönderim başına kargo ücreti (0–10.000 TL) |
+| `free_shipping_threshold` | `numeric(10,2)` | Evet |  | Ücretsiz kargo eşiği; boşsa ücretsiz kargo kapalıdır (0'dan büyük, en fazla 1.000.000 TL) |
+| `updated_at` | `timestamptz` | Hayır |  | Son değişiklik zamanı |
+| `updated_by` | `uuid` | Evet | FK (modül dışı) | Identity.users.id (son değiştiren); ilk satırda boş |
+
 ## Payments
 
 iyzico ödemeleri.
@@ -348,7 +360,7 @@ Tasarımda seçilen şablon seçenekleri.
 | `status` | `text` | Hayır |  | Durum: AwaitingQuote, Quoted, Approved, Paid, Cutting, Sewing, Shipped, Completed; son durumlar Rejected, Cancelled, Expired |
 | `created_at` | `timestamptz` | Hayır |  | Oluşturulma zamanı |
 
-`order_no` biçimi `OZ-YYYY-NNNNNN`; sayı `tailoring.custom_order_no_seq` dizisinden gelir. `(user_id, created_at)` sütunlarında müşterinin sipariş listesi için indeks vardır.
+`order_no` biçimi `OZ-YYYY-NNNNNN`; sayı `tailoring.custom_order_no_seq` dizisinden gelir. `(user_id, created_at)` sütunlarında müşterinin sipariş listesi için, `(status, created_at)` sütunlarında Esra panelinin teklif listesi için (g7-01) indeks vardır.
 
 ### `quotes`
 

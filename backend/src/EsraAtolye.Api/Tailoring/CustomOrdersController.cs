@@ -76,6 +76,40 @@ public sealed class CustomOrdersController(IDispatcher dispatcher) : ControllerB
         return result.ToActionResult(dto => Ok(CustomOrderDetailResponse.FromDto(dto)));
     }
 
+    [HttpPost("{id:guid}/approve")]
+    [EndpointName("approveCustomOrderQuote")]
+    [ProducesResponseType<CustomOrderDetailResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ApproveQuote(Guid id, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return IdentityErrors.InvalidSession.ToProblem();
+        }
+
+        var result = await dispatcher.Send(new ApproveCustomOrderQuoteCommand(userId, id), cancellationToken);
+        return result.ToActionResult(dto => Ok(CustomOrderDetailResponse.FromDto(dto)));
+    }
+
+    [HttpPost("{id:guid}/reject")]
+    [EndpointName("rejectCustomOrderQuote")]
+    [ProducesResponseType<CustomOrderDetailResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> RejectQuote(Guid id, CancellationToken cancellationToken)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return IdentityErrors.InvalidSession.ToProblem();
+        }
+
+        var result = await dispatcher.Send(new RejectCustomOrderQuoteCommand(userId, id), cancellationToken);
+        return result.ToActionResult(dto => Ok(CustomOrderDetailResponse.FromDto(dto)));
+    }
+
     private bool TryGetUserId(out Guid userId)
     {
         var sub = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;

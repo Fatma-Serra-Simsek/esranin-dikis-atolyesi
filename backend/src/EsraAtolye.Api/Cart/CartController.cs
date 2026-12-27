@@ -103,6 +103,31 @@ public sealed class CartController(IDispatcher dispatcher) : ControllerBase
         return result.ToActionResult(dto => Ok(CartResponse.FromDto(dto)));
     }
 
+    [HttpPost("custom-orders")]
+    [Authorize]
+    [EndpointName("addCustomOrderToCart")]
+    [ProducesResponseType<CartResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> AddCustomOrderToCart(
+        AddCustomOrderToCartRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = TryGetUserId();
+        if (!userId.HasValue)
+        {
+            return IdentityErrors.InvalidSession.ToProblem();
+        }
+
+        var result = await dispatcher.Send(
+            new AddCustomOrderToCartCommand(userId.Value, request.CustomOrderId),
+            cancellationToken);
+
+        return result.ToActionResult(dto => Ok(CartResponse.FromDto(dto)));
+    }
+
     [HttpPost("merge")]
     [Authorize]
     [EndpointName("mergeCart")]

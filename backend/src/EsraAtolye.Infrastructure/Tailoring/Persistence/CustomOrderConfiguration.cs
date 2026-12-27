@@ -86,6 +86,9 @@ internal sealed class CustomOrderConfiguration : IEntityTypeConfiguration<Custom
         builder.HasIndex(o => o.OrderNo).IsUnique();
         builder.HasIndex(o => new { o.UserId, o.CreatedAt });
 
+        // Panel listesi (g7-01): durum filtresi ve tarih sıralaması.
+        builder.HasIndex(o => new { o.Status, o.CreatedAt });
+
         builder.HasOne<CustomDesign>()
             .WithMany()
             .HasForeignKey(o => o.DesignId)
