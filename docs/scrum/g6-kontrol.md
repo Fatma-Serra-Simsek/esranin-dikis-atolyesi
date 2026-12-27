@@ -38,7 +38,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 | --- | --- |
 | G6 PR'ları | #38, #39, #40, #41 ve #43 birleşti; çözülmemiş satır yorumu yok. #36 birleşmeden kapandı, yerine #39 geldi |
 | Diğer açık PR'lar | Bu PR dışında yok. #42 (3D rehberin 9 ölçüye genişletilmesi), #44 (geliştirme sayfasındaki 3D manken düzeltmesi) ve #46 (10d, 11 ve 11b tasarımları) birleşti |
-| `main` üzerinde CI | Yeşil (`5fc9db8`, #42, #43 ve #44 dahil) |
+| `main` üzerinde CI | Yeşil (`4fdca5b`, #42, #43, #44 ve #46 dahil) |
 | GitHub secret scanning | Asistan erişemedi; takım lideri GitHub'da Security > Secret scanning sayfasından bakmalı |
 | ER sözlüğü | Güncel |
 | Sözleşme eklemeleri | Ölçü kodları açıklaması ve `optionIds` `minItems: 1`, [docs/api/README.md](../api/README.md)'de kayıtlı |
@@ -65,7 +65,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 - **Ölçü mankeninde Kol ve Bel yazıları üst üste biniyordu.** #43'te düzeltildi.
 - **Eksik testler:** modül mimari kuralı ile gömlek ve kalça oran sınırları test edilmiyordu. #43'te eklendi.
 - **Teslimat adresi:** gereksinim raporundaki Senaryo 5 ve 10e tasarımı adresi hâlâ teklif talebinde istiyordu; 20 Aralık kararına göre adres ödemede seçilir. Rapor bu kontrolde, tasarım #43'te düzeltildi.
-- **3D rehberin kapsamı:** #42 ile rehber 9 ölçünün hepsinde açılıyor; aktivite diyagramı ve Senaryo 5 yalnızca göğüs çevresini anlatıyordu. İkisi de bu kontrolde güncellendi.
+- **3D rehberin kapsamı:** #42 ile rehber 9 ölçünün hepsinde açılıyor; aktivite diyagramı, Senaryo 5 ve gereksinim raporundaki FR-6.4 yalnızca göğüs çevresini anlatıyordu; FR-6.5 v1.0'da görünüyordu. Üçü de bu kontrolde güncellendi: FR-6.5'in 9 ölçülük kısmı v0.1'de, en az 10 ölçü ile kadın ve erkek manken v1.0'da.
 - **Sınıf diyagramı (g6-19):** Catalog'daki `GarmentTemplateId` bağını anlatan not yoktu; eklendi ve PNG yeniden üretildi.
 
 ## 6. Açık kalanlar

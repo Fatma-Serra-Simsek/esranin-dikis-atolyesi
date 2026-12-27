@@ -224,8 +224,8 @@ Sistem dört dış sistemle çalışır.
 | FR-6.1 | Müşteri kıyafet tipine göre gereken ölçüleri girebilmeli | Müşteri | v0.1 |
 | FR-6.2 | Ölçüler mantık kurallarıyla doğrulanmalı (aralık ve oran kontrolü) | Sistem | v0.1 |
 | FR-6.3 | Ölçü profili kaydedilip sonraki siparişlerde kullanılabilmeli | Müşteri | v0.1 |
-| FR-6.4 | 3D rehber: dönebilen mankende ölçünün alınacağı bölge ve talimat (prototipte göğüs çevresi) | Ziyaretçi | v0.1 |
-| FR-6.5 | 3D rehber tüm ölçüleri kapsamalı | Ziyaretçi | v1.0 |
+| FR-6.4 | 3D rehber: dönebilen mankende ölçünün alınacağı bölge ve talimat | Ziyaretçi | v0.1 |
+| FR-6.5 | 3D rehber tüm ölçüleri kapsamalı (v0.1'de şablonların kullandığı 9 ölçü var; en az 10 ölçü ile kadın ve erkek manken v1.0'dadır, [ADR-011](../adr/0011-3d-ve-simulasyon-teknolojisi.md)) | Ziyaretçi | v0.1 / v1.0 |
 | FR-6.6 | Bir hesapta birden fazla ölçü profili | Müşteri | v1.0 |
 
 ### 4.7 E7 Animasyonlu dersler
@@ -446,7 +446,7 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 
 **Son koşul:** "Teklif Bekliyor" durumunda bir özel sipariş vardır ve Esra'nın listesinde görünür. Müşteriye fiyat ya da tahmini fiyat gösterilmemiştir (BR-01).
 
-**İlgili FR'ler:** FR-5.1, FR-5.2, FR-6.1, FR-6.2, FR-6.3, FR-6.4, FR-11.1, FR-12.1
+**İlgili FR'ler:** FR-5.1, FR-5.2, FR-6.1, FR-6.2, FR-6.3, FR-6.4, FR-6.5, FR-11.1, FR-12.1
 
 #### Senaryo 6: Teklif ver
 
