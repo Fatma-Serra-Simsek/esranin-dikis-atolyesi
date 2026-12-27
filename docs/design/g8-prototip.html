@@ -173,7 +173,7 @@ function render(){
  const h=location.hash.slice(1)||'liste';
  $('#app').innerHTML=(h==='liste'?index():page())+(h==='liste'?'':chat.open?win():fab());
  document.body.classList.toggle('lock',!!chat.open&&h!=='liste');
- const b=$('.ch-b');if(b)b.scrollTop=b.scrollHeight}
+ const b=$('.ch-b');if(b)b.scrollTop=b.scrollHeight;const t=$('#cm');if(t&&t.value)t.style.height=Math.min(t.scrollHeight+2,120)+'px'}
 function load(){clearTimeout(timer);const h=location.hash.slice(1)||'liste';chat=(PRE[h]||PRE['liste'])();chat.msgs=(chat.msgs||[]).map(m=>({...m}));document.title=(TITLES[h]||'G8 ekranları')+' · Tasarım';render();scrollTo(0,0);(h==='liste'?$('h1'):$('#cm')||$('#cht')||$('.fab'))?.focus({preventScroll:true})}
 function stream(text){const m=chat.msgs[chat.msgs.length-1],w=text.split(' ');let i=0;Object.assign(m,{typing:false,stream:true,t:''});
  const step=()=>{m.t+=(i?' ':'')+w[i++];if(i<w.length){render();timer=setTimeout(step,55)}else{m.stream=false;chat.busy=false;render();$('#cm')?.focus()}};step()}

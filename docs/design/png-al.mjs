@@ -59,6 +59,8 @@ for (const [file, hash, name, sizes, full] of SHOTS) {
     await page.evaluate(() => document.fonts.ready);
     // Hareketli öğeler (yazıyor noktaları, imleç) her çekimde aynı görünsün.
     await page.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important}' });
+    // Açılışta odaklanan alanın çerçevesi PNG'de görünmesin.
+    await page.evaluate(() => document.activeElement?.blur());
     const out = join(dir, `${name}-${suffix}.png`);
     await page.screenshot({ path: out, fullPage: full });
     await page.close();
