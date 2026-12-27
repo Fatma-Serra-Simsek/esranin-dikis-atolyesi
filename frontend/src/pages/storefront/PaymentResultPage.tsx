@@ -67,6 +67,9 @@ function SuccessResult({ orderId }: { orderId: string }) {
     return <ErrorState onRetry={() => void refetch()} />;
   }
 
+  // g7-10: siparişte özel dikim varsa müşteri özel siparişine yönlendirilir.
+  const customItem = order.items.find((item) => item.kind === 'CustomOrder' && item.customOrderId);
+
   return (
     <ResultCard tone="success">
       <Badge variant="success" className="uppercase">
@@ -78,10 +81,20 @@ function SuccessResult({ orderId }: { orderId: string }) {
         Sipariş no: {order.orderNo} · Toplam: {formatPrice(order.total)}
       </p>
       <p className="text-sm text-muted-foreground">Onay e-postası gönderildi.</p>
-      <div className="flex flex-col justify-center gap-3 pt-2 sm:flex-row">
+      {customItem ? (
+        <p className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
+          Özel dikim siparişiniz kesime hazırlanıyor.
+        </p>
+      ) : null}
+      <div className="flex flex-col flex-wrap justify-center gap-3 pt-2 sm:flex-row">
         <Button asChild>
           <Link to={`/siparislerim/${order.id}`}>Siparişimi gör</Link>
         </Button>
+        {customItem ? (
+          <Button asChild variant="secondary">
+            <Link to={`/siparislerim/ozel/${customItem.customOrderId}`}>Özel siparişimi gör</Link>
+          </Button>
+        ) : null}
         <Button asChild variant="outline">
           <Link to="/urunler">Alışverişe devam et</Link>
         </Button>

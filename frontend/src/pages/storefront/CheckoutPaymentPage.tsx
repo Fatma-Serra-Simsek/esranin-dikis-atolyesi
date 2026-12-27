@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router';
-import { CheckoutFrame, IyzicoCheckoutForm } from '@/features/ordering';
+import { CheckoutFrame, IyzicoCheckoutForm, readCheckoutShippingMode } from '@/features/ordering';
 import { formatPrice } from '@/shared/lib/format';
 import { useCheckoutContext } from './checkoutContext';
 
@@ -13,7 +13,12 @@ export function CheckoutPaymentPage() {
   }
 
   return (
-    <CheckoutFrame step={3} title="Güvenli Ödeme (iyzico)" cart={cart}>
+    <CheckoutFrame
+      step={3}
+      title="Güvenli Ödeme (iyzico)"
+      cart={cart}
+      shippingMode={cart.shippingOptions.length > 1 ? readCheckoutShippingMode() : undefined}
+    >
       <p className="text-lg font-semibold">
         Ödenecek tutar: <span className="text-primary">{formatPrice(paymentInit.amount)}</span>
       </p>

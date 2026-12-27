@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
+import { CustomOrderThumbnail } from '@/features/tailoring';
 import { formatPrice } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/button';
 import { ImageWithFallback } from '@/shared/ui/image-with-fallback';
@@ -65,18 +66,26 @@ export function MiniCart() {
                   key={item.id}
                   className="flex items-center gap-3 rounded-lg bg-background p-3 md:gap-4"
                 >
-                  <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-muted md:size-14">
-                    <ImageWithFallback
-                      src={item.imageUrl ?? undefined}
-                      alt={item.productName}
-                      className="size-full object-cover"
+                  {item.kind === 'CustomOrder' && item.customOrderId ? (
+                    <CustomOrderThumbnail
+                      customOrderId={item.customOrderId}
+                      className="size-12 shrink-0 rounded-lg md:size-14"
                     />
-                  </div>
+                  ) : (
+                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-muted md:size-14">
+                      <ImageWithFallback
+                        src={item.imageUrl ?? undefined}
+                        alt={item.productName}
+                        className="size-full object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground md:text-[0.9375rem]">
                       {item.productName}
                     </p>
                     <p className="text-xs text-muted-foreground">
+                      {item.kind === 'CustomOrder' ? 'Özel dikim · ' : ''}
                       {item.size ? `${item.size} · ` : ''}
                       {item.quantity} adet
                     </p>

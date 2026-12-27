@@ -4,6 +4,7 @@ import type {
   AddCustomOrderToCartRequest,
   Cart,
   CartItem,
+  ShippingOption,
   UpdateCartItemRequest,
 } from '../generated/model';
 import { parseMockToken } from './authHandlers';
@@ -143,19 +144,67 @@ export function toCartDto(cart: StoredCart): Cart {
   }
 
   const subtotal = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
-  const shippingFee = calculateShippingFee(subtotal);
-  const total = roundMoney(subtotal + shippingFee);
+  const shippingOptions = buildShippingOptions(items, subtotal);
+  const together = shippingOptions[0];
 
   return {
     id: cart.id,
     items,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal,
-    shippingFee,
-    total,
-    shippingOptions: [{ mode: 'Together', shippingFee, total }],
+    shippingFee: together.shippingFee,
+    total: together.total,
+    shippingOptions,
     updatedAt: cart.updatedAt,
   };
+}
+
+/**
+ * Gönderim seçenekleri (g5-04 kuralı, g7-10): ücret gönderim başına. Together tek gönderimdir ve
+ * eşik sepet toplamına bakar; Separate iki gönderimdir (hazır ürünler ve özel dikim) ve eşik her
+ * gönderimin kendi ara toplamına bakar. Sepette tek satır türü varsa yalnızca Together döner.
+ */
+function buildShippingOptions(items: CartItem[], subtotal: number): ShippingOption[] {
+  const sumOf = (kind: CartItem['kind']) =>
+    roundMoney(
+      items.filter((item) => item.kind === kind).reduce((sum, item) => sum + item.lineTotal, 0),
+    );
+  const togetherFee = calculateShippingFee(subtotal);
+  const options: ShippingOption[] = [
+    { mode: 'Together', shippingFee: togetherFee, total: roundMoney(subtotal + togetherFee) },
+  ];
+  const readyMade = sumOf('Product');
+  const custom = sumOf('CustomOrder');
+  if (readyMade > 0 && custom > 0) {
+    const separateFee = roundMoney(calculateShippingFee(readyMade) + calculateShippingFee(custom));
+    options.push({
+      mode: 'Separate',
+      shippingFee: separateFee,
+      total: roundMoney(subtotal + separateFee),
+    });
+  }
+  return options;
+}
+
+/**
+ * Checkout (g7-10): kullanıcının ya da Approved olmayan özel dikim satırını sepetten düşürür.
+ * Bir satır düştüyse true döner (409 Ordering.CustomOrderUnavailable).
+ */
+export function dropUnavailableCustomOrders(userId: string): boolean {
+  const store = readStore();
+  const cart = store[userKey(userId)];
+  if (!cart) return false;
+  const orders = readCustomOrderStore().orders;
+  const kept = cart.items.filter((item) => {
+    if (isProductItem(item)) return true;
+    const order = orders.find((entry) => entry.id === item.customOrderId);
+    return order?.userId === userId && order.status === 'Approved';
+  });
+  if (kept.length === cart.items.length) return false;
+  cart.items = kept;
+  cart.updatedAt = new Date().toISOString();
+  writeStore(store);
+  return true;
 }
 
 /** Sahte checkout (g5-11) kullanıcının sepetini buradan okur ve boşaltır. */

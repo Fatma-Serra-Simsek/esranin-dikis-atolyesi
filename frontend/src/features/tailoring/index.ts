@@ -67,3 +67,4 @@ export {
 export { WorkshopCustomOrderTable } from './workshop/WorkshopCustomOrderTable';
 export { CustomOrderProgress } from './customer/CustomOrderProgress';
 export { CustomerQuoteCard, type CustomerQuoteCardProps } from './customer/CustomerQuoteCard';
+export { CustomOrderThumbnail } from './custom-order/CustomOrderThumbnail';

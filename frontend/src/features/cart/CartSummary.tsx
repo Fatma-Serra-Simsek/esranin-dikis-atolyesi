@@ -11,6 +11,8 @@ export type CartSummaryProps = {
 /** Sipariş özeti: tutarlar her zaman sunucunun döndürdüğü değerlerdir. */
 export function CartSummary({ cart }: CartSummaryProps) {
   const isFreeShipping = cart.shippingFee === 0;
+  // Hem hazır ürün hem özel dikim varsa gönderim türü ödeme özetinde seçilir (g7-10).
+  const hasShippingChoice = cart.shippingOptions.length > 1;
 
   return (
     <section
@@ -37,6 +39,11 @@ export function CartSummary({ cart }: CartSummaryProps) {
         </div>
       </dl>
       {isFreeShipping ? <Badge variant="success">Ücretsiz kargo uygulandı</Badge> : null}
+      {hasShippingChoice ? (
+        <p className="rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
+          Ürünlerin birlikte mi, ayrı mı gönderileceğini ödeme özetinde seçersiniz.
+        </p>
+      ) : null}
       <Button asChild size="lg" className="w-full">
         <Link to="/odeme/adres">Ödemeye geç</Link>
       </Button>

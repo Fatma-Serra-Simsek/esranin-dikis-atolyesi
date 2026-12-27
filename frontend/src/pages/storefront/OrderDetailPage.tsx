@@ -6,6 +6,7 @@ import {
   formatOrderDate,
   OrderProgress,
   OrderStatusBadge,
+  SHIPPING_MODE_LABELS,
 } from '@/features/ordering';
 import { isApiError } from '@/shared/api/http';
 import { useGetOrder } from '@/shared/api/generated/ordering/ordering';
@@ -93,6 +94,9 @@ export function OrderDetailPage() {
 
   const isCancelled = order.status === 'Cancelled';
   const address = order.shippingAddress;
+  const hasCustom = order.items.some((item) => item.kind === 'CustomOrder');
+  const hasReadyMade = order.items.some((item) => item.kind === 'Product');
+  const isSeparate = order.shippingMode === 'Separate';
 
   return (
     <div className="space-y-6 py-2 sm:py-6">
@@ -128,7 +132,16 @@ export function OrderDetailPage() {
                 className="flex justify-between gap-4 text-sm sm:text-base"
               >
                 <span>
-                  {item.productName}
+                  {item.kind === 'CustomOrder' && item.customOrderId ? (
+                    <Link
+                      to={`/siparislerim/ozel/${item.customOrderId}`}
+                      className="font-medium text-primary underline-offset-4 hover:underline"
+                    >
+                      {item.productName}
+                    </Link>
+                  ) : (
+                    item.productName
+                  )}
                   {item.size ? ` (Beden ${item.size} × ${item.quantity})` : ` (× ${item.quantity})`}
                 </span>
                 <span className="shrink-0 font-medium">{formatPrice(item.lineTotal)}</span>
@@ -140,13 +153,23 @@ export function OrderDetailPage() {
         <dl className="space-y-1.5 border-t border-border pt-4 text-sm">
           <SummaryRow label="Ara Toplam" value={formatPrice(order.subtotal)} />
           <SummaryRow
-            label="Kargo"
+            label={isSeparate ? 'Kargo (2 ayrı gönderim)' : 'Kargo'}
             value={order.shippingFee === 0 ? 'Ücretsiz' : formatPrice(order.shippingFee)}
           />
           <SummaryRow label="Toplam" value={formatPrice(order.total)} strong />
         </dl>
 
         <div className="space-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
+          {hasCustom ? (
+            <p>
+              <span className="text-foreground">Gönderim:</span>{' '}
+              {SHIPPING_MODE_LABELS[order.shippingMode]}
+              {hasReadyMade && !isSeparate
+                ? '. Hazır ürünler özel dikimle birlikte gönderilecek.'
+                : ''}
+              {isSeparate ? '. Hazır ürünler ve özel dikim iki ayrı kargoyla gönderilir.' : ''}
+            </p>
+          ) : null}
           <p>
             <span className="text-foreground">Teslimat Adresi:</span> {address.fullName} ·{' '}
             {formatAddressLine(address)}
