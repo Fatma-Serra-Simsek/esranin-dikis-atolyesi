@@ -1,0 +1,113 @@
+@startuml seq-assistant
+' Esra'nın Dikiş Atölyesi - Sıralı diyagram: asistana soru (g8-07)
+' Kaynak: frontend/src/features/assistant (ChatWindow, useAssistantChat),
+'         backend/src/EsraAtolye.Api/Assistant (AssistantController, AssistantSetup: "assistant-chat" hız sınırı,
+'         AssistantStreamResult), backend/src/EsraAtolye.Application/Assistant (ChatWithAssistantCommandHandler,
+'         ChatWithAssistantCommandValidator, IAssistantSettings, IFaqReader, IAssistantClient),
+'         backend/src/EsraAtolye.Infrastructure/Assistant (PythonAssistantAdapter, FaqReader),
+'         assistant/app (main.py: POST /chat, prompt.py, llm/gemini.py).
+' Kurallar: G8 ortak kararları (servis ve sınırlar, yanıt kuralları, akış, yedek mesaj ve hatalar);
+'           API sözleşmesi 0.4.0 (chatWithAssistant).
+' Kapsam dışı: dağıtım diyagramı (G10); SSS yönetimi akışı (G9).
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sıralı diyagram: asistana soru
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 230
+skinparam BoxPadding 8
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #555555
+  LifeLineBorderColor #999999
+  GroupBackgroundColor #F2F2F2
+}
+autonumber
+
+actor "Ziyaretçi\n(misafir ya da girişli)" as Ziyaretci
+box "SPA (React)" #F7F7F7
+  participant "ChatWindow\n+ useAssistantChat" as SPA
+end box
+box "API (.NET)" #F7F7F7
+  participant "Hız sınırlayıcı\n«assistant-chat»" as RateLimiter
+  participant AssistantController
+  participant ChatWithAssistantCommandHandler as Handler
+  participant IFaqReader
+  participant "IAssistantClient\n«adapter»\nPythonAssistantAdapter" as Adapter
+end box
+participant "Python servisi\n(FastAPI, POST /chat)" as Python #EEF3EF
+participant "Model\n(Gemini)" as Model #E6E6E6
+
+note over Adapter
+  Adapter: Application yalnızca IAssistantClient'ı bilir.
+  Servis kapalıysa ya da geç kalırsa istisna değil
+  tek bir Fallback parçası üretir; site çalışmaya devam eder.
+end note
+
+== Ana akış ==
+Ziyaretci -> SPA : Soruyu yazar, Gönder (Enter)
+SPA -> RateLimiter : POST /api/assistant/chat\n{ message, history (en fazla son 20) }\nAuthorization isteğe bağlı
+activate RateLimiter
+RateLimiter -> RateLimiter : Sabit pencere, dakikada 10;\nanahtar: girişliyse kullanıcı kimliği, değilse IP
+
+alt Dakikada 10 mesaj aşıldı
+  RateLimiter --> SPA : 429 ProblemDetails + Retry-After (saniye)
+  SPA --> Ziyaretci : "Çok sık mesaj gönderdiniz…"; mesaj kutuda kalır,\nGönder Retry-After kadar pasif
+else Sınır aşılmadı
+  RateLimiter -> AssistantController : Chat(request)
+  deactivate RateLimiter
+  activate AssistantController
+  AssistantController -> Handler : IDispatcher.Send(ChatWithAssistantCommand)
+  activate Handler
+  Handler -> Handler : ChatWithAssistantCommandValidator\n(mesaj 1–1000 karakter, geçmiş ≤ 20, rol user|assistant)
+  note right of Handler : Doğrulama hatası: 400 ProblemDetails (errors.message)
+
+  alt Asistan kapalı (IAssistantSettings.Enabled = false)
+    Handler --> AssistantController : Assistant.Disabled
+    AssistantController --> SPA : 503 "Asistan şu an kapalı."
+    SPA --> Ziyaretci : Giriş alanının yerine kapalı metni
+  else Asistan açık
+    Handler -> IFaqReader : GetActiveAsync()
+    IFaqReader --> Handler : Etkin SSS kayıtları (5 dk önbellek)
+    Handler -> Adapter : StreamAsync(message, history, faqs, ct)
+    Handler --> AssistantController : Result<IAsyncEnumerable<AssistantChunk>>
+    deactivate Handler
+    AssistantController -> Adapter : await foreach (AssistantStreamResult)
+    activate Adapter
+    Adapter -> Python : POST /chat { message, history, faqs }\n(ilk parça için 10 sn)
+    activate Python
+    Python -> Python : Sistem istemi: kurallar + SSS;\ngeçmişin son 6 mesajı; kullanıcı mesajı ayrı rolde
+
+    alt Servis kapalı, 5xx ya da 10 sn içinde ilk parça yok
+      Python --> Adapter : bağlantı hatası / 5xx / zaman aşımı
+      Adapter --> AssistantController : AssistantChunk.Fallback
+      AssistantController --> SPA : 200 event: fallback\ndata: Şu an sorunuza yanıt veremiyorum…\nevent: done
+      SPA --> Ziyaretci : "Otomatik mesaj" etiketli balon
+    else Servis yanıt veriyor
+      Python -> Model : streamGenerateContent (SSE)
+      activate Model
+      loop Her yanıt parçası
+        Model --> Python : metin parçası
+        Python --> Adapter : data: <parça>
+        Adapter --> AssistantController : AssistantChunk.Text
+        AssistantController --> SPA : data: <parça> (tamponsuz, hemen flush)
+        SPA --> Ziyaretci : Parça aynı balona eklenir
+      end
+      deactivate Model
+      Python --> Adapter : event: done
+      deactivate Python
+      Adapter --> AssistantController : akış bitti
+      deactivate Adapter
+      AssistantController --> SPA : event: done
+      deactivate AssistantController
+      SPA --> Ziyaretci : Gönder yeniden etkin
+    end
+  end
+end
+
+note over SPA
+  Konuşma sessionStorage'da tutulur; pencere kapanır ya da sayfa
+  değişirse istek AbortController ile iptal edilir ve iptal
+  istek belirteciyle Python servisine kadar iletilir.
+end note
+@enduml
