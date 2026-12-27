@@ -105,7 +105,7 @@ Teklif talebinde teslimat adresi alınmaz. Adres, teklif onaylanıp sepete eklen
 | Değişti (kırıcı) | `CustomOrderDetail.shippingAddress` zorunlu alanlardan çıkarıldı ve null olabilir: "Ödemeden önce boş; ödemede siparişin teslimat adresi kopyalanır." `WorkshopCustomOrderDetail` bu şemayı kullandığı için aynı değişiklik orada da geçerlidir. |
 | Değişti | `createCustomOrder` açıklaması: teslimat adresi talepte alınmaz, ödeme anında kopyalanır. |
 
-## G7 eklemeleri (g7-01, g7-03, g7-04)
+## G7 eklemeleri (g7-01, g7-03, g7-04, g7-12)
 
 Yalnızca açıklama, isteğe bağlı yanıt alanı ve yeni uç eklendiği için `info.version` artırılmadı (0.3.0). Ön yüz tarafının onayı G7 PR'ında alınır.
 
@@ -117,3 +117,4 @@ Yalnızca açıklama, isteğe bağlı yanıt alanı ve yeni uç eklendiği için
 | g7-03 | Eklendi | `WorkshopOrderSummary`: isteğe bağlı `shippingMode` ve `waitingForCustomOrder` alanları (backend her zaman doldurur). |
 | g7-03 | Açıklama | `listWorkshopOrders`: yalnızca ödenmiş ve hazır ürün kalemi olan siparişler, en yeni üstte. `updateWorkshopOrderStatus` ve `updateWorkshopCustomOrderStatus`: Together kuralı, iptal ve kısmi iade, `Ordering.WaitingForCustomOrder` ve `Payments.RefundFailed`. |
 | g7-04 | Eklendi | `GET` ve `PUT /api/workshop/shipping-settings` (`getShippingSettings`, `updateShippingSettings`), `ShippingSettings` ve `UpdateShippingSettingsRequest` şemaları. |
+| g7-12 | Eklendi | `CustomOrderDetail` (ve onu genişleten `WorkshopCustomOrderDetail`): isteğe bağlı `paidOrder` (`CustomOrderPaidOrder`: `id`, `orderNo`). Ön yüz ödenen siparişi satır adından aramak yerine bu alanı kullanır. |

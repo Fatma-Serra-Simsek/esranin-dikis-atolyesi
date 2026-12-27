@@ -10,6 +10,7 @@ import type {
 } from '../generated/model';
 import { findMockFabric } from './catalog-fabrics';
 import { currentUserId, problem, unauthorized } from './checkout-handlers';
+import { withPaidOrder } from './paid-order';
 import {
   latestQuote,
   readCustomOrderStore,
@@ -345,7 +346,7 @@ export const tailoringHandlers = [
         'Tailoring.CustomOrderNotFound',
       );
     }
-    return HttpResponse.json(toCustomOrderDetail(order));
+    return HttpResponse.json(withPaidOrder(toCustomOrderDetail(order)));
   }),
   // g7-09: müşterinin teklifi onaylaması ve reddetmesi (kurallar g7-02 ile aynı).
   http.post('*/api/custom-orders/:id/approve', ({ request, params }) => {

@@ -69,7 +69,8 @@ public sealed record CustomOrderDetailResponse(
     string? TrackingNo,
     IReadOnlyList<QuoteResponse> Quotes,
     IReadOnlyList<CustomOrderStatusChangeResponse> StatusHistory,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    CustomOrderPaidOrderResponse? PaidOrder)
 {
     public static CustomOrderDetailResponse FromDto(CustomOrderDetailDto dto) =>
         new(
@@ -82,8 +83,12 @@ public sealed record CustomOrderDetailResponse(
             dto.TrackingNo,
             dto.Quotes.Select(QuoteResponse.FromDto).ToArray(),
             dto.StatusHistory.Select(CustomOrderStatusChangeResponse.FromDto).ToArray(),
-            dto.CreatedAt);
+            dto.CreatedAt,
+            dto.PaidOrder is null ? null : new CustomOrderPaidOrderResponse(dto.PaidOrder.Id, dto.PaidOrder.OrderNo));
 }
+
+/// <summary>Sözleşmedeki CustomOrderPaidOrder (g7-12).</summary>
+public sealed record CustomOrderPaidOrderResponse(Guid Id, string OrderNo);
 
 public sealed record CustomOrderSummaryResponse(
     Guid Id,
@@ -129,6 +134,7 @@ public sealed record WorkshopCustomOrderDetailResponse(
     IReadOnlyList<QuoteResponse> Quotes,
     IReadOnlyList<CustomOrderStatusChangeResponse> StatusHistory,
     DateTimeOffset CreatedAt,
+    CustomOrderPaidOrderResponse? PaidOrder,
     WorkshopCustomerResponse Customer)
 {
     public static WorkshopCustomOrderDetailResponse FromDto(WorkshopCustomOrderDetailDto dto)
@@ -136,6 +142,7 @@ public sealed record WorkshopCustomOrderDetailResponse(
         var o = CustomOrderDetailResponse.FromDto(dto.Order);
         return new(
             o.Id, o.OrderNo, o.Status, o.Design, o.Measurements, o.ShippingAddress, o.TrackingNo, o.Quotes, o.StatusHistory, o.CreatedAt,
+            o.PaidOrder,
             WorkshopCustomerResponse.FromDto(dto.Customer));
     }
 }

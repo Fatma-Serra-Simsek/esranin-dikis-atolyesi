@@ -115,11 +115,12 @@ public sealed record GetWorkshopCustomOrderQuery(Guid OrderId) : IQuery<Result<W
 internal sealed class GetWorkshopCustomOrderQueryHandler(
     ICustomOrderQueries queries,
     IFabricLookup fabricLookup,
-    IUserContactLookup userContactLookup)
+    IUserContactLookup userContactLookup,
+    EsraAtolye.Application.Ordering.Orders.IOrderReader orderReader)
     : IQueryHandler<GetWorkshopCustomOrderQuery, Result<WorkshopCustomOrderDetailDto>>
 {
     public Task<Result<WorkshopCustomOrderDetailDto>> Handle(GetWorkshopCustomOrderQuery query, CancellationToken cancellationToken) =>
-        WorkshopCustomOrderDetailLoader.LoadAsync(queries, fabricLookup, userContactLookup, query.OrderId, cancellationToken);
+        WorkshopCustomOrderDetailLoader.LoadAsync(queries, fabricLookup, userContactLookup, orderReader, query.OrderId, cancellationToken);
 }
 
 internal static class WorkshopCustomOrderDetailLoader
@@ -128,6 +129,7 @@ internal static class WorkshopCustomOrderDetailLoader
         ICustomOrderQueries queries,
         IFabricLookup fabricLookup,
         IUserContactLookup userContactLookup,
+        EsraAtolye.Application.Ordering.Orders.IOrderReader orderReader,
         Guid orderId,
         CancellationToken cancellationToken)
     {
@@ -139,7 +141,10 @@ internal static class WorkshopCustomOrderDetailLoader
 
         var fabric = await fabricLookup.GetAsync(data.Design.FabricId, cancellationToken);
         var contact = await userContactLookup.GetByIdAsync(data.Order.UserId, cancellationToken);
-        var detail = CustomOrderMapper.ToDetail(data.Order, data.Design, data.Template, fabric?.Name ?? string.Empty);
+        var detail = await PaidOrderRef.AttachAsync(
+            CustomOrderMapper.ToDetail(data.Order, data.Design, data.Template, fabric?.Name ?? string.Empty),
+            orderReader,
+            cancellationToken);
 
         return Result.Success(new WorkshopCustomOrderDetailDto(
             detail,

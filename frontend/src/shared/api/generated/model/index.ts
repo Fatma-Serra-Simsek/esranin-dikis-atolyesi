@@ -38,6 +38,7 @@ export * from './customDesign';
 export * from './customDesignFabric';
 export * from './customOrderDetail';
 export * from './customOrderPage';
+export * from './customOrderPaidOrder';
 export * from './customOrderStatus';
 export * from './customOrderStatusChange';
 export * from './customOrderSummary';

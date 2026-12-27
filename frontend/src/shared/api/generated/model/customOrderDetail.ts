@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.3.0
  */
 import type { CustomDesign } from './customDesign';
+import type { CustomOrderPaidOrder } from './customOrderPaidOrder';
 import type { CustomOrderStatus } from './customOrderStatus';
 import type { CustomOrderStatusChange } from './customOrderStatusChange';
 import type { MeasurementValue } from './measurementValue';
@@ -26,4 +27,6 @@ export interface CustomOrderDetail {
   quotes: Quote[];
   statusHistory: CustomOrderStatusChange[];
   createdAt: string;
+  /** Özel siparişin ödendiği sipariş (g7-12). Ödemeden önce boş; birden fazla ödenmiş sipariş varsa ilki. */
+  paidOrder?: CustomOrderPaidOrder | null;
 }

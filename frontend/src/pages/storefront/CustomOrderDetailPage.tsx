@@ -22,12 +22,7 @@ import {
   isQuoteExpired,
   latestQuote,
 } from '@/features/tailoring';
-import type {
-  CustomOrderDetail,
-  CustomOrderStatus,
-  OrderSummary,
-} from '@/shared/api/generated/model';
-import { useListOrders } from '@/shared/api/generated/ordering/ordering';
+import type { CustomOrderDetail, CustomOrderPaidOrder } from '@/shared/api/generated/model';
 import {
   getGetCustomOrderQueryKey,
   getListCustomOrdersQueryKey,
@@ -51,18 +46,6 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Skeleton } from '@/shared/ui/skeleton';
 
-/** Ödeme ve sonrasındaki durumlar: ödendiği sipariş numarası gösterilir. */
-const PAID_STATUSES: CustomOrderStatus[] = [
-  'Paid',
-  'Cutting',
-  'Sewing',
-  'Shipped',
-  'Completed',
-  'Cancelled',
-];
-/** Bağlı siparişi bulmak için okunan en fazla sipariş (sözleşmedeki pageSize üstü). */
-const ORDER_LOOKUP_PAGE_SIZE = 48;
-
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-border py-3 text-sm last:border-b-0">
@@ -72,14 +55,8 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Ödendiği hazır ürün siparişi: sipariş satırı adı "… (OZ-…)" olduğu için siparişlerden bulunur. */
-function PaidOrderLink({ orderNo }: { orderNo: string }) {
-  const orders = useListOrders({ pageSize: ORDER_LOOKUP_PAGE_SIZE });
-  const items = (orders.data?.items ?? []) as OrderSummary[];
-  const paidOrder = items.find((order) =>
-    order.productNames.some((name) => name.endsWith(`(${orderNo})`)),
-  );
-  if (!paidOrder) return null;
+/** Ödendiği sipariş (g7-12): sözleşmedeki paidOrder alanından; ödemeden önce boştur. */
+function PaidOrderLink({ paidOrder }: { paidOrder: CustomOrderPaidOrder }) {
   return (
     <p className="rounded-lg bg-accent px-3 py-2.5 text-sm text-accent-foreground">
       Ödendiği sipariş:{' '}
@@ -387,9 +364,7 @@ export function CustomOrderDetailPage() {
           {quote ? (
             <CustomerQuoteCard quote={quote} highlighted={pendingApproval}>
               <QuoteActions order={order} onConflict={onConflict} />
-              {PAID_STATUSES.includes(order.status) ? (
-                <PaidOrderLink orderNo={order.orderNo} />
-              ) : null}
+              {order.paidOrder ? <PaidOrderLink paidOrder={order.paidOrder} /> : null}
             </CustomerQuoteCard>
           ) : order.status === 'AwaitingQuote' ? (
             <section className="space-y-2 rounded-2xl border border-border bg-card p-5 sm:p-6">

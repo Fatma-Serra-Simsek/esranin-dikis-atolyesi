@@ -29,7 +29,7 @@ public sealed class CustomOrderPurchaseTests(WebApplicationFactory<Program> fact
         {
             Assert.Equal("Approved", detail.RootElement.GetProperty("status").GetString());
             Assert.Equal(
-                ["id", "orderNo", "status", "design", "measurements", "shippingAddress", "trackingNo", "quotes", "statusHistory", "createdAt"],
+                ["id", "orderNo", "status", "design", "measurements", "shippingAddress", "trackingNo", "quotes", "statusHistory", "createdAt", "paidOrder"],
                 detail.RootElement.EnumerateObject().Select(p => p.Name).ToArray());
         }
 
@@ -204,5 +204,35 @@ public sealed class CustomOrderPurchaseTests(WebApplicationFactory<Program> fact
         Assert.Equal(2000m, refunded.Amount);
         Assert.Equal("PartiallyRefunded", await h.PaymentStatusAsync(firstPayment));
         Assert.Equal(2, await h.StockOfAsync(variantId));
+    }
+
+    [Fact]
+    public async Task Detail_links_the_paid_order_after_payment_for_customer_and_workshop()
+    {
+        await using var h = await G7TestHost.CreateAsync(factory);
+        var staff = await h.CreateStaffTokenAsync();
+        var (_, customer, _) = await h.RegisterCustomerAsync();
+        var customOrderId = await h.ApprovedCustomOrderInCartAsync(customer, staff);
+
+        using (var before = await h.ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, $"/api/custom-orders/{customOrderId}", customer))
+        {
+            Assert.Equal(JsonValueKind.Null, before.RootElement.GetProperty("paidOrder").ValueKind);
+        }
+
+        var (orderId, _) = await h.CheckoutAndPayAsync(customer);
+        using var order = await h.ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, $"/api/orders/{orderId}", customer);
+        var orderNo = order.RootElement.GetProperty("orderNo").GetString();
+
+        foreach (var (url, token) in new[] { ($"/api/custom-orders/{customOrderId}", customer), ($"/api/workshop/custom-orders/{customOrderId}", staff) })
+        {
+            using var detail = await h.ExpectAsync(HttpStatusCode.OK, HttpMethod.Get, url, token);
+            var paid = detail.RootElement.GetProperty("paidOrder");
+            Assert.Equal(orderId, paid.GetProperty("id").GetGuid());
+            Assert.Equal(orderNo, paid.GetProperty("orderNo").GetString());
+        }
+
+        // Durum güncellemesinin yanıtı da bağlantıyı taşır (ön yüz önbelleği bu yanıtla yenilenir).
+        using var cutting = await h.SetCustomOrderStatusAsync(staff, customOrderId, "Cutting");
+        Assert.Equal(orderId, cutting.RootElement.GetProperty("paidOrder").GetProperty("id").GetGuid());
     }
 }

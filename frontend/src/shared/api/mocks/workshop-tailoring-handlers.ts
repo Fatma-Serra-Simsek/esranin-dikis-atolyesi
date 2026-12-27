@@ -16,6 +16,7 @@ import {
   type StoredCustomOrder,
 } from './custom-order-store';
 import { findMockCustomer } from './mock-seed';
+import { withPaidOrder } from './paid-order';
 import { isTwoDecimals, problem, requireWorkshop, validationProblem } from './workshop-common';
 
 // Esra paneli özel sipariş sahte API'si (g7-06): teklif talepleri, ayrıntı, teklif verme ve durum
@@ -73,7 +74,7 @@ function customerOf(order: StoredCustomOrder): WorkshopCustomOrderDetail['custom
 }
 
 export function toWorkshopCustomOrderDetail(order: StoredCustomOrder): WorkshopCustomOrderDetail {
-  return { ...toCustomOrderDetail(order), customer: customerOf(order) };
+  return { ...withPaidOrder(toCustomOrderDetail(order)), customer: customerOf(order) };
 }
 
 function toWorkshopSummary(order: StoredCustomOrder): WorkshopCustomOrderSummary {
