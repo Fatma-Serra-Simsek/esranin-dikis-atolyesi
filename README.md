@@ -178,6 +178,16 @@ Kontroller (CI'daki `assistant` işiyle aynı): `ruff check .`, `ruff format --c
 
 Paket sürümleri `requirements.txt` (çalışma zamanı) ve `requirements-dev.txt` (geliştirme) dosyalarında sabittir. Yeni paket takım liderinin onayıyla eklenir.
 
+### Değerlendirme (g8-10)
+
+20 soruluk set `assistant/eval/questions.yaml`'dadır (14 bilgi tabanı, 3 fiyat ve tarih tuzağı, 3 konu dışı). Servis açıkken `assistant/` klasöründe:
+
+```bash
+python -m eval.run_eval --label gemini-2.5-flash --out ../docs/scrum/g8-degerlendirme.md --min-correct 17 --require-traps
+```
+
+Betik soruları servise, `backend/.../Assistant/Seed/faqs.json`'daki SSS'lerle gönderir; yanıtı, ilk parça süresini ve otomatik denetimin sonucunu tabloya yazar ve `--out` dosyasına ekler. "belirsiz" satırları bir kişi okuyup işaretler. `.NET` API üzerinden denemek için `--api http://localhost:5080` (dakikada 10 mesaj sınırında `Retry-After` kadar bekler). CI aynı betiği sahte sağlayıcıyla duman testi olarak koşar.
+
 ## Çalışma kuralları
 
 Görev akışı, dal adlandırma, commit mesajları ve PR süreci için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakın. Yapay zekâ asistanı (Cursor, Antigravity) kullanıyorsanız kurallar [AGENTS.md](AGENTS.md) dosyasındadır.
