@@ -51,6 +51,20 @@ Uygulama http://localhost:5173 adresinde açılır.
 - Geliştirme ortamında `VITE_USE_MOCKS=true` iken MSW devreye girer (`false` iken istekler `VITE_API_BASE_URL` adresine gider). Üretim paketine MSW dahil edilmez.
 - Yalnızca sahte API (MSW) geliştirme denemeleri için tanımlı hesaplar: `musteri@ornek.test` (Customer), `esra@ornek.test` (Workshop), `admin@ornek.test` (Admin) — şifre `Deneme123`.
 
+## Asistan sohbeti (G8)
+
+Sohbet düğmesi ve penceresi `features/assistant` altındadır ve yalnızca mağaza sayfalarında (`StorefrontLayout`) görünür. Yanıt `POST /api/assistant/chat` ucundan Server-Sent Events olarak `fetch` + `ReadableStream` ile okunur (orval istemcisi akışı parça parça vermez); istek tipi orval'ın ürettiği `ChatRequest`'tir. Konuşma `sessionStorage`'da (`esra.assistant.chat`) tutulur.
+
+**Sahte API ile** (`VITE_USE_MOCKS=true`): mesajda "fiyat" geçerse yönlendirme, "yedek" geçerse otomatik mesaj, "kapalı" geçerse 503, "sınır" geçerse 429 (5 sn), "kesil" geçerse yarıda kesilen yanıt döner.
+
+**Gerçek API ile** (`VITE_USE_MOCKS=false`): backend'i ve asistan servisini (kök README, "Asistan servisi") açın, sonra şunları deneyin:
+
+1. Üç örnek soru ve bir fiyat sorusu: yanıt parça parça gelir, fiyat sorusunda Esra'ya yönlendirir.
+2. Asistan servisini kapatın: "Otomatik mesaj" etiketli yedek mesaj gelir; diğer sayfalar çalışır.
+3. Bir dakikada 11 mesaj: uyarı çıkar, mesaj kutuda kalır, Gönder `Retry-After` süresi kadar pasif kalır.
+4. Backend'i `Assistant__Enabled=false` ile açın: giriş alanının yerinde "Asistan şu an kapalı." yazar.
+5. Girişli ve misafir kullanıcıyla ayrı ayrı; yanıt sürerken pencereyi kapatınca isteğin ağ sekmesinde iptal edildiği görülür.
+
 ## Klasör yapısı
 
 ```
