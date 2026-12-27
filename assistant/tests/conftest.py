@@ -1,0 +1,22 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import get_settings
+from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def fake_provider(monkeypatch):
+    """Testler her zaman anahtarsız sahte sağlayıcıyla ve .env okunmadan çalışır."""
+    monkeypatch.setenv("ASSISTANT_PROVIDER", "fake")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("app.config.Settings.model_config", {"env_file": None, "extra": "ignore"})
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def client():
+    with TestClient(app) as test_client:
+        yield test_client

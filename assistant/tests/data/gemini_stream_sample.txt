@@ -1,0 +1,6 @@
+data: {"candidates": [{"content": {"parts": [{"text": "Keten elbisenizi 30 derecede, "}],"role": "model"},"index": 0}],"usageMetadata": {"promptTokenCount": 812,"candidatesTokenCount": 9,"totalTokenCount": 821},"modelVersion": "gemini-2.5-flash"}
+
+data: {"candidates": [{"content": {"parts": [{"text": "ters çevirerek yıkayın. Sıkmadan asarak kurutun."}],"role": "model"},"index": 0}],"usageMetadata": {"promptTokenCount": 812,"candidatesTokenCount": 21,"totalTokenCount": 833},"modelVersion": "gemini-2.5-flash"}
+
+data: {"candidates": [{"content": {"parts": [{"text": ""}],"role": "model"},"finishReason": "STOP","index": 0}],"usageMetadata": {"promptTokenCount": 812,"candidatesTokenCount": 21,"totalTokenCount": 833},"modelVersion": "gemini-2.5-flash"}
+
