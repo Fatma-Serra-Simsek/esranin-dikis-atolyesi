@@ -44,6 +44,7 @@ internal sealed class UpdateWorkshopCustomOrderStatusCommandHandler(
     IFabricLookup fabricLookup,
     IUserContactLookup userContactLookup,
     IOrderItemRefund orderItemRefund,
+    EsraAtolye.Application.Ordering.Orders.IOrderReader orderReader,
     IUnitOfWork unitOfWork,
     TimeProvider timeProvider) : ICommandHandler<UpdateWorkshopCustomOrderStatusCommand, Result<WorkshopCustomOrderDetailDto>>
 {
@@ -101,6 +102,6 @@ internal sealed class UpdateWorkshopCustomOrderStatusCommandHandler(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return await WorkshopCustomOrderDetailLoader.LoadAsync(queries, fabricLookup, userContactLookup, order.Id, cancellationToken);
+        return await WorkshopCustomOrderDetailLoader.LoadAsync(queries, fabricLookup, userContactLookup, orderReader, order.Id, cancellationToken);
     }
 }

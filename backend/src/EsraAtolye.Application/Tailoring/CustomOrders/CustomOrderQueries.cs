@@ -51,7 +51,10 @@ internal sealed class ListCustomOrdersQueryHandler(ICustomOrderQueries queries, 
 /// <summary>Kullanıcının özel siparişi (getCustomOrder); başkasının ya da olmayan sipariş 404.</summary>
 public sealed record GetCustomOrderQuery(Guid UserId, Guid OrderId) : IQuery<Result<CustomOrderDetailDto>>;
 
-internal sealed class GetCustomOrderQueryHandler(ICustomOrderQueries queries, IFabricLookup fabricLookup)
+internal sealed class GetCustomOrderQueryHandler(
+    ICustomOrderQueries queries,
+    IFabricLookup fabricLookup,
+    EsraAtolye.Application.Ordering.Orders.IOrderReader orderReader)
     : IQueryHandler<GetCustomOrderQuery, Result<CustomOrderDetailDto>>
 {
     public async Task<Result<CustomOrderDetailDto>> Handle(GetCustomOrderQuery query, CancellationToken cancellationToken)
@@ -63,6 +66,7 @@ internal sealed class GetCustomOrderQueryHandler(ICustomOrderQueries queries, IF
         }
 
         var fabric = await fabricLookup.GetAsync(data.Design.FabricId, cancellationToken);
-        return Result.Success(CustomOrderMapper.ToDetail(data.Order, data.Design, data.Template, fabric?.Name ?? string.Empty));
+        var detail = CustomOrderMapper.ToDetail(data.Order, data.Design, data.Template, fabric?.Name ?? string.Empty);
+        return Result.Success(await PaidOrderRef.AttachAsync(detail, orderReader, cancellationToken));
     }
 }

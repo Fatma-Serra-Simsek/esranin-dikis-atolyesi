@@ -102,6 +102,14 @@ internal sealed class OrderQueries(AppDbContext dbContext) : IOrderQueries
         return new PagedResult<OrderDetailDto>(orders.Select(MapDetail).ToArray(), page, pageSize, totalCount);
     }
 
+    public Task<int> CountProductOrdersToPrepareAsync(CancellationToken cancellationToken = default) =>
+        dbContext.Set<Order>()
+            .AsNoTracking()
+            .Where(o => o.PaidAt != null
+                && (o.Status == OrderStatus.Paid || o.Status == OrderStatus.Preparing)
+                && o.Items.Any(i => i.Kind == OrderItemKind.Product))
+            .CountAsync(cancellationToken);
+
     internal static OrderDetailDto MapDetail(Order order) =>
         new(
             order.Id,

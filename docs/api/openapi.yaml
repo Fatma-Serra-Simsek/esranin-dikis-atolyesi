@@ -3777,6 +3777,24 @@ components:
           type: string
           format: date-time
           example: '2026-12-06T10:15:00Z'
+        paidOrder:
+          description: Özel siparişin ödendiği sipariş (g7-12). Ödemeden önce boş; birden fazla ödenmiş sipariş varsa ilki.
+          oneOf:
+          - $ref: '#/components/schemas/CustomOrderPaidOrder'
+          - type: 'null'
+    CustomOrderPaidOrder:
+      type: object
+      required:
+      - id
+      - orderNo
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 9b1c2d3e-0014-4f5a-8b6c-def012345678
+        orderNo:
+          type: string
+          example: ES-2026-000131
     CreateCustomOrderRequest:
       type: object
       required:

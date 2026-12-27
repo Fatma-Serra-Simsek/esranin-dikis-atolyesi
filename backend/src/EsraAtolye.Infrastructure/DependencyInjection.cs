@@ -84,6 +84,12 @@ public static class DependencyInjection
         services.AddScoped<IProductQueries, ProductQueries>();
         services.AddScoped<IProductVariantLookup, ProductVariantLookup>();
         services.AddScoped<ICatalogStock, CatalogStock>();
+        services.AddOptions<LowStockOptions>()
+            .Bind(configuration.GetSection(LowStockOptions.SectionName))
+            .Validate(o => o.SizeQuantity >= 0, "Workshop:LowStock:SizeQuantity 0 veya daha büyük olmalıdır.")
+            .Validate(o => o.FabricMeters >= 0m, "Workshop:LowStock:FabricMeters 0 veya daha büyük olmalıdır.")
+            .ValidateOnStart();
+        services.AddScoped<ICatalogStockSummary, CatalogStockSummary>();
         services.AddScoped<IFabricQueries, FabricQueries>();
         services.AddScoped<ICartRepository, CartRepository>();
         services.AddScoped<ICartReader, CartStore>();
@@ -101,6 +107,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomDesignRepository, CustomDesignRepository>();
         services.AddScoped<ICustomOrderRepository, CustomOrderRepository>();
         services.AddScoped<ICustomOrderQueries, CustomOrderQueries>();
+        services.AddScoped<ICustomOrderCounts, CustomOrderCounts>();
         services.AddScoped<ICustomOrderNumberGenerator, CustomOrderNumberGenerator>();
         services.AddOptions<QuoteOptions>()
             .Bind(configuration.GetSection(QuoteOptions.SectionName))

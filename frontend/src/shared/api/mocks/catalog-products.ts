@@ -247,6 +247,16 @@ export function increaseMockStock(variantId: string, quantity: number): void {
   if (found) found.variant.stockQuantity += quantity;
 }
 
+/**
+ * Panel özeti (g7-11): herhangi bir bedeninin stoğu eşikte ya da altında olan ürün sayısı.
+ * Sahte vitrin verisinde pasif ürün yoktur; hepsi aktif sayılır.
+ */
+export function countLowStockMockProducts(sizeQuantity: number): number {
+  return mockProducts.filter((product) =>
+    product.variants.some((variant) => variant.stockQuantity <= sizeQuantity),
+  ).length;
+}
+
 function toSummary(product: ProductDetail): ProductSummary {
   const firstImage = [...product.images].sort((a, b) => a.sortOrder - b.sortOrder)[0];
   return {

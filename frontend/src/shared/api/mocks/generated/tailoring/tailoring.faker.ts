@@ -10,6 +10,7 @@ import { faker } from '@faker-js/faker';
 import type {
   CustomOrderDetail,
   CustomOrderPage,
+  CustomOrderPaidOrder,
   GarmentTemplate,
   Quote,
   ShippingAddress,
@@ -63,6 +64,13 @@ export const getCreateCustomOrderResponseShippingAddressMock = (
   ...overrideResponse,
 });
 
+export const getCreateCustomOrderResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
+  ...overrideResponse,
+});
+
 export const getCreateCustomOrderResponseMock = (
   overrideResponse: Partial<Extract<CustomOrderDetail, object>> = {},
 ): CustomOrderDetail => ({
@@ -109,6 +117,10 @@ export const getCreateCustomOrderResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  paidOrder: faker.helpers.arrayElement([
+    { ...getCreateCustomOrderResponseCustomOrderPaidOrderMock() },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -146,6 +158,13 @@ export const getGetCustomOrderResponseShippingAddressMock = (
     district: 'Kadıköy',
     addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
   },
+  ...overrideResponse,
+});
+
+export const getGetCustomOrderResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
   ...overrideResponse,
 });
 
@@ -195,6 +214,10 @@ export const getGetCustomOrderResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  paidOrder: faker.helpers.arrayElement([
+    { ...getGetCustomOrderResponseCustomOrderPaidOrderMock() },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -208,6 +231,13 @@ export const getApproveCustomOrderQuoteResponseShippingAddressMock = (
     district: 'Kadıköy',
     addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
   },
+  ...overrideResponse,
+});
+
+export const getApproveCustomOrderQuoteResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
   ...overrideResponse,
 });
 
@@ -257,6 +287,10 @@ export const getApproveCustomOrderQuoteResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  paidOrder: faker.helpers.arrayElement([
+    { ...getApproveCustomOrderQuoteResponseCustomOrderPaidOrderMock() },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -270,6 +304,13 @@ export const getRejectCustomOrderQuoteResponseShippingAddressMock = (
     district: 'Kadıköy',
     addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
   },
+  ...overrideResponse,
+});
+
+export const getRejectCustomOrderQuoteResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
   ...overrideResponse,
 });
 
@@ -319,6 +360,10 @@ export const getRejectCustomOrderQuoteResponseMock = (
     }),
   ),
   createdAt: '2026-12-06T10:15:00Z',
+  paidOrder: faker.helpers.arrayElement([
+    { ...getRejectCustomOrderQuoteResponseCustomOrderPaidOrderMock() },
+    null,
+  ]),
   ...overrideResponse,
 });
 
@@ -359,6 +404,13 @@ export const getGetWorkshopCustomOrderResponseShippingAddressMock = (
     district: 'Kadıköy',
     addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
   },
+  ...overrideResponse,
+});
+
+export const getGetWorkshopCustomOrderResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
   ...overrideResponse,
 });
 
@@ -409,6 +461,10 @@ export const getGetWorkshopCustomOrderResponseMock = (): WorkshopCustomOrderDeta
       changedAt: '2026-12-06T10:15:00Z',
     })),
     createdAt: '2026-12-06T10:15:00Z',
+    paidOrder: faker.helpers.arrayElement([
+      { ...getGetWorkshopCustomOrderResponseCustomOrderPaidOrderMock() },
+      null,
+    ]),
   },
   ...{
     customer: {
@@ -442,6 +498,13 @@ export const getUpdateWorkshopCustomOrderStatusResponseShippingAddressMock = (
     district: 'Kadıköy',
     addressLine: 'Caferağa Mah. Moda Cad. No: 10 D: 3',
   },
+  ...overrideResponse,
+});
+
+export const getUpdateWorkshopCustomOrderStatusResponseCustomOrderPaidOrderMock = (
+  overrideResponse: Partial<CustomOrderPaidOrder> = {},
+): CustomOrderPaidOrder => ({
+  ...{ id: '9b1c2d3e-0014-4f5a-8b6c-def012345678', orderNo: 'ES-2026-000131' },
   ...overrideResponse,
 });
 
@@ -492,6 +555,10 @@ export const getUpdateWorkshopCustomOrderStatusResponseMock = (): WorkshopCustom
       changedAt: '2026-12-06T10:15:00Z',
     })),
     createdAt: '2026-12-06T10:15:00Z',
+    paidOrder: faker.helpers.arrayElement([
+      { ...getUpdateWorkshopCustomOrderStatusResponseCustomOrderPaidOrderMock() },
+      null,
+    ]),
   },
   ...{
     customer: {

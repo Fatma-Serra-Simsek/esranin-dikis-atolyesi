@@ -28,7 +28,38 @@ public sealed record CustomOrderDetailDto(
     string? TrackingNo,
     IReadOnlyList<QuoteDto> Quotes,
     IReadOnlyList<CustomOrderStatusChangeDto> StatusHistory,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    PaidOrderRefDto? PaidOrder = null);
+
+/// <summary>Özel siparişin ödendiği sipariş (g7-12; sözleşmedeki CustomOrderPaidOrder).</summary>
+public sealed record PaidOrderRefDto(Guid Id, string OrderNo);
+
+/// <summary>
+/// Ödenen siparişi Ordering'in <see cref="EsraAtolye.Application.Ordering.Orders.IOrderReader"/> arayüzüyle bulur
+/// (Tailoring Ordering'in tablolarına gitmez). Durum geçmişinde Paid yoksa (ödemeden önce ya da ödemeden iptal)
+/// sorgu yapılmaz. Aynı özel sipariş ikinci bir sepetten de ödendiyse (o kalem iade edilir) özel siparişin Paid
+/// olduğu ana en yakın ödeme zamanlı sipariş seçilir; ikisi aynı kayıtta yazıldığı için bu, asıl siparişin kendisidir.
+/// </summary>
+internal static class PaidOrderRef
+{
+    public static async Task<CustomOrderDetailDto> AttachAsync(
+        CustomOrderDetailDto detail,
+        EsraAtolye.Application.Ordering.Orders.IOrderReader orderReader,
+        CancellationToken cancellationToken)
+    {
+        var paidAt = detail.StatusHistory.FirstOrDefault(h => h.ToStatus == CustomOrderStatus.Paid)?.ChangedAt;
+        if (paidAt is null)
+        {
+            return detail;
+        }
+
+        var order = (await orderReader.ListPaidByCustomOrderIdAsync(detail.Id, cancellationToken))
+            .Where(o => o.PaidAt.HasValue)
+            .OrderBy(o => (o.PaidAt!.Value - paidAt.Value).Duration())
+            .FirstOrDefault();
+        return order is null ? detail : detail with { PaidOrder = new PaidOrderRefDto(order.Id, order.OrderNo) };
+    }
+}
 
 public sealed record CustomOrderSummaryDto(
     Guid Id,

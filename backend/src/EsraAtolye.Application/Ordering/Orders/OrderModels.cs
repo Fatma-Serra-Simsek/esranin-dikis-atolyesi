@@ -76,4 +76,10 @@ public interface IOrderQueries
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Panel özeti (g7-11): hazır ürün kısmı Paid ya da Preparing olan, paid_at dolu ve hazır ürün kalemi olan siparişler.
+    /// Yalnızca özel dikim içeren sipariş sayılmaz; o kısım özel sipariş sayısındadır.
+    /// </summary>
+    Task<int> CountProductOrdersToPrepareAsync(CancellationToken cancellationToken = default);
 }

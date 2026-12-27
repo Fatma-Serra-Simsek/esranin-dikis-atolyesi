@@ -105,7 +105,7 @@ public sealed class CustomOrderEndpointTests(WebApplicationFactory<Program> fact
         {
             var root = body.RootElement;
             Assert.Equal(
-                ["id", "orderNo", "status", "design", "measurements", "shippingAddress", "trackingNo", "quotes", "statusHistory", "createdAt"],
+                ["id", "orderNo", "status", "design", "measurements", "shippingAddress", "trackingNo", "quotes", "statusHistory", "createdAt", "paidOrder"],
                 root.EnumerateObject().Select(p => p.Name).ToArray());
             Assert.Matches(new Regex(@"^OZ-\d{4}-\d{6}$"), root.GetProperty("orderNo").GetString());
             Assert.Equal("AwaitingQuote", root.GetProperty("status").GetString());
