@@ -48,6 +48,17 @@ internal sealed class CartStore(AppDbContext dbContext, TimeProvider timeProvide
 
         cart?.Clear(timeProvider.GetUtcNow());
     }
+
+    public async Task RemoveCustomOrderItemsAsync(
+        Guid userId,
+        IReadOnlyCollection<Guid> customOrderIds,
+        CancellationToken cancellationToken = default)
+    {
+        var cart = await dbContext.Set<CartEntity>()
+            .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
+
+        cart?.RemoveUnavailableCustomOrderItems(customOrderIds.ToHashSet(), timeProvider.GetUtcNow());
+    }
 }
 
 internal sealed class GuestTokenGenerator : IGuestTokenGenerator

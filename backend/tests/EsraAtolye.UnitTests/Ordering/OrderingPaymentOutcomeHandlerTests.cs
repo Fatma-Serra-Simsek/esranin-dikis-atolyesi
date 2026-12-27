@@ -17,7 +17,7 @@ public sealed class OrderingPaymentOutcomeHandlerTests
         public FakeStock Stock { get; } = new();
         public FakeCartWriter Cart { get; } = new();
 
-        public OrderingPaymentOutcomeHandler CreateHandler() => new(Orders, Stock, Cart);
+        public OrderingPaymentOutcomeHandler CreateHandler() => new(Orders, Stock, Cart, new NoCustomOrders());
 
         public Order AddOrder(int quantity = 1)
         {
@@ -112,6 +112,9 @@ public sealed class OrderingPaymentOutcomeHandlerTests
 
         public List<IReadOnlyCollection<StockDecreaseItem>> Calls { get; } = [];
 
+        public Task IncreaseAsync(IReadOnlyCollection<StockDecreaseItem> items, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
         public Task<bool> TryDecreaseAsync(IReadOnlyCollection<StockDecreaseItem> items, CancellationToken cancellationToken = default)
         {
             Calls.Add(items);
@@ -119,8 +122,23 @@ public sealed class OrderingPaymentOutcomeHandlerTests
         }
     }
 
+    private sealed class NoCustomOrders : EsraAtolye.Application.Tailoring.CustomOrders.ICustomOrderPayment
+    {
+        public Task<EsraAtolye.Domain.Common.Result> MarkPaidAsync(
+            Guid customOrderId,
+            Guid orderId,
+            Guid paidBy,
+            EsraAtolye.Application.Tailoring.CustomOrders.PaidShippingAddress shippingAddress,
+            DateTimeOffset now,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(EsraAtolye.Domain.Common.Result.Failure(EsraAtolye.Domain.Tailoring.TailoringErrors.CustomOrderNotFound));
+    }
+
     private sealed class FakeCartWriter : ICartWriter
     {
+        public Task RemoveCustomOrderItemsAsync(Guid userId, IReadOnlyCollection<Guid> customOrderIds, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
         public List<Guid> ClearedUsers { get; } = [];
 
         public Task ClearUserCartAsync(Guid userId, CancellationToken cancellationToken = default)

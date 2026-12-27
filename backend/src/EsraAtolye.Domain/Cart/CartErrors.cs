@@ -22,6 +22,12 @@ public static class CartErrors
     public static readonly Error QuantityTooHigh =
         Error.Validation("Cart.QuantityOutOfRange", "Bir üründen en fazla 10 adet ekleyebilirsiniz.");
 
+    public static readonly Error CustomOrderNotApproved =
+        Error.Conflict("Cart.CustomOrderNotApproved", "Yalnızca onaylanan özel sipariş sepete eklenebilir.");
+
+    public static readonly Error CustomOrderAlreadyInCart =
+        Error.Conflict("Cart.CustomOrderAlreadyInCart", "Bu özel sipariş zaten sepetinizde.");
+
     public static Error InsufficientStock(int availableStock) =>
         Error.Conflict("Cart.InsufficientStock", $"Bu bedenden en fazla {availableStock} adet alabilirsiniz.");
 }

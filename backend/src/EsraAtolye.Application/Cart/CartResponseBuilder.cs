@@ -1,5 +1,6 @@
 using EsraAtolye.Application.Catalog;
 using EsraAtolye.Application.Ordering.Shipping;
+using EsraAtolye.Application.Tailoring.CustomOrders;
 using EsraAtolye.Domain.Cart;
 using CartEntity = EsraAtolye.Domain.Cart.Cart;
 
@@ -7,6 +8,7 @@ namespace EsraAtolye.Application.Cart;
 
 internal sealed class CartResponseBuilder(
     IProductVariantLookup variantLookup,
+    ICustomOrderCartInfo customOrderCartInfo,
     IShippingFeeCalculator shippingFeeCalculator,
     TimeProvider timeProvider)
 {
@@ -51,14 +53,52 @@ internal sealed class CartResponseBuilder(
 
         var pruned = cart.RemoveUnavailableProductItems(unavailableIds, timeProvider.GetUtcNow());
 
+        // Özel dikim satırları (g7-02): adı ve fiyatı Tailoring'den okunur. Sahibinin Approved siparişi olmayan satır
+        // artık satın alınamaz; G5'teki satıştan kalkan ürün gibi sepetten düşer.
+        var customOrderIds = cart.Items
+            .Where(i => i.Kind == CartItemKind.CustomOrder && i.CustomOrderId.HasValue)
+            .Select(i => i.CustomOrderId!.Value)
+            .Distinct()
+            .ToArray();
+        var customOrders = await customOrderCartInfo.GetAsync(customOrderIds, cancellationToken);
+        var unavailableCustomOrders = customOrderIds
+            .Where(id => !customOrders.TryGetValue(id, out var info)
+                         || !cart.UserId.HasValue
+                         || !info.IsPurchasableBy(cart.UserId.Value))
+            .ToHashSet();
+        pruned |= cart.RemoveUnavailableCustomOrderItems(unavailableCustomOrders, timeProvider.GetUtcNow());
+
         var itemDtos = new List<CartItemDto>();
         var pricingLines = new List<OrderLinePricing>();
 
         foreach (var item in cart.Items)
         {
-            if (item.Kind != CartItemKind.Product || !item.ProductVariantId.HasValue)
+            if (item.Kind == CartItemKind.CustomOrder)
             {
-                // CustomOrder satırlarının okunması g7-02'dedir.
+                if (item.CustomOrderId is not { } customOrderId || !customOrders.TryGetValue(customOrderId, out var info))
+                {
+                    continue;
+                }
+
+                var customPrice = OrderTotals.Round(info.LatestQuotePrice!.Value);
+                itemDtos.Add(new CartItemDto(
+                    item.Id,
+                    item.Kind,
+                    null,
+                    customOrderId,
+                    null,
+                    info.DisplayName,
+                    null,
+                    null,
+                    customPrice,
+                    1,
+                    customPrice));
+                pricingLines.Add(new OrderLinePricing(customPrice, 1, true));
+                continue;
+            }
+
+            if (!item.ProductVariantId.HasValue)
+            {
                 continue;
             }
 

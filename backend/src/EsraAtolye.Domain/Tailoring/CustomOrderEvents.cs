@@ -19,7 +19,7 @@ public sealed record QuoteProvided(
     DateTimeOffset ValidUntil,
     DateTimeOffset OccurredAt) : IDomainEvent;
 
-/// <summary>Özel siparişin durumu değişti.</summary>
+/// <summary>Özel siparişin durumu değişti. Shipped geçişinde kargo takip numarası da taşınır (g7-03).</summary>
 public sealed record CustomOrderStatusChanged(
     Guid CustomOrderId,
     string OrderNo,
@@ -27,4 +27,5 @@ public sealed record CustomOrderStatusChanged(
     CustomOrderStatus FromStatus,
     CustomOrderStatus ToStatus,
     Guid ChangedBy,
-    DateTimeOffset OccurredAt) : IDomainEvent;
+    DateTimeOffset OccurredAt,
+    string? TrackingNo = null) : IDomainEvent;

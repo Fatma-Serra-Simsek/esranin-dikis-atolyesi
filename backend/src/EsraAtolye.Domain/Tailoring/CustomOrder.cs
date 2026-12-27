@@ -100,6 +100,23 @@ public sealed class CustomOrder : AggregateRoot<Guid>
 
     public Result MarkPaid(Guid changedBy, DateTimeOffset now) => State.MarkPaid(this, changedBy, now);
 
+    /// <summary>
+    /// Ödeme başarılı oldu (g7-02): sipariş Paid olur ve siparişin teslimat adresi özel siparişe kopyalanır
+    /// (talepte adres alınmaz; 20 Aralık kararı). Geçiş geçersizse adres değişmez.
+    /// </summary>
+    public Result MarkPaid(ShippingAddress shippingAddress, Guid changedBy, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(shippingAddress);
+
+        var result = State.MarkPaid(this, changedBy, now);
+        if (result.IsSuccess)
+        {
+            ShippingAddress = shippingAddress;
+        }
+
+        return result;
+    }
+
     public Result StartCutting(Guid changedBy, DateTimeOffset now) => State.StartCutting(this, changedBy, now);
 
     public Result StartSewing(Guid changedBy, DateTimeOffset now) => State.StartSewing(this, changedBy, now);
@@ -116,7 +133,15 @@ public sealed class CustomOrder : AggregateRoot<Guid>
         var fromStatus = Status;
         Status = toStatus;
         _statusHistory.Add(new CustomOrderStatusChange(Id, fromStatus, toStatus, changedBy, now));
-        RaiseDomainEvent(new CustomOrderStatusChanged(Id, OrderNo, UserId, fromStatus, toStatus, changedBy, now));
+        RaiseDomainEvent(new CustomOrderStatusChanged(
+            Id,
+            OrderNo,
+            UserId,
+            fromStatus,
+            toStatus,
+            changedBy,
+            now,
+            toStatus == CustomOrderStatus.Shipped ? TrackingNo : null));
         return Result.Success();
     }
 

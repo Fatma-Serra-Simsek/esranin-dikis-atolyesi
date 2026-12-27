@@ -15,5 +15,14 @@ internal sealed class PaymentRepository(AppDbContext dbContext) : IPaymentReposi
         await dbContext.Set<Payment>()
             .FirstOrDefaultAsync(p => p.ProviderToken == token, cancellationToken);
 
+    public async Task<Payment?> GetPaidByOrderIdAsync(Guid orderId, CancellationToken cancellationToken = default) =>
+        await dbContext.Set<Payment>()
+            .Where(p => p.OrderId == orderId
+                        && (p.Status == PaymentStatus.Succeeded
+                            || p.Status == PaymentStatus.PartiallyRefunded
+                            || p.Status == PaymentStatus.RefundFailed))
+            .OrderByDescending(p => p.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public void Add(Payment payment) => dbContext.Set<Payment>().Add(payment);
 }

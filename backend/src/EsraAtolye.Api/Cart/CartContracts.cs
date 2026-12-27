@@ -62,3 +62,5 @@ public sealed record CartResponse(
             dto.ShippingOptions.Select(ShippingOptionResponse.FromDto).ToArray(),
             dto.UpdatedAt);
 }
+
+public sealed record AddCustomOrderToCartRequest(Guid CustomOrderId);

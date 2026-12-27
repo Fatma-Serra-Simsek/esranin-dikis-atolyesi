@@ -84,6 +84,43 @@ public sealed class Cart : AggregateRoot<Guid>
         return Result.Success();
     }
 
+    /// <summary>Onaylanan özel siparişi sepete ekler (adet 1; g7-02). Aynı özel sipariş iki kez eklenemez.</summary>
+    public Result AddCustomOrder(Guid customOrderId, DateTimeOffset now)
+    {
+        Guard.AgainstNullOrEmpty(customOrderId);
+
+        if (_items.Any(i => i.Kind == CartItemKind.CustomOrder && i.CustomOrderId == customOrderId))
+        {
+            return Result.Failure(CartErrors.CustomOrderAlreadyInCart);
+        }
+
+        _items.Add(CartItem.CreateCustomOrder(Id, customOrderId));
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
+    /// <summary>Artık satın alınamayan özel dikim satırlarını sepetten düşürür (G5'teki satıştan kalkan ürün kuralı gibi).</summary>
+    public bool RemoveUnavailableCustomOrderItems(IReadOnlySet<Guid> unavailableCustomOrderIds, DateTimeOffset now)
+    {
+        if (unavailableCustomOrderIds.Count == 0)
+        {
+            return false;
+        }
+
+        var removedCount = _items.RemoveAll(i =>
+            i.Kind == CartItemKind.CustomOrder
+            && i.CustomOrderId.HasValue
+            && unavailableCustomOrderIds.Contains(i.CustomOrderId.Value));
+
+        if (removedCount > 0)
+        {
+            UpdatedAt = now;
+            return true;
+        }
+
+        return false;
+    }
+
     public Result UpdateQuantity(Guid itemId, int quantity, int availableStock, DateTimeOffset now)
     {
         var item = _items.FirstOrDefault(i => i.Id == itemId);
