@@ -78,7 +78,8 @@ export function configureGuestToken(store: GuestTokenStore): void {
 
 const PUBLIC_AUTH_PATHS = new Set(['/api/auth/login', '/api/auth/register']);
 
-function buildUrl(url: string): string {
+/** Göreli API yolunu VITE_API_BASE_URL ile birleştirir (akışlı uçlar için de kullanılır). */
+export function buildApiUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) {
     return url;
   }
@@ -147,7 +148,7 @@ export async function httpClient<T>(url: string, options: RequestInit = {}): Pro
     }
   }
 
-  const fullUrl = buildUrl(url);
+  const fullUrl = buildApiUrl(url);
   const response = await fetch(fullUrl, {
     ...options,
     headers,
