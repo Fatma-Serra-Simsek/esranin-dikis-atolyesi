@@ -1291,6 +1291,8 @@ paths:
       description: |-
         İzin verilen geçişler: Paid → Cutting → Sewing → Shipped → Completed; Paid durumundayken iptal için Cancelled (Cutting'den sonra iptal yok). Shipped durumuna geçerken `trackingNo` zorunludur. Geçersiz geçişte 409. Her değişiklik durum geçmişine yazılır.
 
+        İptalde özel dikim kalemi (ve boşalan gönderimin kargo kalemi) iade edilir; iade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner. `Together` siparişinde özel dikim kargolanınca siparişin hazır ürün kısmı da aynı takip numarasıyla kargoya verilir.
+
         **Gerekli rol:** Workshop veya Admin.
       parameters:
       - name: id
@@ -1329,7 +1331,10 @@ paths:
       - Ordering
       operationId: listWorkshopOrders
       summary: Hazır ürün siparişlerini listeler
-      description: '**Gerekli rol:** Workshop veya Admin.'
+      description: |-
+        Yalnızca ödenmiş (`paidAt` dolu) ve en az bir hazır ürün kalemi olan siparişler döner; yalnızca özel dikim içeren siparişler Özel dikim sekmesinden izlenir. En yeni üstte.
+
+        **Gerekli rol:** Workshop veya Admin.
       parameters:
       - name: status
         in: query
@@ -1352,6 +1357,37 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/workshop/orders/{id}:
+    get:
+      tags:
+      - Ordering
+      operationId: getWorkshopOrder
+      summary: Sipariş ayrıntısını (müşteri bilgisiyle) getirir
+      description: |-
+        Esra'nın kargoya vermeden önce kalemleri, teslimat adresini ve müşteri iletişimini görmesi içindir.
+
+        **Gerekli rol:** Workshop veya Admin.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Kayıt kimliği.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Sipariş ayrıntısı.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkshopOrderDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/workshop/orders/{id}/status:
     post:
       tags:
@@ -1359,7 +1395,10 @@ paths:
       operationId: updateWorkshopOrderStatus
       summary: Siparişin durumunu değiştirir
       description: |-
-        İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+        Hazır ürün kısmının durumunu değiştirir. İzin verilen geçişler: Paid → Preparing → Shipped → Delivered; Paid ya da Preparing durumunda iptal için Cancelled. Shipped için trackingNo zorunlu. Geçersiz geçişte 409.
+
+        - `Together` siparişinde özel dikim kargolanmadan ya da iptal edilmeden hazır ürün kısmı kargolanamaz (409 `Ordering.WaitingForCustomOrder`); özel dikim kargolanınca hazır ürün kısmı aynı takip numarasıyla otomatik Shipped olur.
+        - İptalde hazır ürün kalemleri (ve boşalan gönderimin kargo kalemi) iade edilir, stok geri eklenir. İade başarısızsa sipariş değişmez ve 409 `Payments.RefundFailed` döner.
 
         **Gerekli rol:** Workshop veya Admin.
       parameters:
@@ -3228,6 +3267,45 @@ components:
             - string
             - 'null'
             example: YK123456789TR
+          shippingMode:
+            $ref: '#/components/schemas/ShippingMode'
+          waitingForCustomOrder:
+            type: boolean
+            description: '`Together` siparişinde özel dikim henüz kargolanmadı ya da iptal edilmedi; hazır ürün kısmı tek başına kargoya verilemez.'
+            example: false
+    WorkshopOrderDetail:
+      description: Atölye panelindeki sipariş ayrıntısı; müşteri iletişim bilgisini de içerir.
+      allOf:
+      - $ref: '#/components/schemas/OrderDetail'
+      - type: object
+        required:
+        - customer
+        properties:
+          waitingForCustomOrder:
+            type: boolean
+            description: '`Together` siparişinde özel dikim henüz kargolanmadı ya da iptal edilmedi.'
+            example: false
+          customer:
+            type: object
+            required:
+            - id
+            - fullName
+            - email
+            properties:
+              id:
+                type: string
+                format: uuid
+                example: 3f2b7c1e-8a4d-4c2b-9e61-2d5a7b1c9f10
+              fullName:
+                type: string
+                example: Ayşe Yılmaz
+              email:
+                type: string
+                format: email
+                example: ayse@example.com
+              phone:
+                type: string
+                example: +90 555 111 22 33
     WorkshopOrderPage:
       description: Sayfalı atölye sipariş listesi.
       allOf:
