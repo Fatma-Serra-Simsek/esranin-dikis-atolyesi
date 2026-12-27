@@ -73,4 +73,4 @@ Her iş alanı ayrı dağıtılan bir servistir.
 ### Takip edilecekler
 
 - Modül sınırı kuralı mimari testlerle CI'da denetlenir. Bu ADR yazıldığında `ArchitectureTests` yalnızca katman kurallarını denetliyor; modül sınırı testleri henüz eklenmedi.
-- Asistanın ayrı servis olması ADR-010'da ayrıca kaydedilecek.
+- Asistanın ayrı servis olması [ADR-010](0010-asistan-servisinin-konumu.md)'da kaydedildi.

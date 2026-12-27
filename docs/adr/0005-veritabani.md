@@ -73,5 +73,5 @@
 
 ### Takip edilecekler
 
-- v1.0'da pgvector eklentisi ve RAG için tablo tasarımı (asistan servisiyle birlikte, ADR-010).
+- v1.0'da pgvector eklentisi ve RAG için tablo tasarımı (asistan servisiyle birlikte, [ADR-010](0010-asistan-servisinin-konumu.md)).
 - v1.0'da günlük yedek ve erişilebilirlik hedefi (NFR-19).
