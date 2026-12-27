@@ -22,6 +22,8 @@ export type MeasurementInfo = {
   shortName: string;
   /** Etiketin altındaki tek cümlelik yazılı talimat. Metinler taslaktır; Esra g6-23'te kontrol eder. */
   instruction: string;
+  /** 3D ölçü rehberindeki üç adım (FR-6.5). Metinler taslaktır; Esra kontrol eder. */
+  steps: readonly [string, string, string];
 };
 
 export const MEASUREMENTS: Record<MeasurementCode, MeasurementInfo> = {
@@ -29,46 +31,91 @@ export const MEASUREMENTS: Record<MeasurementCode, MeasurementInfo> = {
     name: 'Göğüs çevresi',
     shortName: 'Göğüs',
     instruction: 'Mezurayı göğsünüzün en geniş yerinden, yere paralel geçirin.',
+    steps: [
+      'Mezurayı göğsünüzün en geniş yerinden geçirin.',
+      'Mezurayı yere paralel tutun, sıkmayın.',
+      'Normal nefes alın ve değeri okuyun.',
+    ],
   },
   waist: {
     name: 'Bel çevresi',
     shortName: 'Bel',
     instruction: 'Belin en ince yerinden ölçün.',
+    steps: [
+      'Belinizin en ince yerini bulun.',
+      'Mezurayı yere paralel dolayın; araya bir parmak girsin.',
+      'Karnınızı içeri çekmeden değeri okuyun.',
+    ],
   },
   hip: {
     name: 'Kalça çevresi',
     shortName: 'Kalça',
     instruction: 'Kalçanın en geniş yerinden ölçün.',
+    steps: [
+      'Ayaklarınızı bitiştirip dik durun.',
+      'Mezurayı kalçanızın en geniş yerinden geçirin.',
+      'Mezurayı yere paralel tutun, sıkmadan değeri okuyun.',
+    ],
   },
   'shoulder-width': {
     name: 'Omuz genişliği',
     shortName: 'Omuz',
     instruction: 'Bir omuz ucundan diğerine ölçün.',
+    steps: [
+      'Kollarınızı yanlara bırakıp dik durun; bir yakınınızdan yardım isteyin.',
+      'Mezurayı sırtınızdan, bir omuz ucundan diğerine uzatın.',
+      'Mezurayı düz tutun ve değeri okuyun.',
+    ],
   },
   'arm-length': {
     name: 'Kol boyu',
     shortName: 'Kol',
     instruction: 'Omuz ucundan bileğinize kadar, kolunuz hafif bükülüyken ölçün.',
+    steps: [
+      'Kolunuzu yana bırakın ve dirseğinizi hafifçe bükün.',
+      'Mezuranın başını omuz ucunuza koyun.',
+      'Mezurayı kolunuzun dışından bileğinize kadar uzatın ve değeri okuyun.',
+    ],
   },
   neck: {
     name: 'Boyun çevresi',
     shortName: 'Boyun',
     instruction: 'Boynunuzun alt kısmından, bir parmak boşluk bırakarak ölçün.',
+    steps: [
+      'Mezurayı boynunuzun alt kısmına dolayın.',
+      'Mezurayla boynunuz arasında bir parmak boşluk bırakın.',
+      'Başınızı dik tutun ve değeri okuyun.',
+    ],
   },
   'skirt-length': {
     name: 'Etek boyu',
     shortName: 'Etek boyu',
     instruction: 'Belinizden eteğin bitmesini istediğiniz yere kadar ölçün.',
+    steps: [
+      'Mezuranın başını belinizin en ince yerine koyun.',
+      'Mezurayı önden aşağı serbest bırakın.',
+      'Eteğin bitmesini istediğiniz yerdeki değeri okuyun.',
+    ],
   },
   'shoulder-to-ankle': {
     name: 'Boy (omuzdan ayak bileğine)',
     shortName: 'Boy',
     instruction: 'Omuzdan ayak bileğinize kadar ölçün.',
+    steps: [
+      'Ayakkabısız, dik durun; bir yakınınızdan yardım isteyin.',
+      'Mezuranın başını omzunuzun üstüne koyup önden aşağı bırakın.',
+      'Ayak bileğinizdeki değeri okuyun.',
+    ],
   },
   'shirt-length': {
     name: 'Gömlek boyu',
     shortName: 'Gömlek boyu',
     instruction: 'Ense kökünüzden gömleğin bitmesini istediğiniz yere kadar ölçün.',
+    steps: [
+      'Başınızı öne eğip ense kökünüzdeki çıkıntıyı bulun.',
+      'Mezurayı buradan sırtınız boyunca aşağı bırakın; bir yakınınızdan yardım isteyin.',
+      'Gömleğin bitmesini istediğiniz yerdeki değeri okuyun.',
+    ],
   },
 };
 
