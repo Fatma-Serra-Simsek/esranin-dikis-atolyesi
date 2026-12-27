@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000001",
+    "question": "Keten elbise nasıl yıkanır?",
+    "answer": "Keten elbisenizi 30 derecede, ters çevirerek ve benzer renklerle yıkayın. Sıkmadan asarak kurutun ve hafif nemliyken ütüleyin. Kurutma makinesi keteni çektirebilir.",
+    "category": "Kumaş bakımı"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000002",
+    "question": "Pamuklu kumaşlar çeker mi?",
+    "answer": "Pamuklu kumaşlar ilk yıkamada biraz çekebilir. Ürün etiketindeki yıkama sıcaklığını aşmayın ve kurutma makinesi kullanmayın. Özel dikimde Esra kumaşı dikimden önce buna göre hazırlar.",
+    "category": "Kumaş bakımı"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000003",
+    "question": "İpek ve saten kumaşlara nasıl bakılır?",
+    "answer": "İpek ve saten kumaşları soğuk suda, elde ve hassas deterjanla yıkayın ya da kuru temizlemeye verin. Ovalamayın ve sıkmayın; havluya sarıp suyunu alın. Ütüyü düşük ısıda, kumaşın tersinden yapın.",
+    "category": "Kumaş bakımı"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000004",
+    "question": "Yünlü bir ürünü makinede yıkayabilir miyim?",
+    "answer": "Etiketinde makinede yıkanabilir yazmıyorsa yünlü ürünleri elde, soğuk suda ve yün deterjanıyla yıkayın. Asmak yerine düz bir zeminde kurutun; böylece biçimi bozulmaz.",
+    "category": "Kumaş bakımı"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000005",
+    "question": "Kumaşın rengi solmasın diye ne yapmalıyım?",
+    "answer": "Renkli ürünleri ters çevirerek, soğuk ya da ılık suda ve renklilere uygun deterjanla yıkayın. Doğrudan güneş altında kurutmayın. İlk yıkamalarda koyu renkleri ayrı yıkamanızı öneririz.",
+    "category": "Kumaş bakımı"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000006",
+    "question": "Hangi ödeme yöntemlerini kullanabilirim?",
+    "answer": "Siparişlerinizi iyzico güvenli ödeme sayfasında kredi ya da banka kartıyla ödeyebilirsiniz. Kart bilgileriniz sitemizde saklanmaz.",
+    "category": "Alışveriş, ödeme ve kargo"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000007",
+    "question": "Siparişimi nasıl takip ederim?",
+    "answer": "Giriş yaptıktan sonra Siparişlerim sayfasında siparişinizin durumunu görebilirsiniz. Siparişiniz kargoya verildiğinde kargo takip numarası da bu sayfada görünür.",
+    "category": "Alışveriş, ödeme ve kargo"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000008",
+    "question": "Kargo ücreti nasıl hesaplanır?",
+    "answer": "Kargo ücreti ve ücretsiz kargo eşiği sepet sayfasında gösterilir. Sepetinizdeki tutara göre kargo ücreti otomatik hesaplanır.",
+    "category": "Alışveriş, ödeme ve kargo"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000009",
+    "question": "Özel dikim ve hazır ürünü aynı siparişte alabilir miyim?",
+    "answer": "Evet. Onaylanan özel dikim teklifini sepete ekleyip hazır ürünlerle birlikte ödeyebilirsiniz. Ödeme adımında ürünlerin birlikte ya da ayrı ayrı gönderilmesini seçebilirsiniz.",
+    "category": "Alışveriş, ödeme ve kargo"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000010",
+    "question": "Siparişimi iptal edebilir miyim?",
+    "answer": "Hazır ürün siparişleri kargoya verilmeden önce, özel dikim siparişleri ise dikime başlanmadan önce iptal edilebilir. İptal edilen ürünün ödemesi kartınıza iade edilir. İptal için Esra'ya ulaşabilirsiniz.",
+    "category": "Alışveriş, ödeme ve kargo"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000011",
+    "question": "Özel dikim nasıl işler?",
+    "answer": "Özel Dikim sayfasında modeli, seçenekleri ve kumaşı seçip ölçülerinizi girersiniz. Esra talebinizi inceleyip teklif verir. Teklifi onaylayıp sepete ekleyince ödeme yaparsınız ve dikim başlar.",
+    "category": "Özel dikim ve teklif"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000012",
+    "question": "Hangi modelleri özel diktirebilirim?",
+    "answer": "Şu an etek, elbise ve gömlek modellerini özel diktirebilirsiniz. Yaka, kol, boy, cep ve kapama gibi seçenekleri modele göre siz belirlersiniz.",
+    "category": "Özel dikim ve teklif"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000013",
+    "question": "Teklif ne zaman gelir ve ne kadar geçerlidir?",
+    "answer": "Esra talebinizi inceleyip en kısa sürede teklif verir; teklif geldiğinde size e-posta gönderilir. Teklifin geçerlilik süresi ve tahmini teslim süresi teklifte yazar.",
+    "category": "Özel dikim ve teklif"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000014",
+    "question": "Teklifi beğenmezsem ne olur?",
+    "answer": "Teklifi onaylamak zorunda değilsiniz; onaylamadığınız teklif için ödeme alınmaz. Teklifin süresi dolarsa Esra'dan yeni teklif isteyebilirsiniz.",
+    "category": "Özel dikim ve teklif"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000015",
+    "question": "Özel dikim siparişim hangi aşamada?",
+    "answer": "Siparişlerim sayfasındaki özel dikim kaydında siparişinizin hangi aşamada olduğunu görebilirsiniz: teklif bekleniyor, teklif verildi, ödendi, kesimde, dikimde, kargoda ve tamamlandı. Teslim süresini Esra teklifte bildirir.",
+    "category": "Özel dikim ve teklif"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000016",
+    "question": "Ölçülerimi nasıl alırım?",
+    "answer": "Ölçülerinizi mezurayla, ince bir kıyafetin üzerinden alın. Mezurayı sıkmadan, vücudunuza yapışık ve yere paralel tutun. Ölçü adımındaki Nasıl ölçülür? bağlantısı her ölçüyü 3D mankende gösterir.",
+    "category": "Ölçü alma"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000017",
+    "question": "Göğüs çevresi nasıl ölçülür?",
+    "answer": "Göğüs çevresini göğsün en dolgun yerinden, mezura sırttan geçecek ve yere paralel olacak şekilde ölçün. Nefesinizi tutmadan, normal duruşta ölçmeniz en doğru sonucu verir.",
+    "category": "Ölçü alma"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000018",
+    "question": "Bel ve kalça çevresini nereden ölçmeliyim?",
+    "answer": "Bel çevresini belin en ince yerinden, genellikle göbeğin biraz üstünden ölçün. Kalça çevresini kalçanın en geniş yerinden, ayaklarınız bitişikken ölçün.",
+    "category": "Ölçü alma"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000019",
+    "question": "Ölçülerimi kaydedebilir miyim?",
+    "answer": "Evet. Giriş yaptıysanız özel dikim talebinde girdiğiniz ölçüler ölçü profilinize kaydedilir. Bir sonraki talebinizde bu ölçüler hazır gelir; isterseniz değiştirebilirsiniz.",
+    "category": "Ölçü alma"
+  },
+  {
+    "id": "a5515f00-8a00-4c00-9000-000000000020",
+    "question": "Ölçümden emin değilsem ne yapmalıyım?",
+    "answer": "Ölçüyü bir yakınınızdan yardım alarak yeniden alın ve sonuçları karşılaştırın. Girdiğiniz bir ölçü beklenen aralığın dışındaysa site sizi uyarır. Emin olamadığınız noktaları teklif talebinizde Esra'ya yazabilirsiniz.",
+    "category": "Ölçü alma"
+  }
+]

@@ -26,6 +26,40 @@ namespace EsraAtolye.Infrastructure.Common.Persistence.Migrations
 
             modelBuilder.HasSequence("order_no_seq", "ordering");
 
+            modelBuilder.Entity("EsraAtolye.Domain.Assistant.AssistantFaq", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
+                    b.Property<string>("Category")
+                        .HasColumnType("text")
+                        .HasColumnName("category");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("question");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assistant_faqs");
+
+                    b.ToTable("assistant_faqs", "assistant");
+                });
+
             modelBuilder.Entity("EsraAtolye.Domain.Cart.Cart", b =>
                 {
                     b.Property<Guid>("Id")

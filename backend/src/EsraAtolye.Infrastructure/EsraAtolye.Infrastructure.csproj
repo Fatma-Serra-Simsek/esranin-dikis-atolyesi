@@ -19,6 +19,7 @@
   <ItemGroup>
     <Content Include="Catalog\Seed\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Catalog\Seed\images\**\*.webp" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assistant\Seed\faqs.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
