@@ -89,11 +89,12 @@ export const router = createBrowserRouter([
                   .GarmentGalleryPage,
               }),
             },
-            // g6-13: 3D ölçü kesiti tek başına.
+            // g6-13: 3D ölçü rehberi tek başına.
             {
               path: '/_gelistirme/3d',
               lazy: async () => ({
-                Component: (await import('@/pages/storefront/BustGuideDevPage')).BustGuideDevPage,
+                Component: (await import('@/pages/storefront/MeasurementGuideDevPage'))
+                  .MeasurementGuideDevPage,
               }),
             },
           ]
