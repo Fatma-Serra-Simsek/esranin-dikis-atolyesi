@@ -53,4 +53,30 @@ internal sealed class CatalogStock(AppDbContext dbContext, ICatalogCache catalog
         catalogCache.InvalidateProducts();
         return true;
     }
+
+    public async Task IncreaseAsync(
+        IReadOnlyCollection<StockDecreaseItem> items,
+        CancellationToken cancellationToken = default)
+    {
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        var quantities = items
+            .GroupBy(i => i.ProductVariantId)
+            .ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
+        var variantIds = quantities.Keys.ToArray();
+
+        var variants = await dbContext.Set<ProductVariant>()
+            .Where(v => variantIds.Contains(v.Id))
+            .ToListAsync(cancellationToken);
+
+        foreach (var variant in variants)
+        {
+            variant.IncreaseStock(quantities[variant.Id]);
+        }
+
+        catalogCache.InvalidateProducts();
+    }
 }

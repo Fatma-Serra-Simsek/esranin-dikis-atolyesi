@@ -38,4 +38,11 @@ public sealed class ProductVariant : Entity<Guid>
         StockQuantity -= quantity;
         return Result.Success();
     }
+
+    /// <summary>İptal edilen hazır ürün siparişinin stoğu geri eklenir (g7-03).</summary>
+    public void IncreaseStock(int quantity)
+    {
+        Guard.AgainstOutOfRange(quantity, 1, int.MaxValue);
+        StockQuantity += quantity;
+    }
 }
