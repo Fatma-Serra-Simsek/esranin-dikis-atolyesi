@@ -1,6 +1,6 @@
 # G6 kontrolü (g6-23)
 
-- **Tarih:** 2026-12-26 (taslak; otomatik ve belge kontrolleri). Manuel kabul ve Esra ile gözden geçirme yapılınca tarih güncellenir.
+- **Tarih:** 2026-12-27 (taslak; otomatik ve belge kontrolleri). Manuel kabul ve Esra ile gözden geçirme yapılınca tarih güncellenir.
 - **Katılımcılar:** Yazılacak. 1. bölümün ön denemesini ve 3., 4. bölümlerdeki kontrolleri asistan çalıştırdı.
 - **G7'ye geçiş kararı:** Verilmedi. 6. bölümdeki maddeler kapanınca takım lideri yazar.
 
@@ -29,34 +29,34 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 | 2D görsellerin gerçek modellere benzerliği | | |
 | Seçenek adları | | |
 | Ölçü aralıkları (modele göre) ve bel–göğüs 20 cm eşiği | | |
-| Yazılı ölçü talimatları | | |
+| Yazılı ölçü talimatları ve 3D rehberdeki adım metinleri | | |
 | Gizli fermuarın yeri | | |
 
 ## 3. Kod ve süreç
 
 | Kontrol | Sonuç |
 | --- | --- |
-| G6 PR'ları | #38, #39, #40 ve #41 birleşti; çözülmemiş inceleme yorumu yok. #36 birleşmeden kapandı, yerine #39 geldi. #43 (g6-17, g6-21, g6-22) açık |
-| Diğer açık PR'lar | #42 (3D ölçü rehberinin 9 ölçüye genişletilmesi) |
-| `main` üzerinde CI | Yeşil (`01ae071`) |
+| G6 PR'ları | #38, #39, #40, #41 ve #43 birleşti; çözülmemiş satır yorumu yok. #36 birleşmeden kapandı, yerine #39 geldi |
+| Diğer açık PR'lar | #44 (geliştirme sayfasındaki 3D manken düzeltmesi; müşteri ekranını değiştirmez). #42 (3D rehberin 9 ölçüye genişletilmesi) birleşti |
+| `main` üzerinde CI | Yeşil (`b954093`, #42 ve #43 dahil) |
 | GitHub secret scanning | Asistan erişemedi; takım lideri GitHub'da Security > Secret scanning sayfasından bakmalı |
 | ER sözlüğü | Güncel |
 | Sözleşme eklemeleri | Ölçü kodları açıklaması ve `optionIds` `minItems: 1`, [docs/api/README.md](../api/README.md)'de kayıtlı |
 | API sözleşmesi (`docs/api/openapi.yaml`) | Geçerli (6 uyarı, 0 hata) |
 | 3D modelin lisans kaydı | Repoda: `frontend/public/models/LICENSE.md` |
-| Backend (yerel, #43 dalında) | `dotnet build` 0 uyarı; 15 mimari, 414 birim, 227 entegrasyon testi geçti (PostgreSQL ile) |
-| Ön yüz (yerel, #43 dalında) | `lint`, `typecheck`, `format:check`, `build` hatasız |
+| Backend (yerel, #43 birleşmeden önce; CI'da yeniden geçti) | `dotnet build` 0 uyarı; 15 mimari, 414 birim, 227 entegrasyon testi geçti (PostgreSQL ile) |
+| Ön yüz (yerel, #42 ve #43 birlikte) | `lint`, `typecheck`, `format:check`, `build` hatasız |
 
 ## 4. Belgeler
 
 | Görev | Çıktı | Sonuç |
 | --- | --- | --- |
-| g6-17 | `docs/uml/activity-custom-order.puml` ve PNG | #43'te; adım adları sihirbazla aynı |
+| g6-17 | [activity-custom-order.puml](../uml/activity-custom-order.puml) | Adım adları sihirbazla aynı; 3D rehber dalı bu kontrolde güncellendi (5. bölüm) |
 | g6-18 | [state-custom-order.puml](../uml/state-custom-order.puml) | Kodla aynı |
 | g6-19 | [class-tailoring.puml](../uml/class-tailoring.puml) | Üyeler kodla aynı; eksik `GarmentTemplateId` notu bu kontrolde eklendi (5. bölüm) |
-| g6-20 | [ADR-007](../adr/0007-siparis-yasam-dongusu.md), [ADR-008](../adr/0008-tasarim-gorsellestirme.md), [ADR-011](../adr/0011-3d-ve-simulasyon-teknolojisi.md) | Repoda; ADR-008'e ölçüm sonucu #43'te eklendi |
-| g6-21 | `docs/design/g7-prototip.html` ve PNG'leri | #43'te |
-| g6-22 | `docs/scrum/g6-2d-olcum.md` | #43'te. 4x yavaşlatmada en kötü 9,0 ms (hedef 100 ms) |
+| g6-20 | [ADR-007](../adr/0007-siparis-yasam-dongusu.md), [ADR-008](../adr/0008-tasarim-gorsellestirme.md), [ADR-011](../adr/0011-3d-ve-simulasyon-teknolojisi.md) | Repoda; ADR-008'e ölçüm sonucu eklendi |
+| g6-21 | [docs/design/](../design/README.md) (`g7-prototip.html` ve PNG'leri) | Repoda; 10d, 11 ve 11b güncel değil (6. bölüm) |
+| g6-22 | [g6-2d-olcum.md](g6-2d-olcum.md) | Repoda. 4x yavaşlatmada en kötü 9,0 ms (hedef 100 ms) |
 
 ## 5. Bulunan sorunlar ve nasıl kapatıldıkları
 
@@ -65,6 +65,7 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 - **Ölçü mankeninde Kol ve Bel yazıları üst üste biniyordu.** #43'te düzeltildi.
 - **Eksik testler:** modül mimari kuralı ile gömlek ve kalça oran sınırları test edilmiyordu. #43'te eklendi.
 - **Teslimat adresi:** gereksinim raporundaki Senaryo 5 ve 10e tasarımı adresi hâlâ teklif talebinde istiyordu; 20 Aralık kararına göre adres ödemede seçilir. Rapor bu kontrolde, tasarım #43'te düzeltildi.
+- **3D rehberin kapsamı:** #42 ile rehber 9 ölçünün hepsinde açılıyor; aktivite diyagramı ve Senaryo 5 yalnızca göğüs çevresini anlatıyordu. İkisi de bu kontrolde güncellendi.
 - **Sınıf diyagramı (g6-19):** Catalog'daki `GarmentTemplateId` bağını anlatan not yoktu; eklendi ve PNG yeniden üretildi.
 
 ## 6. Açık kalanlar
@@ -72,9 +73,11 @@ Ekiple birlikte yapılacak. "Ön deneme" sütunu asistanın Chromium'da, yerel g
 - [ ] 1. bölümdeki manuel kabul (ekip), 3D rehberin gerçek telefonda denenmesi dahil.
 - [ ] 2. bölümdeki Esra geri bildirimi.
 - [ ] GitHub secret scanning sonucunun 3. bölüme yazılması.
-- [ ] #42 ve #43'ün birleşmesi. #42 birleşirse aktivite diyagramındaki 3D rehber dalı 9 ölçüye göre güncellenmeli.
+- [ ] #44'ün ve bu PR'ın birleşmesi.
+- [ ] 10d, 11 ve 11b tasarımlarının 9 ölçülü rehbere göre güncellenmesi (nerede yapılacağına takım lideri karar verir).
+- [ ] #42'de yazılan 8 ölçünün adım metinlerini Esra'nın kontrol etmesi.
 - [ ] Gereksinim raporundaki Senaryo 7 hâlâ "Öde" düğmesini anlatıyor; onaylanan teklif artık sepete eklenir (17 Aralık kararı). G7'de düzeltilmeli.
-- [ ] G7'den önce netleşmesi gereken tasarım konuları (`docs/design/README.md`, #43).
+- [ ] G7'den önce netleşmesi gereken tasarım konuları ([docs/design/README.md](../design/README.md)).
 - [ ] Katılımcıların yazılması.
 - [ ] Plan tablosunda G6 görevlerinin "Bitti" yapılması.
 - [ ] G7'ye geçiş kararı.

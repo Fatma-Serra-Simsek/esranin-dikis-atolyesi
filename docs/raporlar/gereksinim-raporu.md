@@ -440,7 +440,7 @@ Aşağıdaki sekiz senaryo, sistemin ana kullanım durumlarını v0.1 prototipte
 
 **Alternatif akışlar**
 
-- **2a. Müşteri ölçüyü nasıl alacağını bilmiyor:** "Nasıl ölçülür?" ile 3D ölçü rehberini açar (11); v0.1'de 3D rehber göğüs çevresini kapsar.
+- **2a. Müşteri ölçüyü nasıl alacağını bilmiyor:** "Nasıl ölçülür?" ile 3D ölçü rehberini açar (11); rehber şablonların kullandığı 9 ölçünün hepsini kapsar.
 - **3a. Ölçü geçersiz:** Sistem hatalı ölçüyü ve nedenini gösterir (BR-09); düzeltilmeden ilerlenemez.
 - **5a. Tasarım eksik (400):** Model, en az bir özelleştirme, kumaş ya da zorunlu ölçülerden biri eksikse talep gönderilmez (BR-07); sistem eksik olanı gösterir.
 
