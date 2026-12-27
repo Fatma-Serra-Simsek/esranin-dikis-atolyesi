@@ -57,7 +57,7 @@ Kıyafet bir 3D modelde gösterilir.
 
 ## Gerekçe
 
-- Katman göster/gizle yöntemi, 100 ms hedefinin (NFR-03) çok altında kalması beklenen en ucuz güncellemedir. Ölçüm g6-22'de tarayıcının Performance API'siyle yapılacak ve `docs/scrum/g6-2d-olcum.md`'ye yazılacaktır; o zamana kadar 100 ms bir hedeftir.
+- Katman göster/gizle yöntemi, 100 ms hedefinin (NFR-03) çok altında kalması beklenen en ucuz güncellemedir. g6-22'de tarayıcının Performance API'siyle ölçüldü: 4x CPU yavaşlatmasında en kötü güncelleme 9,0 ms ([ölçüm notu](../scrum/g6-2d-olcum.md)).
 - Dosyalar küçüktür, ilk açılışta ek paket indirilmez.
 - Çizim bir tasarım aracında yapılır ve metin dosyası olarak incelenebilir.
 - 3D varlık üretmek prototip süresine sığmaz; 3D yalnızca ölçü rehberindeki küçük bir kesitte kullanılır (ADR-011).
@@ -66,4 +66,4 @@ Kıyafet bir 3D modelde gösterilir.
 
 - **Olumlu:** Gerçek API'deki bütün seçenek kodlarının SVG'de karşılığı vardır (g6-16 kontrolü). Görsel sihirbaz dışında da yeniden kullanılır.
 - **Olumsuz:** Yeni bir seçenek yeni bir katman ister; çizim ve seed birlikte güncellenmelidir. Kumaş düz desen olarak görünür.
-- **Takip edilecekler:** NFR-03 ölçümü (g6-22); v1.0'da yeni modeller için aynı katman kuralı; kıyafetin 3D önizlemesi (FR-4.8).
+- **Takip edilecekler:** v1.0'da yeni modeller için aynı katman kuralı; kıyafetin 3D önizlemesi (FR-4.8).
