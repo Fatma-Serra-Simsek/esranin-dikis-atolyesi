@@ -1,0 +1,214 @@
+@startuml seq-quote
+' Esra'nın Dikiş Atölyesi - Sıralı diyagram: teklif, sepet ve ödeme (g7-13)
+' Kaynak: backend/src/EsraAtolye.Api/Tailoring (WorkshopCustomOrdersController, CustomOrdersController),
+'         backend/src/EsraAtolye.Api/Cart/CartController.cs,
+'         backend/src/EsraAtolye.Domain/Tailoring (CustomOrder, States/CustomOrderStates.cs),
+'         backend/src/EsraAtolye.Application/Tailoring/CustomOrders (WorkshopCustomOrders, CustomerQuoteCommands,
+'         CustomOrderIntegration: ICustomOrderCartInfo, ICustomOrderPayment; WorkshopCustomOrderStatus),
+'         backend/src/EsraAtolye.Application/Ordering (Checkout/CheckoutFacade, Checkout/OrderingPaymentOutcomeHandler,
+'         Workshop/WorkshopOrders: ShipProductsWithCustomOrderHandler, Refunds/OrderRefunds),
+'         backend/src/EsraAtolye.Application/Payments (PaymentService, PaymentRefundService, HandlePaymentCallbackCommand),
+'         backend/src/EsraAtolye.Infrastructure/Payments/IyzicoPaymentAdapter.cs,
+'         backend/src/EsraAtolye.Application/Notifications/G7EmailHandlers.cs.
+' Kurallar: G7 ortak kararları (teklif, onay, sepet ve ödeme, kargo, iptal ve iade, bildirimler).
+' Kapsam dışı: hazır ürün satın alma ayrıntısı (seq-checkout, g5-15); durum makinesi (state-custom-order, g6-18).
+' PNG üretme komutu: docs/uml/README.md
+title Esra'nın Dikiş Atölyesi — Sıralı diyagram: teklif, sepet ve ödeme (özel dikim)
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 220
+skinparam BoxPadding 8
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #555555
+  LifeLineBorderColor #999999
+  GroupBackgroundColor #F2F2F2
+}
+autonumber
+
+actor "Esra\n(panel)" as Esra
+actor "Müşteri\n(tarayıcı)" as Musteri
+box "Tailoring" #F7F7F7
+  participant WorkshopCustomOrdersController as WorkshopCtrl
+  participant CustomOrdersController as CustomerCtrl
+  participant "CustomOrder\n+ durum nesnesi\n«ICustomOrderState»" as CustomOrder
+  participant ICustomOrderCartInfo
+  participant ICustomOrderPayment
+end box
+box "Cart" #F7F7F7
+  participant CartController
+end box
+box "Ordering" #F7F7F7
+  participant CheckoutFacade
+  participant "OrderingPaymentOutcomeHandler\n(ödeme sonucu işleyicisi)" as OutcomeHandler
+  participant ShipProductsWithCustomOrderHandler as ShipTogether
+end box
+box "Payments" #F7F7F7
+  participant IPaymentService
+  participant IyzicoPaymentAdapter
+end box
+box "Notifications" #F7F7F7
+  participant "E-posta işleyicileri\n(G7EmailHandlers)" as Mail
+end box
+participant "iyzico" as Iyzico #E6E6E6
+participant "SMTP" as Smtp #E6E6E6
+
+note over Mail
+  Observer: olayı yayımlayan modül e-posta işleyicilerini bilmez.
+  Domain olayları UnitOfWork.SaveChanges'tan sonra yayımlanır;
+  e-posta hatası loglanır ve işlemi geri almaz.
+end note
+
+== Teklif ==
+Esra -> WorkshopCtrl : POST /api/workshop/custom-orders/{id}/quote\n{ price, deliveryDays, note }
+activate WorkshopCtrl
+WorkshopCtrl -> CustomOrder : ProvideQuote(price, days, note, validUntil = şimdi + Tailoring:QuoteValidityDays)
+CustomOrder -> CustomOrder : AwaitingQuoteState / QuotedState → Quoted
+note right of CustomOrder
+  Fiyat yalnızca ürünündür; kargo sepette eklenir.
+  Quoted'da yeni teklif verilebilir; son teklif geçerlidir.
+end note
+CustomOrder --> WorkshopCtrl : Quote + QuoteProvided olayı
+WorkshopCtrl --> Esra : 201 Quote
+deactivate WorkshopCtrl
+CustomOrder ->> Mail : QuoteProvided (kayıttan sonra)
+Mail -> Smtp : Müşteriye "Teklifiniz hazır: OZ-…"\n(fiyat, teslim süresi, geçerlilik)
+
+== Onay ==
+Musteri -> CustomerCtrl : POST /api/custom-orders/{id}/approve
+activate CustomerCtrl
+CustomerCtrl -> CustomOrder : Approve(userId, şimdi)
+
+alt Teklif reddedildi
+  Musteri -> CustomerCtrl : POST /api/custom-orders/{id}/reject
+  CustomerCtrl -> CustomOrder : Reject(userId, şimdi)
+  CustomOrder --> CustomerCtrl : Rejected + CustomOrderStatusChanged
+  CustomerCtrl --> Musteri : 200 CustomOrderDetail
+  CustomOrder ->> Mail : CustomOrderStatusChanged → Rejected
+  Mail -> Smtp : Esra'ya "Teklif reddedildi: OZ-…"
+else Teklifin süresi doldu
+  CustomOrder --> CustomerCtrl : Tailoring.QuoteExpired (QuotedState)
+  CustomerCtrl --> Musteri : 409 "Teklifin süresi doldu; Esra'dan yeni teklif isteyin."
+else Ana akış: teklif geçerli
+  CustomOrder -> CustomOrder : QuotedState → Approved (fiyat kilitlenir)
+  CustomOrder --> CustomerCtrl : Approved
+  CustomerCtrl --> Musteri : 200 CustomOrderDetail
+end
+deactivate CustomerCtrl
+note right of CustomOrder : Approved için e-posta yoktur.
+
+== Sepete ekleme ==
+Musteri -> CartController : POST /api/cart/custom-orders { customOrderId }
+activate CartController
+CartController -> ICustomOrderCartInfo : GetAsync([customOrderId])
+ICustomOrderCartInfo --> CartController : "Özel dikim: Elbise (OZ-…)", son teklifin fiyatı,\nApproved mı, sahibi kim
+note right of CartController
+  Satır adedi 1; aynı özel sipariş ikinci kez eklenemez (409).
+  Misafir sepetine eklenemez (401). Approved değilse 409.
+  Onaylanan sipariş geçerlilik dolsa da sepete eklenebilir.
+end note
+CartController --> Musteri : 200 Cart (özel dikim satırı)
+deactivate CartController
+
+== Checkout ==
+Musteri -> CheckoutFacade : POST /api/checkout { addressId, shippingMode }\n(CheckoutController üzerinden)
+activate CheckoutFacade
+CheckoutFacade -> ICustomOrderCartInfo : GetAsync(özel dikim satırları)
+ICustomOrderCartInfo --> CheckoutFacade : kullanıcının ve Approved mı
+note right of CheckoutFacade
+  Değilse 409 Ordering.CustomOrderUnavailable; satır sepetten düşer.
+  Together: tek gönderim (shipping-0), tek ücret, eşik sepet toplamına bakar.
+  Separate: hazır ürün (shipping-0) ve özel dikim (shipping-1) ayrı ücretli;
+  eşik her gönderimin tutarına bakar. Ücret ve eşik ordering.shipping_settings'ten.
+end note
+CheckoutFacade -> IPaymentService : StartAsync(orderId, toplam, sepet kalemleri)
+IPaymentService -> IyzicoPaymentAdapter : InitializeAsync(...)
+IyzicoPaymentAdapter -> Iyzico : CheckoutFormInitialize
+Iyzico --> IyzicoPaymentAdapter : token, checkoutFormContent
+IyzicoPaymentAdapter --> IPaymentService : GatewayInitializeResult
+IPaymentService --> CheckoutFacade : PaymentStartResult
+CheckoutFacade --> Musteri : 201 PaymentInitResponse
+deactivate CheckoutFacade
+
+== iyzico formu ve geri dönüş ==
+Musteri -> Iyzico : Kart bilgisi ve 3D Secure (iyzico formu)
+Iyzico -> OutcomeHandler : POST /api/payments/iyzico/callback (token)\nIyzicoCallbackController → HandlePaymentCallbackCommandHandler
+note right of OutcomeHandler
+  Geri dönüş, seq-checkout'taki gibi IyzicoPaymentAdapter.RetrieveAsync
+  ile doğrulanır; formdan gelen değere güvenilmez.
+end note
+activate OutcomeHandler
+
+alt Ödeme başarısız
+  OutcomeHandler --> Musteri : /odeme/sonuc?status=failed&reason=payment-failed
+  note right of OutcomeHandler
+    Sipariş PendingPayment, özel sipariş Approved kalır;
+    sepet korunur, müşteri yeniden deneyebilir.
+  end note
+else Ödeme başarılı ama özel sipariş artık Approved değil
+  OutcomeHandler -> ICustomOrderPayment : MarkPaidAsync(customOrderId, orderId, müşteri, adres)
+  ICustomOrderPayment --> OutcomeHandler : başarısız (ör. Esra iptal etti)
+  OutcomeHandler --> OutcomeHandler : hazır ürünler Paid; yalnızca o kalem iade listesine
+  OutcomeHandler -> IyzicoPaymentAdapter : RefundAsync(kalem işlem numarası)\n(PaymentRefundService üzerinden, kayıttan sonra)
+  IyzicoPaymentAdapter -> Iyzico : Kısmi iade (gönderimi boşalırsa kargo kalemi de)
+  note right of OutcomeHandler
+    Siparişin geri kalanı devam eder.
+    Siparişte başka bir şey yoksa: cancelled-order-refunded.
+  end note
+else Ana akış: ödeme başarılı
+  OutcomeHandler -> ICustomOrderPayment : MarkPaidAsync(customOrderId, orderId, müşteri, adres)
+  ICustomOrderPayment -> CustomOrder : MarkPaid(adres, müşteri, şimdi)
+  CustomOrder -> CustomOrder : ApprovedState → Paid
+  ICustomOrderPayment --> OutcomeHandler : başarılı
+  OutcomeHandler --> Musteri : /odeme/sonuc?status=success
+  CustomOrder ->> Mail : CustomOrderStatusChanged → Paid
+  Mail -> Smtp : Esra'ya "Özel sipariş ödendi: OZ-…"\n(müşteriye G5'teki sipariş e-postası gider)
+end
+deactivate OutcomeHandler
+
+== Atölye ==
+Esra -> WorkshopCtrl : POST /api/workshop/custom-orders/{id}/status { Cutting }
+WorkshopCtrl -> CustomOrder : StartCutting (PaidState → Cutting)
+CustomOrder ->> Mail : CustomOrderStatusChanged → Cutting
+Mail -> Smtp : Müşteriye "Siparişiniz hazırlanıyor"
+Esra -> WorkshopCtrl : status { Sewing }
+WorkshopCtrl -> CustomOrder : StartSewing (CuttingState → Sewing)
+note right of CustomOrder : Sewing için e-posta yoktur.
+
+alt Ödenmiş özel siparişin iptali ve kısmi iadesi (yalnızca Paid)
+  Esra -> WorkshopCtrl : status { Cancelled } (onaydan sonra; iade tutarı gösterilir)
+  WorkshopCtrl -> IyzicoPaymentAdapter : IOrderItemRefund.RefundCustomOrderAsync →\nPaymentRefundService.RefundItemsAsync → RefundAsync
+  IyzicoPaymentAdapter -> Iyzico : Kalem bazlı kısmi iade\n(Separate'te özel dikim gönderiminin kargo kalemi de)
+  alt İade başarısız
+    WorkshopCtrl --> Esra : 409 Payments.RefundFailed (iptal yapılmaz)
+  else İade başarılı
+    WorkshopCtrl -> CustomOrder : Cancel (PaidState → Cancelled)
+    WorkshopCtrl --> Esra : 200
+    CustomOrder ->> Mail : CustomOrderStatusChanged → Cancelled
+    Mail -> Smtp : Müşteriye "Siparişiniz iptal edildi; ödemeniz iade edildi"
+    note right of ShipTogether
+      Together siparişindeki hazır ürünler artık özel dikimi beklemez;
+      normal akışla gönderilir.
+    end note
+  end
+end
+
+== Kargo ve tamamlama ==
+Esra -> WorkshopCtrl : status { Shipped, trackingNo }
+WorkshopCtrl -> CustomOrder : Ship(trackingNo) (SewingState → Shipped; takip no zorunlu)
+CustomOrder ->> ShipTogether : CustomOrderStatusChanged → Shipped (trackingNo)
+activate ShipTogether
+ShipTogether -> ShipTogether : Together siparişi: hazır ürün kısmı\nShipWithCustomOrder(aynı takip no) → Shipped
+note right of ShipTogether
+  Panelde hazır ürün için "Kargoya ver" bu ana kadar
+  pasiftir ve "Özel dikim bekleniyor" yazar.
+end note
+deactivate ShipTogether
+CustomOrder ->> Mail : CustomOrderStatusChanged → Shipped
+Mail -> Smtp : Müşteriye "Siparişiniz kargoda" (takip no);\nTogether'da hazır ürünler aynı e-postada, tek e-posta
+Esra -> WorkshopCtrl : status { Completed }
+WorkshopCtrl -> CustomOrder : Complete (ShippedState → Completed)
+CustomOrder ->> Mail : CustomOrderStatusChanged → Completed
+Mail -> Smtp : Müşteriye "Siparişiniz tamamlandı"
+@enduml
