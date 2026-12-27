@@ -61,7 +61,7 @@ note over Mail
 end note
 
 == Teklif ==
-Esra -> WorkshopCtrl : POST /api/workshop/custom-orders/{id}/quote\n{ price, estimatedDays, note }
+Esra -> WorkshopCtrl : POST /api/workshop/custom-orders/{id}/quote\n{ price, deliveryDays, note }
 activate WorkshopCtrl
 WorkshopCtrl -> CustomOrder : ProvideQuote(price, days, note, validUntil = şimdi + Tailoring:QuoteValidityDays)
 CustomOrder -> CustomOrder : AwaitingQuoteState / QuotedState → Quoted
@@ -70,7 +70,7 @@ note right of CustomOrder
   Quoted'da yeni teklif verilebilir; son teklif geçerlidir.
 end note
 CustomOrder --> WorkshopCtrl : Quote + QuoteProvided olayı
-WorkshopCtrl --> Esra : 200 WorkshopCustomOrderDetail
+WorkshopCtrl --> Esra : 201 Quote
 deactivate WorkshopCtrl
 CustomOrder ->> Mail : QuoteProvided (kayıttan sonra)
 Mail -> Smtp : Müşteriye "Teklifiniz hazır: OZ-…"\n(fiyat, teslim süresi, geçerlilik)
