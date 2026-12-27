@@ -3,7 +3,7 @@ using System.Text.Json;
 using EsraAtolye.IntegrationTests.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace EsraAtolye.IntegrationTests.G7;
+namespace EsraAtolye.IntegrationTests.Tailoring;
 
 /// <summary>
 /// g7-16: G7'nin uçtan uca kuralları (Testing ortamı, Fake ödeme sağlayıcısı, bellekteki e-posta gönderici; kullanıcılar
